@@ -10,7 +10,7 @@ pairs already in results.json are skipped. Needs network for Edge TTS (and Huggi
 Clips (synthetic speech, made once with Edge voices into OUT_DIR/clips/):
   mixed — English + French (33 s), trio — English + Spanish + German (29 s).
 Use --translator auto to test the Google path (from a home connection; cloud IPs get HTTP 429).
-Session 2026-10-17 results: docs/RESEARCH.md "Every dub language".
+Session 2026-10-17 results: docs/research/RESEARCH.md "Every dub language".
 """
 
 from __future__ import annotations

@@ -18,3 +18,4 @@ ffmpeg/
 cloudflared/
 cloud/worker/public/
 cloud/worker/node_modules/
+graphify-out/

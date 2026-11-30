@@ -1,6 +1,6 @@
 """Plan how fast the Russian voice speaks each line so the dub keeps the speaker's pace.
 
-Research and measurements: docs/RESEARCH.md "Dub timing". In short: natural Russian speech runs ~1.4-1.5x longer
+Research and measurements: RESEARCH.md "Dub timing". In short: natural Russian speech runs ~1.4-1.5x longer
 than the English, so the voice must speak faster. Doing that inside the TTS engine (Edge `rate`) sounds better than
 time-stretching afterwards, and one steady pace per video sounds better than a different speed on every line.
 """

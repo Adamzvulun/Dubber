@@ -1,4 +1,4 @@
-// node tools/make_phone_icons.js dubber/assets/logo.svg dubber/web/icons   (Playwright from Node, see docs/STATUS.md)
+// node tools/make_phone_icons.js dubber/assets/logo.svg dubber/web/icons   (Playwright from Node, see docs/process/STATUS.md)
 // Phone icons from dubber/assets/logo.svg: "any" = the rounded logo; maskable/apple = full-bleed square, mark centred
 const { chromium } = require('playwright');
 const fs = require('fs');

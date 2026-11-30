@@ -91,7 +91,7 @@ def language_runs(detector, samples, checker=None) -> list[tuple[float, float, s
     Except a foreign line: a region that "base" doesn't place in one of the video's languages is heard again by
     `checker` (the bigger transcription model) and keeps the language it is sure of. Spanish lines in an English film
     under noise: "base" said Portuguese 0.24 and the line was transcribed as English nonsense; "small" said Spanish
-    0.93 (measured 2026-10-30, docs/RESEARCH.md).
+    0.93 (measured 2026-10-30, docs/research/RESEARCH.md).
     """
     from faster_whisper.vad import VadOptions, get_speech_timestamps
 
