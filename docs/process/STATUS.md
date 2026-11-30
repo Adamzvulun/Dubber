@@ -67,7 +67,7 @@ measured in RESEARCH "The English accent…"). Adam didn't like the accent chang
   `dubber/web/` (site; `i18n.js` = all UI text RU/EN; also the phone app: `manifest.webmanifest`, `sw.js`, `icons/`,
   phone mode in `app.js` under `/p/<token>/` — keep file addresses relative), `cloud/` (mailbox Worker
   `cloud/worker/` + its Node tests, `cloud/build.py` = phone app build), `update.py` = self-update, `changelog.json` =
-  "What's new", `assets/` = logo + Windows icon), `tests/` (213 tests, offline), `tools/` (stub server,
+  "What's new", `assets/` = logo + Windows icon), `site/` (the public website: English, `ru/`, `he/`; ADR-047), `tests/` (213 tests, offline), `tools/` (stub server,
   `phone_dev.mjs` = local Cloudflare stand-in, 12-language QA, Hebrew voice QA, `make_icon.py`,
   `make_phone_icons.js`), `Start Dubber.cmd` +
   `scripts/windows/dubber.ps1` (Windows start: install, shortcut, font, start; `-NoStart`, `-ShortcutOnly`; ADR-025),

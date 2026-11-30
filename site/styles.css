@@ -1,0 +1,178 @@
+/* Dubber's website: design A ("Studio", the app's own tokens — docs/DESIGN.md) with design C's install guide
+   (docs/discovery/01-landing-page.md). Logical properties throughout, so the Hebrew page mirrors with dir="rtl". */
+@font-face { font-family:"Onest"; font-style:normal; font-display:swap; font-weight:100 900;
+  src:url(fonts/onest-latin-wght-normal.woff2) format("woff2-variations");
+  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family:"Onest"; font-style:normal; font-display:swap; font-weight:100 900;
+  src:url(fonts/onest-cyrillic-wght-normal.woff2) format("woff2-variations");
+  unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116; }
+@font-face { font-family:"Unbounded"; font-style:normal; font-display:swap; font-weight:200 900;
+  src:url(fonts/unbounded-latin-wght-normal.woff2) format("woff2-variations");
+  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family:"Unbounded"; font-style:normal; font-display:swap; font-weight:200 900;
+  src:url(fonts/unbounded-cyrillic-wght-normal.woff2) format("woff2-variations");
+  unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116; }
+
+:root { --bg:#F4F5F8; --surface:#FFFFFF; --surface-2:#EEF0F5; --ink:#0D1B2E; --ink-2:#4A5568; --line:#E3E6EC;
+  --accent:#2F5BFF; --accent-ink:#1E3FCC; --accent-soft:#E6ECFF; --live:#E5484D; --ok:#1F9D6B;
+  --font:"Onest", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; --display:"Unbounded", var(--font);
+  color-scheme:light dark; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg:#0B111C; --surface:#121A28; --surface-2:#19233A; --ink:#E8ECF3; --ink-2:#9AA6B8; --line:#233047;
+    --accent:#6E8BFF; --accent-ink:#9DB0FF; --accent-soft:#1B2A55; --live:#FF6369; --ok:#3CCB8F; } }
+/* Onest and Unbounded have no Hebrew letters: the Hebrew page uses the system's Hebrew font throughout. */
+:root:lang(he) { --font:"Segoe UI", Arial, "Noto Sans Hebrew", system-ui, sans-serif; --display:var(--font); }
+
+* { box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body { margin:0; background:var(--bg); color:var(--ink); font:400 17px/1.55 var(--font); -webkit-font-smoothing:antialiased; }
+a { color:inherit; }
+:focus-visible { outline:3px solid var(--accent); outline-offset:2px; border-radius:4px; }
+.skip { position:absolute; inset-inline-start:-999px; }
+.skip:focus { inset-inline-start:16px; top:12px; background:var(--surface); padding:8px 12px; z-index:9; }
+.wrap { max-width:1120px; margin:0 auto; padding:0 24px; }
+code, .file { font:inherit; font-weight:600; }
+
+/* header */
+header .wrap { display:flex; align-items:center; justify-content:space-between; gap:16px; min-height:72px; }
+.brand { display:flex; gap:10px; align-items:center; font:600 21px var(--display); text-decoration:none; }
+.brand img { width:28px; height:28px; }
+nav { display:flex; gap:22px; align-items:center; font-size:15px; color:var(--ink-2); }
+nav > a { text-decoration:none; }
+nav > a:hover { color:var(--ink); }
+.langs { display:flex; background:var(--surface-2); border-radius:999px; padding:3px; font-size:14px; font-weight:500; }
+.langs a { padding:5px 11px; border-radius:999px; text-decoration:none; color:var(--ink-2); }
+.langs a[aria-current] { background:var(--surface); color:var(--ink); box-shadow:0 1px 2px rgba(13,27,46,.12); }
+
+/* hero */
+.hero { display:grid; grid-template-columns:1fr 1.15fr; gap:56px; align-items:center; padding:48px 0 80px; }
+h1 { font:600 clamp(34px,4.6vw,52px)/1.08 var(--display); margin:0 0 18px; letter-spacing:-.01em; text-wrap:balance; }
+:lang(he) h1 { font-weight:700; letter-spacing:0; }
+.lead { color:var(--ink-2); font-size:19px; max-width:36ch; margin:0 0 30px; }
+.btn { display:inline-flex; align-items:center; gap:10px; background:#2F5BFF; /* white text needs the strong blue in both themes (5:1) */ color:#fff; font-weight:600; font-size:17px;
+  padding:16px 26px; border-radius:12px; text-decoration:none; }
+.btn:hover { filter:brightness(1.08); }
+.btn svg { width:20px; height:20px; flex:none; }
+.dlmeta { margin:14px 0 0; font-size:14px; color:var(--ink-2); }
+.dlmeta b { color:var(--ink); font-weight:600; }
+
+/* the app's watch page in miniature */
+.player { background:var(--surface); border-radius:20px; box-shadow:0 18px 50px -20px rgba(13,27,46,.35); padding:14px;
+  display:grid; grid-template-columns:1.35fr 1fr; gap:14px; }
+.screen { min-height:220px; border-radius:14px; position:relative; overflow:hidden; margin:0;
+  background:radial-gradient(120% 90% at 30% 20%, #3a4f86 0, #1a2440 45%, #0b111c 100%); }
+.screen::after { content:""; position:absolute; inset:auto 0 0 0; height:44%; background:linear-gradient(transparent, rgba(0,0,0,.55)); }
+.onair { position:absolute; top:12px; inset-inline-start:12px; display:flex; gap:7px; align-items:center; font-size:12px; font-weight:600;
+  color:#fff; background:rgba(0,0,0,.45); padding:5px 10px; border-radius:999px; z-index:2; }
+.onair i { width:8px; height:8px; border-radius:50%; background:var(--live); animation:lamp 1.6s ease-in-out infinite; }
+@keyframes lamp { 50% { opacity:.3; } }
+.sub { position:absolute; inset-inline:0; bottom:18px; text-align:center; color:#fff; font-weight:500; font-size:15px; z-index:2; padding:0 14px; margin:0; }
+.bar { position:absolute; inset-inline:14px; bottom:8px; height:3px; background:rgba(255,255,255,.25); border-radius:3px; z-index:2; }
+.bar i { display:block; height:100%; width:38%; background:#fff; border-radius:3px; }
+.lines { list-style:none; margin:0; padding:2px 0; display:flex; flex-direction:column; gap:4px; font-size:14px; }
+.lines li { padding:9px 11px; border-radius:10px; }
+.lines li small { display:block; color:var(--ink-2); font-size:12.5px; }
+.lines li.now { background:var(--accent-soft); }
+.lines time { float:inline-end; color:var(--ink-2); font-size:12px; font-variant-numeric:tabular-nums; margin-inline-start:8px; }
+.caption { grid-column:1 / -1; margin:2px 4px 0; font-size:13px; color:var(--ink-2); }
+
+/* sections */
+section { padding:72px 0; border-top:1px solid var(--line); scroll-margin-top:16px; }
+h2 { font-size:30px; line-height:1.2; font-weight:600; margin:0 0 10px; text-wrap:balance; }
+.sub2 { color:var(--ink-2); margin:0 0 36px; max-width:62ch; }
+
+.gets { display:grid; grid-template-columns:repeat(4,1fr); border:1px solid var(--line); border-radius:16px; background:var(--surface); margin:0; padding:0; list-style:none; }
+.gets li { padding:22px; border-inline-start:1px solid var(--line); }
+.gets li:first-child { border-inline-start:0; }
+.gets b { display:block; font-weight:600; margin-bottom:6px; }
+.gets span { color:var(--ink-2); font-size:15px; }
+.fmt { display:inline-block; margin-top:10px; font-size:13px; color:var(--ink-2); background:var(--surface-2); border-radius:999px; padding:3px 10px; }
+
+/* install guide (design C) */
+ol.steps { list-style:none; margin:0; padding:0; counter-reset:s; max-width:820px; }
+ol.steps > li { counter-increment:s; display:grid; grid-template-columns:64px 1fr; padding-bottom:48px; position:relative; }
+ol.steps > li::before { content:counter(s); width:48px; height:48px; border-radius:50%; border:2px solid var(--accent); color:var(--accent-ink);
+  display:grid; place-items:center; font-weight:700; font-size:20px; background:var(--bg); z-index:1; }
+ol.steps > li::after { content:""; position:absolute; inset-inline-start:23px; top:48px; bottom:0; width:2px; background:var(--line); }
+ol.steps > li:last-child { padding-bottom:0; }
+ol.steps > li:last-child::after { display:none; }
+h3 { font-size:22px; line-height:1.3; margin:8px 0 8px; font-weight:600; }
+.step p { margin:0 0 16px; color:var(--ink-2); max-width:60ch; }
+.step p b { color:var(--ink); font-weight:600; }
+.shots { display:flex; flex-wrap:wrap; gap:14px; align-items:flex-start; }
+.hint { font-size:15px; color:var(--ink-2); margin:14px 0 0; max-width:60ch; }
+.help { margin-top:36px; max-width:820px; background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:18px 22px; }
+.help h3 { font-size:18px; margin:0 0 6px; }
+.help p { margin:6px 0 0; color:var(--ink-2); font-size:15.5px; }
+.help b { color:var(--ink); font-weight:600; }
+
+/* replicas of what Windows shows (always Windows' own light look) */
+.shot { border-radius:10px; overflow:hidden; box-shadow:0 1px 0 var(--line), 0 10px 30px -16px rgba(13,27,46,.35);
+  font:14px/1.45 "Segoe UI", system-ui, sans-serif; max-width:420px; margin:0; }
+.dl { background:#fff; color:#1b1b1b; padding:14px 16px; display:flex; gap:12px; align-items:center; border:1px solid #e1e1e1; min-width:240px; }
+.dl i { width:34px; height:40px; border-radius:4px; background:#f2c94c; flex:none; }
+.dl small { display:block; color:#616161; }
+.ctx { background:#f9f9f9; color:#1b1b1b; border:1px solid #e1e1e1; padding:6px; width:250px; }
+.ctx div { padding:7px 12px; border-radius:4px; }
+.ctx .hl { background:#dbe7ff; outline:2px solid #2F5BFF; }
+.ss { background:#0063B1; color:#fff; padding:20px 22px; width:380px; }
+.ss strong { display:block; font-weight:300; font-size:21px; line-height:1.25; margin-bottom:10px; }
+.ss .click { display:inline-block; margin-top:8px; text-decoration:underline; outline:2px dashed #fff; outline-offset:3px; }
+.ss .row { display:flex; justify-content:flex-end; margin-top:16px; }
+.ss .row span { border:2px solid #fff; padding:6px 16px; outline:2px dashed #fff; outline-offset:3px; }
+.warn { background:#fff; color:#1b1b1b; border:1px solid #d0d0d0; width:340px; }
+.warn .t { background:#f3f3f3; font-size:12px; padding:7px 12px; border-bottom:1px solid #e1e1e1; }
+.warn .b { padding:14px 16px; }
+.warn .row { display:flex; justify-content:flex-end; gap:8px; margin-top:14px; }
+.warn .row span { border:1px solid #adadad; background:#e9e9e9; padding:4px 18px; }
+.warn .row .go { border:2px solid #2F5BFF; outline:2px dashed #2F5BFF; outline-offset:3px; }
+.con { background:#0c0c0c; color:#ccc; width:420px; }
+.con .t { background:#1f1f1f; font-size:12px; color:#ddd; padding:7px 12px; }
+.con pre { margin:0; padding:14px 16px; white-space:pre-wrap; font:13px/1.6 Consolas, "Cascadia Mono", monospace; }
+.desk { background:linear-gradient(135deg,#1e4fbf,#0a2b6e); padding:20px 26px; display:flex; }
+.ico { display:flex; flex-direction:column; align-items:center; gap:6px; color:#fff; font-size:13px; width:104px; text-align:center; text-shadow:0 1px 2px rgba(0,0,0,.5); }
+.ico img { width:52px; height:52px; }
+
+/* languages, requirements, questions */
+.langrow { font-size:22px; line-height:1.8; max-width:48ch; margin:0; }
+.langrow span { color:var(--ink-2); }
+.cols { display:grid; grid-template-columns:1fr 1fr; gap:56px; }
+dl { margin:0; display:grid; grid-template-columns:auto 1fr; gap:12px 24px; font-size:16px; }
+dt { color:var(--ink-2); }
+dd { margin:0; }
+details { border-bottom:1px solid var(--line); padding:14px 0; }
+details:first-of-type { padding-top:0; }
+summary { cursor:pointer; font-weight:600; }
+details p { color:var(--ink-2); margin:10px 0 0; font-size:15.5px; }
+
+footer { padding:40px 0 56px; color:var(--ink-2); font-size:14px; border-top:1px solid var(--line); }
+footer p { margin:0 0 8px; max-width:90ch; }
+footer a { color:var(--ink); }
+
+@media (max-width:860px) {
+  .hero, .cols { grid-template-columns:1fr; gap:36px; }
+  .hero { padding-top:24px; }
+  .player { grid-template-columns:1fr; }
+  .screen { min-height:200px; }
+  .gets { grid-template-columns:1fr 1fr; }
+  .gets li:nth-child(3) { border-inline-start:0; }
+  .gets li:nth-child(n+3) { border-top:1px solid var(--line); }
+  nav > a { display:none; }
+  ol.steps > li { grid-template-columns:48px 1fr; }
+  ol.steps > li::before { width:40px; height:40px; font-size:17px; }
+  ol.steps > li::after { inset-inline-start:19px; top:40px; }
+  .shot { max-width:100%; }
+  .ss, .warn, .con, .ctx { width:100%; }
+}
+@media (max-width:480px) {
+  .wrap { padding:0 16px; }
+  .gets { grid-template-columns:1fr; }
+  .gets li { border-inline-start:0; border-top:1px solid var(--line); }
+  .gets li:first-child { border-top:0; }
+  .brand span { display:none; }
+  .btn { width:100%; justify-content:center; }
+  ol.steps > li { grid-template-columns:1fr; }
+  ol.steps > li::before { margin-bottom:8px; }
+  ol.steps > li::after { display:none; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior:auto; } .onair i { animation:none; } }

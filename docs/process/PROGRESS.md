@@ -2,6 +2,15 @@
 
 Newest entries at the top. One entry per working session / milestone.
 
+## 2026-11-30 — The website (ADR-047)
+- Adam asked for a website to download Dubber from. Research (two researcher passes), three designs and a pre-mortem
+  (discovery 01); Adam picked A + C, the name Dubber, English first, a domain later.
+- Built `site/` (English at the root, `ru/`, `he/` right to left; self-hosted fonts; the install guide with both
+  Windows prompts and the Smart App Control help), `release.yml` (Release `vX.Y.Z` with `Dubber.zip` per version),
+  `pages.yml` (deploy with the version written in), `tests/test_site.py`. Screenshots checked: three languages, desktop
+  and 390 px, dark mode; no sideways scroll.
+- Waiting for Adam: switch Pages on.
+
 ## 2026-11-30 — The factory kit (ADR-046)
 - Adam: set Dubber up from his kit, Adamzvulun/setup. Chosen: a `dev` staging branch, the kit's docs layout, graphify on.
 - Added: agent team (`.claude/agents/`), commands, kit skills, `.claude/improve/`, `.claude/CLAUDE.md` (root
