@@ -10,7 +10,8 @@ Newest entries at the top. One entry per working session / milestone.
   token), the PR template. Kept ours: `frontend-design`.
 - Docs moved: `docs/process/` (STATUS, PLAN → ROADMAP, a new PLAN of open tasks, PROGRESS), `docs/decisions/`
   (DECISIONS.md split into 45 files + ADR-046), `docs/research/RESEARCH.md`; `kanban/` and `kanban-ai` removed.
-- Waiting for Adam: create `dev`, make it the default branch.
+- On GitHub: `dev` created from `main`; labels; issues #24–#29 for PLAN tasks 1.1–1.6; stale PR #12 closed.
+  Waiting for Adam: make `dev` the default branch (repo settings are closed to Claude).
 
 ## 2026-10-30 — Session 10e: the graphics card for every stage (v0.13.0, PR #23, ADR-045)
 - Voice removal (Demucs) on the card via onnxruntime-gpu in its own folder + a child process; the offline translator

@@ -1,8 +1,8 @@
 # The plan
 
 How to use this file: it is the work order. Whoever builds next works through it top to bottom and ticks tasks off here.
-The milestones and their history are in [ROADMAP.md](ROADMAP.md); current state in [STATUS.md](STATUS.md). Tasks don't
-have GitHub issues yet: when one is opened, put its number beside the title.
+The milestones and their history are in [ROADMAP.md](ROADMAP.md); current state in [STATUS.md](STATUS.md). Each task's GitHub
+issue is beside its title (label `waiting:adam` while a 🚧 gate is open).
 
 ## How to work this plan
 
@@ -18,13 +18,13 @@ have GitHub issues yet: when one is opened, put its number beside the title.
 
 ## Phase 1 — Open work (from STATUS "Next steps" and the old `kanban/` cards, 2026-11-30)
 
-### ☐ 1.1 · Adam checks 0.13.0 on his RTX 5060 Ti (ADR-045, merged in PR #23)
+### ☐ 1.1 (#24) · Adam checks 0.13.0 on his RTX 5060 Ti (ADR-045, merged in PR #23)
 - 🚧 The window should say «Видеокарта NVIDIA готова и для отделения голоса» once (≈2 GB download), then «Отделяю
   голос на видеокарте» in a dub. Ask how long the «Голос диктора» step took before/after.
 - Check the `Windows install` CI job's ADR-045 step.
 - **Done when:** Adam confirms voice removal runs on the card, or the failure is a task here.
 
-### ☐ 1.2 · «Оригинал»: weak points and the American accent (ROADMAP M11, ADR-036…044)
+### ☐ 1.2 (#25) · «Оригинал»: weak points and the American accent (ROADMAP M11, ADR-036…044)
 Adam (2026-10-30), after 0.11.0: "work on improving the weak points you mentioned, also sometimes the dubbed version,
 for example Russian, is said with an American accent — not good."
 - 🚧 **First his re-dub report** (the same Men-in-Black scene, «Оригинал», background on): each person one voice? soft
@@ -46,7 +46,7 @@ for example Russian, is said with an American accent — not good."
   references. Whisper's read-back can't hear accent — compare by ear on samples Adam rates, or a language-ID score.
 - **Done when:** Adam rates the new samples better than 0.13.0 on his own clips.
 
-### ☐ 1.3 · Switch the phone version on (ADR-033, built in 0.10.0)
+### ☐ 1.3 (#26) · Switch the phone version on (ADR-033, built in 0.10.0)
 - 🚧 Adam (a) creates a free Cloudflare account, opens "Workers & Pages" once (choose the `workers.dev` name), makes an
   API token from the template "Edit Cloudflare Workers" and adds GitHub secrets `CLOUDFLARE_API_TOKEN` +
   `CLOUDFLARE_ACCOUNT_ID`; (b) sends the address `https://dubber.<name>.workers.dev`.
@@ -55,18 +55,18 @@ for example Russian, is said with an American accent — not good."
   with the PC on and off; an iPhone if at hand. If quick tunnels prove flaky → named tunnel (ADR-033 "Risks").
 - **Done when:** a link pasted on Adam's phone is dubbed on the home PC, both with the PC on and queued while it's off.
 
-### ☐ 1.4 · Real TikTok / Instagram Reel / Facebook links without a login (ADR-031, ADR-032, built in 0.9.0)
+### ☐ 1.4 (#27) · Real TikTok / Instagram Reel / Facebook links without a login (ADR-031, ADR-032, built in 0.9.0)
 - 🚧 Adam tries real links (unreachable from the sandbox). Ask what the job card said for any failure: login-only →
   «Вход на сайты»; rate limit → wait an hour; Instagram often failing → propose the in-program login window (ADR-032
   "Next") — ask first.
 - **Done when:** Adam's real public links dub without a login.
 
-### ☐ 1.5 · Father's Windows 11 PC
+### ☐ 1.5 (#28) · Father's Windows 11 PC
 - 🚧 Fresh install (Visual C++ prompt → «Да»), a dub with both subtitle switches (ADR-029, ADR-030). His RTX 3050 has
   4 GB — no «Оригинал» there, but Whisper on the card (0.10.1) applies.
 - **Done when:** Adam confirms it installs and both switches work.
 
-### ☐ 1.6 · Translation / timing felt worse after the language work (ROADMAP M6)
+### ☐ 1.6 (#29) · Translation / timing felt worse after the language work (ROADMAP M6)
 - 🚧 Waiting for Adam's files in `dev-uploads/` (its README lists what). Re-check against today's build first: much has
   changed since (ADR-021, ADR-042).
 

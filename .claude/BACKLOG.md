@@ -4,18 +4,20 @@ The orchestrator's short work list. **`docs/process/PLAN.md` stays the source of
 to them. "status" summarizes this file; "next" takes the top item of Next.
 
 ## In progress
-- Factory kit set up (ADR-046): PR into `main`, waiting for Adam's review; then Adam creates `dev`.
+- Factory kit set up (ADR-046): PR into `dev`, waiting for Adam's review.
 
 ## Next
-- PLAN 1.2 «Оригинал»: one-word lines, the American accent (after Adam's re-dub report).
+- PLAN 1.2 (#25) «Оригинал»: one-word lines, the American accent (after Adam's re-dub report).
 
 ## Waiting for Adam
-- PLAN 1.1: try 0.13.0's voice removal on the RTX 5060 Ti and report the step time.
-- PLAN 1.2: the re-dub report (`timing.json`, `check.json`, the window lines).
-- PLAN 1.3: Cloudflare account + 2 GitHub secrets + the workers.dev address (phone version).
-- PLAN 1.4: real TikTok / Instagram / Facebook links.
-- PLAN 1.5: install on his father's Windows 11 PC.
-- PLAN 1.6: files in `dev-uploads/` for the translation/timing report.
+- Make `dev` the default branch on GitHub (Settings → General → Default branch; Claude can't change repo settings).
+- Enable the `ponytail` plugin on his claude.ai account (for web sessions).
+- PLAN 1.1 (#24): try 0.13.0's voice removal on the RTX 5060 Ti and report the step time.
+- PLAN 1.2 (#25): the re-dub report (`timing.json`, `check.json`, the window lines).
+- PLAN 1.3 (#26): Cloudflare account + 2 GitHub secrets + the workers.dev address (phone version).
+- PLAN 1.4 (#27): real TikTok / Instagram / Facebook links.
+- PLAN 1.5 (#28): install on his father's Windows 11 PC.
+- PLAN 1.6 (#29): files in `dev-uploads/` for the translation/timing report.
 
 ## Blocked
 (Each item with the reason it is blocked.)
