@@ -17,7 +17,8 @@ three designs and a pre-mortem are in [discovery 01](../discovery/01-landing-pag
 - **Design A with C's install guide** (Adam). The name on the page is **Dubber**. **English is the default page**
   (`site/index.html`); Russian (`site/ru/`) and Hebrew (`site/he/`, right to left) are one click away. There is no
   automatic redirect by browser language.
-- **GitHub Pages**, deployed by `.github/workflows/pages.yml` from `site/` on merges to `main`, with the version from
+- **GitHub Pages**, deployed by `.github/workflows/pages.yml` from `main`'s `site/` after CI or a release finishes on
+  `main` (`workflow_run`: Pages only lets the default branch `dev` deploy, and such a run counts as `dev`), with the version from
   `dubber/__init__.py` written into the pages. The address is `adamzvulun.github.io/Dubber/`; Adam will buy a domain
   later (all links are relative, so the move only needs a `site/CNAME` file).
 - **Download:** `.github/workflows/release.yml` publishes GitHub Release `vX.Y.Z` with `Dubber.zip` (the repository at

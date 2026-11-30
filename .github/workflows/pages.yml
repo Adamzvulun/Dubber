@@ -1,11 +1,13 @@
-# Deploys the website (site/) to GitHub Pages on merges to main, with the current version written in (ADR-047).
-# One-time setup by Adam: Settings -> Pages -> Source "GitHub Actions".
+# Deploys the website (site/) from main to GitHub Pages, with the current version written in (ADR-047).
+# Pages only lets the default branch (dev) deploy, so this runs after CI or a release finishes on main: a workflow_run
+# job runs as the default branch, then checks out main's commit and deploys that.
 name: Website
 
 on:
-  push:
+  workflow_run:
+    workflows: [CI, Release]
     branches: [main]
-    paths: [site/**, dubber/__init__.py, .github/workflows/pages.yml]
+    types: [completed]
   workflow_dispatch:
 
 permissions:
@@ -19,12 +21,16 @@ concurrency:
 
 jobs:
   deploy:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || 'main' }}
+          persist-credentials: false
       - name: Write the version into the pages
         run: |
           V=$(grep -oP '__version__ = "\K[^"]+' dubber/__init__.py)
