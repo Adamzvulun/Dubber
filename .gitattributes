@@ -4,3 +4,5 @@
 *.ps1 text eol=crlf
 *.ico binary
 graphify-out/graph.json merge=graphify
+# Design mockups (docs/design/) are not part of the program: left out of Dubber.zip and of the self-update download.
+docs/design/** export-ignore

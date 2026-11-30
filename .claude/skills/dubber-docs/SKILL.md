@@ -21,6 +21,8 @@ The repository is the project's memory (layout: ADR-046, the factory kit). Befor
 8. **User-facing docs** — the Russian and Hebrew guides at the top of `README.md` (quoted labels must match `i18n.js`),
    the developer part of `README.md`, and `docs/README.ru.md` (longer Russian reference) if behaviour,
    install steps or the UI changed.
+8b. **The website** (`site/`: English, `ru/`, `he/`) — when install steps, requirements, languages or what the user
+   gets change, update all three pages the same way.
 9. **`.claude/CLAUDE.md`** (Project facts) — if commands, layout or working rules changed.
 10. **Release** — bump `__version__` + `pyproject.toml` and add the version's user-facing changes (RU + EN) to
    `dubber/changelog.json` (the site shows them once after the update; `tests/test_changelog.py` checks it).
