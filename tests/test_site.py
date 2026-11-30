@@ -81,3 +81,18 @@ def test_fonts_in_the_stylesheet_exist():
     assert fonts
     for font in fonts:
         assert (SITE / font).is_file(), font
+
+
+def test_workflows_can_read_the_version():
+    """release.yml and pages.yml read the version with this pattern (grep -oP '__version__ = "\\K[^"]+')."""
+    init = (SITE.parent / "dubber" / "__init__.py").read_text(encoding="utf-8")
+    assert re.search(r'__version__ = "([^"]+)"', init)
+
+
+def test_the_three_pages_have_the_same_sections_and_steps():
+    shapes = {}
+    for lang, page in PAGES.items():
+        text = page.read_text(encoding="utf-8")
+        steps = text[text.index('<ol class="steps">'):text.index("</ol>", text.index('<ol class="steps">'))]
+        shapes[lang] = (parse(page).ids, steps.count('<div class="step">'))
+    assert shapes["ru"] == shapes["en"] == shapes["he"]

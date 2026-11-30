@@ -28,6 +28,7 @@ jobs:
       - name: Write the version into the pages
         run: |
           V=$(grep -oP '__version__ = "\K[^"]+' dubber/__init__.py)
+          test -n "$V"
           grep -rl __VERSION__ site | xargs sed -i "s/__VERSION__/$V/g"
           ! grep -r __VERSION__ site
       - uses: actions/configure-pages@v5

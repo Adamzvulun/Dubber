@@ -21,9 +21,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - name: Read the version
         id: v
-        run: echo "version=$(grep -oP '__version__ = "\K[^"]+' dubber/__init__.py)" >> "$GITHUB_OUTPUT"
+        run: |
+          V=$(grep -oP '__version__ = "\K[^"]+' dubber/__init__.py)
+          test -n "$V"
+          echo "version=$V" >> "$GITHUB_OUTPUT"
       - name: Build Dubber.zip and publish the release (once per version)
         env:
           GH_TOKEN: ${{ github.token }}
@@ -33,4 +38,4 @@ jobs:
           # One top folder, like GitHub's own source ZIP: the updater and the guides expect that layout.
           git archive --format=zip --prefix=Dubber/ -o Dubber.zip HEAD
           python3 -c "import json,os; v=os.environ['V']; lines=json.load(open('dubber/changelog.json')).get(v,{}).get('en',[]); print('\n'.join('- '+l for l in lines) or 'See the changelog.')" > notes.md
-          gh release create "v$V" Dubber.zip --title "Dubber $V" --notes-file notes.md --latest
+          gh release create "v$V" Dubber.zip --title "Dubber $V" --notes-file notes.md --target "$GITHUB_SHA" --latest
