@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://adamzvulun.github.io/Dubber/sitemap.xml

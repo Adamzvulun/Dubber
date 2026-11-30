@@ -30,6 +30,7 @@ three designs and a pre-mortem are in [discovery 01](../discovery/01-landing-pag
 
 ## Consequences
 - Adam has to switch Pages on once (Settings → Pages → Source «GitHub Actions»); repo settings are closed to Claude.
+- `site/sitemap.xml` and `site/robots.txt` hold the full address: change them with the domain (plus `site/CNAME`).
 - The page must follow the app: `dubber-docs` has a line for it, and `tests/test_site.py` checks the links, languages,
   download address and version slot.
 - Not verified: which of the two Windows prompts a `.cmd` from a ZIP gets; the Russian and Hebrew names of Smart App

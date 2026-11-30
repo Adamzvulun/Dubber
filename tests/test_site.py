@@ -96,3 +96,10 @@ def test_the_three_pages_have_the_same_sections_and_steps():
         steps = text[text.index('<ol class="steps">'):text.index("</ol>", text.index('<ol class="steps">'))]
         shapes[lang] = (parse(page).ids, steps.count('<div class="step">'))
     assert shapes["ru"] == shapes["en"] == shapes["he"]
+
+
+def test_sitemap_lists_the_three_pages():
+    sitemap = (SITE / "sitemap.xml").read_text(encoding="utf-8")
+    base = "https://adamzvulun.github.io/Dubber/"
+    assert all(f"<loc>{base}{path}</loc>" in sitemap for path in ("", "ru/", "he/"))
+    assert f"Sitemap: {base}sitemap.xml" in (SITE / "robots.txt").read_text(encoding="utf-8")
