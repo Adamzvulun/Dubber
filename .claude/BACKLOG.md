@@ -6,6 +6,7 @@ to them. "status" summarizes this file; "next" takes the top item of Next.
 ## In progress
 
 ## Next
+- Bug: Google Translate once sent English lines back unchanged (HTTP 200) and Dubber cached and voiced them as the Russian dub (2026-11-30, Tears of Steel test). Treat an all-unchanged batch as unavailable → fall back to NLLB, never cache it (`dubber/translate.py`).
 - PLAN 1.2 (#25) «Оригинал»: one-word lines, the American accent (after Adam's re-dub report).
 
 ## Waiting for Adam
@@ -20,6 +21,7 @@ to them. "status" summarizes this file; "next" takes the top item of Next.
 (Each item with the reason it is blocked.)
 
 ## Done
+- Website redesign (dark, Raycast reference) in EN/RU/HE, axe 0 violations, live after the release PR.
 (Newest first. Trim to the last ~10.)
 - The website (ADR-047): `site/` in English, Russian, Hebrew; release + Pages workflows. Live at https://adamzvulun.github.io/Dubber/ (PRs #33–#39).
 - Factory kit set up (ADR-046): PR #30 into `dev`, release PR #31 into `main` (no version change).

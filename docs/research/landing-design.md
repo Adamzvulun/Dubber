@@ -88,3 +88,14 @@ tools (price, privacy, local). **Never:** fake testimonials, invented user count
 3. Pick one art direction with a product motif; vary section layouts; drop the card grid and gradients.
 4. Move the install guide below the pitch (or to `/install`); keep its content.
 5. Add a Hebrew webfont, "What's new", a GitHub link and a closing download block.
+
+## Adam's decisions (2026-11-30)
+
+- No live demo/player on the site. Dark mode only.
+- Previews A Cinema, B Editorial, C Studio (real dub + screenshots) were all rejected.
+- Reference picked: **raycast.com**. Its recipe, measured on the live page: near-black `#07080A`, white text, Inter
+  600 at 64 px headline; one bold abstract color graphic in the hero with a centered short headline, a white pill
+  "Download" button and a tiny mono note under it; a small floating header bar; sections open with a white bold line +
+  a grey line; the product shown as real dark app windows with the hero color reflecting on them; bento panels with
+  hairline borders. Dubber follows the recipe in its own identity (logo blue + coral, its own hero art), with the
+  app's dark-theme screenshots.

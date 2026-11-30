@@ -5,114 +5,212 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dubber — any video, in your language</title>
 <meta name="description" content="Dubber is a free Windows program that dubs videos into 12 languages, with subtitles and a transcript. It runs on your own computer.">
-<link rel="alternate" hreflang="en" href="./">
-<link rel="alternate" hreflang="ru" href="ru/">
-<link rel="alternate" hreflang="he" href="he/">
-<link rel="alternate" hreflang="x-default" href="./">
+<link rel="canonical" href="https://adamzvulun.github.io/Dubber/">
+<link rel="alternate" hreflang="en" href="https://adamzvulun.github.io/Dubber/">
+<link rel="alternate" hreflang="ru" href="https://adamzvulun.github.io/Dubber/ru/">
+<link rel="alternate" hreflang="he" href="https://adamzvulun.github.io/Dubber/he/">
+<link rel="alternate" hreflang="x-default" href="https://adamzvulun.github.io/Dubber/">
+<meta name="theme-color" content="#07080A">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://adamzvulun.github.io/Dubber/">
+<meta property="og:title" content="Dubber — any video, in your language">
+<meta property="og:description" content="A free Windows program that dubs videos into 12 languages, with subtitles and a transcript. It runs on your own computer.">
+<meta property="og:image" content="https://adamzvulun.github.io/Dubber/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Dubber: any video, in your language">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="logo.svg" type="image/svg+xml">
-<link rel="preload" href="fonts/unbounded-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/intertight-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<header><div class="wrap">
-  <a class="brand" href="./"><img src="logo.svg" alt="" width="28" height="28"><span>Dubber</span></a>
-  <nav aria-label="Site">
-    <a href="#install">Install</a><a href="#questions">Questions</a><a href="https://github.com/Adamzvulun/Dubber">GitHub</a>
-    <div class="langs" role="group" aria-label="Language"><a href="./" lang="en" hreflang="en" aria-current="page">English</a><a href="ru/" lang="ru" hreflang="ru">Русский</a><a href="he/" lang="he" hreflang="he">עברית</a></div>
-  </nav>
-</div></header>
 
-<main id="main" class="wrap">
+<!-- Shared shapes: the hero art (blue = the original voice, coral = the dub) and the download icon. -->
+<svg class="defs" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="gb" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#2F5BFF" stop-opacity="0"/><stop offset=".35" stop-color="#2F5BFF"/><stop offset=".7" stop-color="#7FA0FF"/><stop offset="1" stop-color="#2F5BFF" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="gc" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#FF5A4E" stop-opacity="0"/><stop offset=".3" stop-color="#FF5A4E"/><stop offset=".65" stop-color="#FF9A7A"/><stop offset="1" stop-color="#FF5A4E" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="soft" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="26"/></filter>
+    <filter id="softer" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="6"/></filter>
+    <symbol id="rb" viewBox="0 0 1600 900">
+      <path d="M-50 640 C 300 640, 480 300, 800 420 S 1300 260, 1650 210" stroke="url(#gb)" stroke-width="150" fill="none" filter="url(#soft)" opacity=".85"/>
+      <path d="M-50 640 C 300 640, 480 300, 800 420 S 1300 260, 1650 210" stroke="url(#gb)" stroke-width="22" fill="none" filter="url(#softer)" opacity=".9"/>
+    </symbol>
+    <symbol id="rc" viewBox="0 0 1600 900">
+      <path d="M-50 230 C 320 210, 520 560, 800 470 S 1280 700, 1650 660" stroke="url(#gc)" stroke-width="130" fill="none" filter="url(#soft)" opacity=".8"/>
+      <path d="M-50 230 C 320 210, 520 560, 800 470 S 1280 700, 1650 660" stroke="url(#gc)" stroke-width="18" fill="none" filter="url(#softer)" opacity=".85"/>
+    </symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  </defs>
+</svg>
+
+<header class="top">
+  <div class="bar">
+    <a class="brand" href="./"><img src="logo.svg" alt="" width="24" height="24"><span>Dubber</span></a>
+    <nav class="nav" aria-label="Site">
+      <a href="#how">How it works</a><a href="#install">Install</a><a href="#questions">Questions</a><a href="https://github.com/Adamzvulun/Dubber">GitHub</a>
+    </nav>
+    <div class="langs" role="group" aria-label="Language"><a href="./" lang="en" hreflang="en" aria-current="page">English</a><a href="ru/" lang="ru" hreflang="ru">Русский</a><a href="he/" lang="he" hreflang="he">עברית</a></div>
+    <a class="btn" href="https://github.com/Adamzvulun/Dubber/releases/latest/download/Dubber.zip">Download</a>
+  </div>
+</header>
+
+<main id="main">
   <div class="hero">
-    <div>
-      <h1>Any video, in your language</h1>
+    <div class="art" aria-hidden="true"><svg class="r1" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice"><use href="#rb"/></svg><svg class="r2" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice"><use href="#rc"/></svg></div>
+    <div class="wrap">
+      <h1>Any video,<br> in your language</h1>
       <p class="lead">A free program for Windows. Paste a link from YouTube, TikTok, Instagram or Facebook, and watch the video dubbed, with subtitles and a transcript.</p>
-      <a class="btn" href="https://github.com/Adamzvulun/Dubber/releases/latest/download/Dubber.zip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Download for Windows</a>
-      <p class="dlmeta"><b>Free</b> · version __VERSION__ · Windows 10 and 11</p>
+      <a class="btn big" href="https://github.com/Adamzvulun/Dubber/releases/latest/download/Dubber.zip"><svg aria-hidden="true"><use href="#i-down"/></svg>Download for Windows</a>
+      <p class="note">Free · version __VERSION__ · Windows 10 and 11</p>
     </div>
-    <figure class="player" aria-label="The watch page of a finished dub">
-      <div class="screen" role="img" aria-label="Video with the dub's subtitle">
-        <span class="onair"><i></i>Dubbing</span>
-        <p class="sub">The key is not to jump to conclusions.</p><span class="bar"><i></i></span>
-      </div>
-      <ol class="lines" aria-label="Transcript">
-        <li><time>0:12</time>Today we'll look at how this works.<small lang="fr">Aujourd'hui, on va voir comment ça marche.</small></li>
-        <li class="now"><time>0:15</time>The key is not to jump to conclusions.<small lang="es">Lo importante es no sacar conclusiones precipitadas.</small></li>
-        <li><time>0:19</time>And that's it, simple.<small lang="fr">Et voilà, c'est simple.</small></li>
-        <li><time>0:22</time>Let's look again, more slowly.<small lang="fr">Regardons encore une fois, plus lentement.</small></li>
-      </ol>
-      <figcaption class="caption">Every line of the dub, with the original under it. Click a line to jump there.</figcaption>
-    </figure>
   </div>
 
-  <section aria-labelledby="gets">
-    <h2 id="gets">What you get</h2>
-    <p class="sub2">Dubber understands speech in any language, even several in one video. Your videos stay on your computer.</p>
-    <ul class="gets">
-      <li><b>The dubbed video</b><span>The original sound plays quietly under the dub.</span><br><span class="fmt">.mp4</span></li>
-      <li><b>Subtitles</b><span>In the dub's language, also built into the video.</span><br><span class="fmt">.srt</span></li>
-      <li><b>The transcript</b><span>The whole translation as text.</span><br><span class="fmt">.txt</span></li>
-      <li><b>Transcript with the original</b><span>Each line of the translation with the original under it, for learning.</span><br><span class="fmt">.txt</span></li>
+  <section id="how" class="wrap" aria-labelledby="how-h">
+    <div class="head"><h2 id="how-h">Paste a link. Get it dubbed.<span>Or pick a file on your PC.</span></h2></div>
+    <ol class="steps">
+      <li class="step">
+        <div class="txt"><span class="num">Step 1</span><h3>Paste the link</h3><p>Pick one of 12 dub languages and a male or female voice. You can paste several links or a playlist, each on its own line.</p></div>
+        <div class="glow"><div class="win"><img src="shots/home-en.webp" width="1600" height="1000" loading="lazy" alt="Dubber's home page: a YouTube link pasted, Russian chosen as the dub language, and the Dub video button"></div></div>
+      </li>
+      <li class="step">
+        <div class="txt"><span class="num">Step 2</span><h3>Let it work</h3><p>Dubber recognizes the speech in any language, even several in one video, translates it and voices it. You can cancel at any time.</p></div>
+        <div class="glow"><div class="win pad"><img src="shots/progress-en.webp" width="1600" height="372" loading="lazy" alt="The progress card of a dub in progress"></div></div>
+      </li>
+      <li class="step">
+        <div class="txt"><span class="num">Step 3</span><h3>Watch and read along</h3><p>The dub plays at a steady pace that follows the speaker. Every line of the transcript has the original under it. Click a line to jump there.</p></div>
+        <div class="glow"><div class="win"><img src="shots/watch-en.webp" width="1600" height="1000" loading="lazy" alt="The watch page: the dubbed video with a Russian transcript, the English original under each line"></div></div>
+      </li>
+    </ol>
+  </section>
+
+  <section class="wrap" aria-labelledby="get-h">
+    <div class="head"><h2 id="get-h">Everything you need to learn.<span>Four files per video, on your PC.</span></h2></div>
+    <div class="bento">
+      <div class="cell c-video">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3z"/></svg>
+        <h3>The dubbed video</h3>
+        <p>The original sound plays quietly under the dub. Subtitles in the dub's language are built into the video too.</p>
+        <span class="fmt">.mp4</span>
+        <div class="shotcrop"><img src="shots/watch-en.webp" width="1600" height="1000" loading="lazy" alt=""></div>
+      </div>
+      <div class="cell c-2">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M7 15h4M13 15h4M7 11h10"/></svg>
+        <h3>Subtitles</h3><p>In the dub's language, to load in any player.</p><span class="fmt">.srt</span>
+      </div>
+      <div class="cell c-2">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 12h7M9 16h5"/></svg>
+        <h3>The transcript</h3><p>The whole translation as text.</p><span class="fmt">.txt</span>
+      </div>
+      <div class="cell c-3">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h11M4 11h7M4 15h11M4 19h7"/><path class="coral" d="M18 6v12"/></svg>
+        <h3>Transcript with the original</h3><p>Each line of the translation with the original under it, for learning.</p>
+        <div class="dual" aria-hidden="true"><b lang="ru">Послушай, Селия, мы должны следовать своим увлечениям.</b><i>Look, Celia, we have to follow our passions.</i></div>
+        <span class="fmt">.txt</span>
+      </div>
+      <div class="cell c-3">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a4 4 0 0 1 4 4v4a4 4 0 0 1-8 0V7a4 4 0 0 1 4-4z"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+        <h3>The «Original» voice</h3><p>Optional: the dub in the speaker's own voice. Needs an NVIDIA graphics card; installed from Settings.</p>
+      </div>
+      <div class="cell c-lib">
+        <div class="txt">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="7" height="7" rx="2"/><rect x="14" y="4" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>
+          <h3>A library of everything you dubbed</h3><p>Every dub stays on your PC, ready to watch again. Dubber updates itself each time it starts, and shows what's new once.</p>
+        </div>
+        <div class="shotcrop"><img src="shots/library-en.webp" width="1600" height="1000" loading="lazy" alt="The library page with a finished dub"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap" aria-labelledby="lang-h">
+    <div class="head"><h2 id="lang-h">12 dub languages.<span>Russian is the default.</span></h2></div>
+    <ul class="langgrid">
+      <li class="lang def"><b lang="ru">Русский</b><small>Russian <em>default</em></small></li>
+      <li class="lang"><b>English</b><small>English</small></li>
+      <li class="lang"><b lang="he" dir="rtl">עברית</b><small>Hebrew</small></li>
+      <li class="lang"><b lang="uk">Українська</b><small>Ukrainian</small></li>
+      <li class="lang"><b lang="es">Español</b><small>Spanish</small></li>
+      <li class="lang"><b lang="fr">Français</b><small>French</small></li>
+      <li class="lang"><b lang="de">Deutsch</b><small>German</small></li>
+      <li class="lang"><b lang="it">Italiano</b><small>Italian</small></li>
+      <li class="lang"><b lang="pt">Português</b><small>Portuguese</small></li>
+      <li class="lang"><b lang="ar" dir="rtl">العربية</b><small>Arabic</small></li>
+      <li class="lang"><b lang="zh">中文</b><small>Chinese</small></li>
+      <li class="lang"><b lang="ja">日本語</b><small>Japanese</small></li>
     </ul>
   </section>
 
-  <section id="install" aria-labelledby="install-h">
-    <h2 id="install-h">How to install</h2>
-    <p class="sub2">Once, about 15–20 minutes. Follow the steps: the pictures show what you'll see.</p>
-    <ol class="steps">
-      <li><div class="step"><h3>Download the file</h3>
-        <p>Click <b>Download for Windows</b>. The file <b>Dubber.zip</b> lands in your Downloads folder. If the browser asks whether to keep it, choose <b>Keep</b>.</p>
-        <div class="shot dl" role="img" aria-label="The downloaded file Dubber.zip"><i></i><div>Dubber.zip<small>Downloads · a few MB</small></div></div></div></li>
-      <li><div class="step"><h3>Extract it</h3>
-        <p>Right-click the file, choose <b>Extract All…</b>, then <b>Extract</b>. A folder named <b>Dubber</b> appears. That folder is the program, so keep it.</p>
-        <div class="shot ctx" role="img" aria-label="The right-click menu with Extract All… selected"><div>Open</div><div class="hl">Extract All…</div><div>Pin to Start</div><div>Properties</div></div></div></li>
-      <li><div class="step"><h3>Start “Start Dubber”</h3>
-        <p>Open the folder and double-click <b>Start Dubber</b>. Windows doesn't know new programs yet, so it asks first. Either window may appear: click <b>More info</b>, then <b>Run anyway</b>, or click <b>Run</b>.</p>
-        <div class="shots">
-          <div class="shot ss" role="img" aria-label="Windows protected your PC: click More info, then Run anyway"><strong>Windows protected your PC</strong>Microsoft Defender SmartScreen prevented an unrecognized app from starting. <span class="click">More info</span><div class="row"><span>Run anyway</span></div></div>
-          <div class="shot warn" role="img" aria-label="Open File – Security Warning: click Run"><div class="t">Open File – Security Warning</div><div class="b">The publisher could not be verified. Are you sure you want to run this software?<div class="row"><span class="go">Run</span><span>Cancel</span></div></div></div>
-        </div>
-        <p class="hint">If Windows asks “Do you want to allow this app to make changes to your device?”, click <b>Yes</b>: Dubber installs Python, ffmpeg and Microsoft Visual C++.</p></div></li>
-      <li><div class="step"><h3>Wait while it installs</h3>
-        <p>A black window downloads everything Dubber needs, about 1 GB. Its messages are in Russian. <b>Don't close it</b>: when everything is ready, your browser opens Dubber.</p>
-        <div class="shot con" role="img" aria-label="The install window"><div class="t">Дубляж видео</div><pre lang="ru">=== Дубляж видео ===
-Скачиваю и устанавливаю Python (один раз, пару минут)…
-Скачиваю ffmpeg (один раз, около 100 МБ)…
-Устанавливаю компоненты программы. В первый раз это 10–15 минут: скачивается около 1 ГБ.
-Строки ниже должны меняться. Не закрывайте окно.</pre></div></div></li>
-      <li><div class="step"><h3>Done</h3>
-        <p>A desktop icon named <b lang="ru">Дубляж видео</b> appears: a blue square with a white D. Start Dubber with it from now on. It updates itself.</p>
-        <div class="shot desk" role="img" aria-label="The Dubber icon on the desktop"><div class="ico"><img src="logo.svg" alt="" width="52" height="52"><span lang="ru">Дубляж видео</span></div></div></div></li>
-    </ol>
-    <div class="help">
-      <h3>Windows says it can't run the file</h3>
-      <p>Right-click <b>Dubber.zip</b>, choose <b>Properties</b>, tick <b>Unblock</b> at the bottom, click <b>OK</b>, and extract it again.</p>
-      <p>If Windows 11 still blocks it, <b>Smart App Control</b> is on. It blocks programs that aren't signed, and Dubber isn't signed yet. You can turn it off in Windows Security, under App &amp; browser control. That choice is yours, and Windows doesn't always let you turn it back on.</p>
+  <section class="wrap" aria-labelledby="priv-h">
+    <div class="priv">
+      <div>
+        <h2 id="priv-h">Your videos stay on your PC.<span>No account. No tracking.</span></h2>
+        <p class="grey">Videos are stored and processed on your computer. Only the text of the lines leaves it.</p>
+      </div>
+      <ul class="flows">
+        <li><span class="dot"></span><h3>Video and sound</h3><p>Stay on your computer.</p></li>
+        <li><span class="dot b"></span><h3>The translator</h3><p>Gets the text of the lines: Google (free), or Claude if you chose it with your own key.</p></li>
+        <li><span class="dot c"></span><h3>Microsoft's voice service</h3><p>Gets the translated lines to voice them.</p></li>
+      </ul>
     </div>
   </section>
 
-  <section aria-labelledby="langs-h">
-    <h2 id="langs-h">12 dub languages</h2>
-    <p class="langrow">English <span>·</span> <span lang="ru">Русский</span> <span>·</span> <span lang="he">עברית</span> <span>·</span> <span lang="uk">Українська</span> <span>·</span> <span lang="es">Español</span> <span>·</span> <span lang="fr">Français</span> <span>·</span> <span lang="de">Deutsch</span> <span>·</span> <span lang="it">Italiano</span> <span>·</span> <span lang="pt">Português</span> <span>·</span> <span lang="ar">العربية</span> <span>·</span> <span lang="zh">中文</span> <span>·</span> <span lang="ja">日本語</span></p>
+  <section id="install" class="wrap" aria-labelledby="inst-h">
+    <div class="head"><h2 id="inst-h">Install it once.<span>About 15–20 minutes, once.</span></h2></div>
+    <ol class="inst">
+      <li><h3>Download</h3><p>Click <b>Download for Windows</b>. <b>Dubber.zip</b> lands in your Downloads folder. If the browser asks whether to keep it, choose <b>Keep</b>.</p></li>
+      <li><h3>Extract it</h3><p>Right-click the file, choose <b>Extract All…</b>, then <b>Extract</b>. A folder named <b>Dubber</b> appears. That folder is the program, so keep it.</p></li>
+      <li><h3>Start it</h3><p>Open the folder and double-click <b>Start Dubber</b>. Windows asks first: click <b>More info</b>, then <b>Run anyway</b>, or click <b>Run</b>. If it asks to allow changes, click <b>Yes</b>: Dubber installs Python, ffmpeg and Microsoft Visual C++.</p></li>
+      <li><h3>Wait</h3><p>A black window downloads everything Dubber needs, about 1 GB. Its messages are in Russian. <b>Don't close it</b>: your browser opens Dubber when it's ready.</p></li>
+      <li><h3>Done</h3><p>A desktop icon named <b lang="ru">Дубляж видео</b> appears: a blue square with a white D. Start Dubber with it from now on. It updates itself.</p></li>
+    </ol>
+    <div class="tip">
+      <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17v.01"/></svg>
+      <div>
+        <h3>Windows says it can't run the file</h3>
+        <p>Right-click <b>Dubber.zip</b>, choose <b>Properties</b>, tick <b>Unblock</b> at the bottom, click <b>OK</b>, and extract it again.</p>
+        <p>If Windows 11 still blocks it, <b>Smart App Control</b> is on. It blocks programs that aren't signed, and Dubber isn't signed yet. You can turn it off in Windows Security, under App &amp; browser control. That choice is yours, and Windows doesn't always let you turn it back on.</p>
+      </div>
+    </div>
   </section>
 
-  <section class="cols" id="questions" aria-label="Requirements and questions">
-    <div><h2>What you need</h2><p class="sub2">An ordinary computer will do.</p>
-      <dl><dt>System</dt><dd>Windows 10 or 11</dd><dt>Internet</dt><dd>To download, translate and voice videos</dd><dt>Space</dt><dd>A few GB free</dd><dt>Graphics card</dt><dd>Not needed. With an NVIDIA card everything is several times faster, and the «Original» voice (the speaker's own voice) is available</dd><dt>Interface</dt><dd>English or Russian</dd></dl></div>
-    <div><h2>Questions</h2>
-      <details open><summary>Is it really free?</summary><p>Yes. Translation with Claude is optional and paid (a few cents per video, with your own key). Without it, Dubber uses a free translator.</p></details>
+  <section id="questions" class="wrap cols" aria-label="Requirements and questions">
+    <div>
+      <h2>What you need</h2>
+      <dl><dt>System</dt><dd>Windows 10 or 11</dd><dt>Internet</dt><dd>To download, translate and voice videos</dd><dt>Space</dt><dd>A few GB free</dd><dt>Graphics card</dt><dd>Not needed. With an NVIDIA card everything is several times faster, and the «Original» voice (the speaker's own voice) is available</dd><dt>Interface</dt><dd>English or Russian</dd></dl>
+    </div>
+    <div>
+      <h2>Questions</h2>
+      <details><summary>Is it really free?</summary><p>Yes. Translation with Claude is optional and paid (a few cents per video, with your own key). Without it, Dubber uses a free translator.</p></details>
       <details><summary>Why does Windows warn me?</summary><p>Dubber is new and isn't signed with a paid certificate. Its code is open on GitHub, so anyone can check it.</p></details>
       <details><summary>Where do my videos go?</summary><p>Nowhere. Videos are stored and processed on your computer. Only the text of the lines leaves it: to the translator (Google, or Claude if you chose it) and to Microsoft's voice service.</p></details>
       <details><summary>Which videos can I dub?</summary><p>Videos for your own viewing. Respect the rules of the sites you take them from.</p></details>
       <details><summary>How do updates work?</summary><p>Dubber updates itself each time it starts, and shows what's new once.</p></details>
     </div>
   </section>
+
+  <div class="end">
+    <div class="art" aria-hidden="true"><svg class="r1" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice"><use href="#rb"/></svg><svg class="r2" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice"><use href="#rc"/></svg></div>
+    <div class="wrap">
+      <h2>Watch it in your language tonight.</h2>
+      <a class="btn big" href="https://github.com/Adamzvulun/Dubber/releases/latest/download/Dubber.zip"><svg aria-hidden="true"><use href="#i-down"/></svg>Download for Windows</a>
+      <p class="note">Free · version __VERSION__ · Windows 10 and 11</p>
+    </div>
+  </div>
 </main>
 
-<footer><div class="wrap">
-  <p>Dubber is free and open source: <a href="https://github.com/Adamzvulun/Dubber">github.com/Adamzvulun/Dubber</a>. For personal use. Not affiliated with YouTube, TikTok, Instagram or Facebook.</p>
-  <p>The optional «Original» voice model (OmniVoice) is licensed for non-commercial use only. This site uses no cookies and no tracking. Fonts: Onest and Unbounded (SIL Open Font License).</p>
-</div></footer>
+<footer>
+  <div class="wrap">
+    <div class="row"><a class="brand" href="./"><img src="logo.svg" alt="" width="20" height="20">Dubber</a><a href="https://github.com/Adamzvulun/Dubber">github.com/Adamzvulun/Dubber</a></div>
+    <p>Dubber is free and open source. For personal use. Not affiliated with YouTube, TikTok, Instagram or Facebook.</p>
+    <p>The optional «Original» voice model (OmniVoice) is licensed for non-commercial use only. This site uses no cookies and no tracking.</p>
+    <p>Screenshots show Tears of Steel © Blender Foundation | mango.blender.org, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>. Fonts: Inter Tight and JetBrains Mono (SIL Open Font License).</p>
+  </div>
+</footer>
 </body>
 </html>

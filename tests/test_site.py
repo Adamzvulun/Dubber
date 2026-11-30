@@ -15,6 +15,7 @@ class Links(HTMLParser):
     def __init__(self):
         super().__init__()
         self.html, self.refs, self.alternates, self.ids = {}, [], {}, set()
+        self.lists, self.open_lists, self.imgs, self.meta, self.resources, self.h1s = [], [], [], {}, [], 0
 
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
@@ -27,6 +28,22 @@ class Links(HTMLParser):
         for key in ("href", "src"):
             if a.get(key):
                 self.refs.append(a[key])
+        if tag == "ol":
+            self.lists.append([a.get("class"), 0])
+            self.open_lists.append(self.lists[-1])
+        if tag == "li" and self.open_lists:
+            self.open_lists[-1][1] += 1
+        if tag == "img":
+            self.imgs.append(a)
+        if tag == "meta" and ("property" in a or "name" in a):
+            self.meta[a.get("property") or a["name"]] = a.get("content")
+        if (tag == "link" and a.get("rel") not in ("alternate", "canonical")) or tag in ("script", "img", "iframe"):
+            self.resources.append(a.get("href") or a.get("src") or "")
+        self.h1s += tag == "h1"
+
+    def handle_endtag(self, tag):
+        if tag == "ol" and self.open_lists:
+            self.open_lists.pop()
 
 
 def parse(path: Path) -> Links:
@@ -63,8 +80,10 @@ def test_languages_point_at_each_other(lang):
     page = PAGES[lang]
     alternates = parse(page).alternates
     assert set(alternates) == {"en", "ru", "he", "x-default"}
+    base = "https://adamzvulun.github.io/Dubber/"
     for other, href in alternates.items():
-        target = (page.parent / href / "index.html").resolve()
+        assert href.startswith(base), href  # search engines want hreflang URLs fully qualified
+        target = (SITE / href.removeprefix(base) / "index.html").resolve()
         assert target == PAGES["en" if other == "x-default" else other].resolve()
 
 
@@ -92,10 +111,40 @@ def test_workflows_can_read_the_version():
 def test_the_three_pages_have_the_same_sections_and_steps():
     shapes = {}
     for lang, page in PAGES.items():
-        text = page.read_text(encoding="utf-8")
-        steps = text[text.index('<ol class="steps">'):text.index("</ol>", text.index('<ol class="steps">'))]
-        shapes[lang] = (parse(page).ids, steps.count('<div class="step">'))
+        p = parse(page)
+        shapes[lang] = (p.ids, p.lists)  # every numbered list (how it works, install) with its step count
+    assert ("inst", 5) in [tuple(x) for x in shapes["en"][1]]
     assert shapes["ru"] == shapes["en"] == shapes["he"]
+
+
+@pytest.mark.parametrize("lang", PAGES)
+def test_no_third_party_requests(lang):
+    """The site promises no tracking: every font, style, script and image comes from the site itself."""
+    p = parse(PAGES[lang])
+    assert p.resources
+    assert not [r for r in p.resources if r.startswith(("http:", "https:", "//"))]
+    css = (SITE / "styles.css").read_text(encoding="utf-8")
+    assert "@import" not in css and not re.search(r"url\((?!fonts/)", css)
+
+
+@pytest.mark.parametrize("lang", PAGES)
+def test_images_have_size_and_alt_and_one_h1(lang):
+    p = parse(PAGES[lang])
+    assert p.h1s == 1
+    for img in p.imgs:
+        assert img.get("width") and img.get("height") and "alt" in img, img  # no layout shift, no unnamed image
+    shots = [img for img in p.imgs if "shots/" in img["src"]]
+    assert shots and all(img.get("loading") == "lazy" for img in shots)  # screenshots are all below the fold
+
+
+@pytest.mark.parametrize("lang", PAGES)
+def test_social_preview(lang):
+    meta = parse(PAGES[lang]).meta
+    assert meta["og:image"] == "https://adamzvulun.github.io/Dubber/og.png"
+    assert (SITE / "og.png").is_file()
+    assert meta["og:title"] and meta["og:description"] and meta["og:type"] == "website"
+    assert meta["twitter:card"] == "summary_large_image"
+    assert meta["theme-color"] == "#07080A"
 
 
 def test_sitemap_lists_the_three_pages():
