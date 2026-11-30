@@ -80,8 +80,10 @@ def test_languages_point_at_each_other(lang):
     page = PAGES[lang]
     alternates = parse(page).alternates
     assert set(alternates) == {"en", "ru", "he", "x-default"}
+    base = "https://adamzvulun.github.io/Dubber/"
     for other, href in alternates.items():
-        target = (page.parent / href / "index.html").resolve()
+        assert href.startswith(base), href  # search engines want hreflang URLs fully qualified
+        target = (SITE / href.removeprefix(base) / "index.html").resolve()
         assert target == PAGES["en" if other == "x-default" else other].resolve()
 
 
@@ -139,6 +141,7 @@ def test_images_have_size_and_alt_and_one_h1(lang):
 def test_social_preview(lang):
     meta = parse(PAGES[lang]).meta
     assert meta["og:image"] == "https://adamzvulun.github.io/Dubber/og.png"
+    assert (SITE / "og.png").is_file()
     assert meta["og:title"] and meta["og:description"] and meta["og:type"] == "website"
     assert meta["twitter:card"] == "summary_large_image"
     assert meta["theme-color"] == "#07080A"

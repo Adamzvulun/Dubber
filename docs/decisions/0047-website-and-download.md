@@ -21,9 +21,9 @@ three designs and a pre-mortem are in [discovery 01](../discovery/01-landing-pag
 - **GitHub Pages**, deployed by `.github/workflows/pages.yml` from `main`'s `site/` after CI or a release finishes on
   `main` (`workflow_run`: Pages only lets the default branch `dev` deploy, and such a run counts as `dev`), with the version from
   `dubber/__init__.py` written into the pages. The address is `adamzvulun.github.io/Dubber/`; Adam will buy a domain
-  later (all links are relative, so the move only needs a `site/CNAME` file).
+  later (the move needs a `site/CNAME` file and the absolute canonical, hreflang and og URLs updated).
 - **Download:** `.github/workflows/release.yml` publishes GitHub Release `vX.Y.Z` with `Dubber.zip` (the repository at
-  that commit, one top folder `Dubber/`) whenever `main` carries a version without a release. The button points at
+  that commit minus `site/` and `docs/design/` (export-ignore), one top folder `Dubber/`) whenever `main` carries a version without a release. The button points at
   `…/releases/latest/download/Dubber.zip`. The PCs' self-update still reads `main` (ADR-024).
 - Fonts are self-hosted (Inter Tight, JetBrains Mono, SIL OFL) so visitors' addresses don't go to Google; no cookies,
   no tracking (`tests/test_site.py` checks that no page loads anything from another site).
