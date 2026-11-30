@@ -1,0 +1,36 @@
+# Publishes GitHub Release vX.Y.Z with Dubber.zip whenever main carries a version that has no release yet (ADR-047).
+# The website's download button points at .../releases/latest/download/Dubber.zip. The PCs' self-update still reads
+# main (ADR-024), so this changes nothing for installed copies.
+name: Release
+
+on:
+  push:
+    branches: [main]
+    paths: [dubber/__init__.py, .github/workflows/release.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read the version
+        id: v
+        run: echo "version=$(grep -oP '__version__ = "\K[^"]+' dubber/__init__.py)" >> "$GITHUB_OUTPUT"
+      - name: Build Dubber.zip and publish the release (once per version)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          V: ${{ steps.v.outputs.version }}
+        run: |
+          if gh release view "v$V" >/dev/null 2>&1; then echo "v$V is already released"; exit 0; fi
+          # One top folder, like GitHub's own source ZIP: the updater and the guides expect that layout.
+          git archive --format=zip --prefix=Dubber/ -o Dubber.zip HEAD
+          python3 -c "import json,os; v=os.environ['V']; lines=json.load(open('dubber/changelog.json')).get(v,{}).get('en',[]); print('\n'.join('- '+l for l in lines) or 'See the changelog.')" > notes.md
+          gh release create "v$V" Dubber.zip --title "Dubber $V" --notes-file notes.md --latest

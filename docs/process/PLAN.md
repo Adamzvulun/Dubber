@@ -72,33 +72,33 @@ for example Russian, is said with an American accent — not good."
 
 ## Phase 1b — A landing page to download Dubber (Adam, 2026-11-30; [discovery 01](../discovery/01-landing-page.md))
 
-🚧 **Adam picks:** the design (A, B, C or the recommended A + C), the address (free `adamzvulun.github.io/Dubber/` or a
-paid domain), the name on the page. Then, in order (agents per `.claude/agents/ROSTER.md`):
+Adam picked (2026-11-30): **A + C**, `adamzvulun.github.io/Dubber/` for now (a domain later), the name **Dubber**,
+**English by default** with Russian and Hebrew. Built in one PR (ADR-047):
 
-### ☐ 1b.1 · ADR-047: hosting, download, languages (orchestrator)
+### ☑ 1b.1 · ADR-047: hosting, download, languages (orchestrator)
 - **Done when:** the ADR records the picks and the proposed decisions in discovery 01.
 
-### ☐ 1b.2 · Release workflow: `Dubber.zip` on every version bump (builder, sonnet/medium)
+### ☑ 1b.2 · Release workflow: `Dubber.zip` on every version bump (builder, sonnet/medium)
 - `.github/workflows/release.yml`: when `__version__` in `main` rises, build a lean `Dubber.zip` (the files the PCs
   run, one top folder) and publish GitHub Release `vX.Y.Z` with it. Self-update (`main`, ADR-024) unchanged.
 - **Done when:** a test checks the ZIP's contents; a dry run on a branch builds it; `…/releases/latest/download/Dubber.zip`
   resolves after the first release.
 
-### ☐ 1b.3 · The site: Russian page from the chosen mockup (builder, sonnet/medium)
+### ☑ 1b.3 · The site: the English page (default) from the chosen design (builder, sonnet/medium)
 - `site/ru/index.html` + `site/styles.css` + self-hosted fonts + logo; a real screenshot of Dubber in the hero
   (stub server, a video we may show); the install steps show both Windows dialogs and the Smart App Control help.
 - **Done when:** desktop + 390 px screenshots look right; no horizontal scroll; keyboard focus visible; dark mode.
 
-### ☐ 1b.4 · English and Hebrew pages (builder, sonnet/medium; parallel with 1b.5)
+### ☑ 1b.4 · Russian and Hebrew pages (builder, sonnet/medium; parallel with 1b.5)
 - `site/en/`, `site/he/` (`dir="rtl"`, logical CSS), `hreflang` links, the root picks by browser language.
 - **Done when:** RTL screenshots right; every link works in all three.
 
-### ☐ 1b.5 · Pages workflow (builder, sonnet/low; parallel with 1b.4)
+### ☑ 1b.5 · Pages workflow (builder, sonnet/low; parallel with 1b.4)
 - `.github/workflows/pages.yml`: on merges to `main` and on a published release, write the version into the pages and
   deploy `site/`. 🚧 Adam: Settings → Pages → Source «GitHub Actions» (repo settings are closed to Claude).
-- **Done when:** the site is live at its address with the current version.
+- **Done when:** the site is live at its address with the current version. 🚧 Waits for Adam's Pages switch.
 
-### ☐ 1b.6 · Tests and review (tester, sonnet/medium → reviewer, sonnet/high)
+### ☑ 1b.6 · Tests and review (tester, sonnet/medium → reviewer, sonnet/high)
 - Playwright: 3 languages × desktop/phone screenshots, link check, an accessibility check; then the review gate.
 
 ### ☐ 1b.7 · README and docs point to the site (scribe, sonnet/low)

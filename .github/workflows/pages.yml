@@ -1,0 +1,38 @@
+# Deploys the website (site/) to GitHub Pages on merges to main, with the current version written in (ADR-047).
+# One-time setup by Adam: Settings -> Pages -> Source "GitHub Actions".
+name: Website
+
+on:
+  push:
+    branches: [main]
+    paths: [site/**, dubber/__init__.py, .github/workflows/pages.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Write the version into the pages
+        run: |
+          V=$(grep -oP '__version__ = "\K[^"]+' dubber/__init__.py)
+          grep -rl __VERSION__ site | xargs sed -i "s/__VERSION__/$V/g"
+          ! grep -r __VERSION__ site
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v4
