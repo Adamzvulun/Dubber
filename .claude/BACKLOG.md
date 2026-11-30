@@ -6,6 +6,8 @@ to them. "status" summarizes this file; "next" takes the top item of Next.
 ## In progress
 
 ## Next
+- Bug: Google Translate once sent English lines back unchanged (HTTP 200) and Dubber cached and voiced them as the Russian dub (2026-11-30, Tears of Steel test). Treat an all-unchanged batch as unavailable → fall back to NLLB, never cache it (`dubber/translate.py`).
+- Website redesign: previews A Cinema / B Editorial / C Studio (docs/research/landing-design.md) → Adam picks → build.
 - PLAN 1.2 (#25) «Оригинал»: one-word lines, the American accent (after Adam's re-dub report).
 
 ## Waiting for Adam
