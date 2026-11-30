@@ -70,6 +70,45 @@ for example Russian, is said with an American accent — not good."
 - 🚧 Waiting for Adam's files in `dev-uploads/` (its README lists what). Re-check against today's build first: much has
   changed since (ADR-021, ADR-042).
 
+## Phase 1b — A landing page to download Dubber (Adam, 2026-11-30; [discovery 01](../discovery/01-landing-page.md))
+
+🚧 **Adam picks:** the design (A, B, C or the recommended A + C), the address (free `adamzvulun.github.io/Dubber/` or a
+paid domain), the name on the page. Then, in order (agents per `.claude/agents/ROSTER.md`):
+
+### ☐ 1b.1 · ADR-047: hosting, download, languages (orchestrator)
+- **Done when:** the ADR records the picks and the proposed decisions in discovery 01.
+
+### ☐ 1b.2 · Release workflow: `Dubber.zip` on every version bump (builder, sonnet/medium)
+- `.github/workflows/release.yml`: when `__version__` in `main` rises, build a lean `Dubber.zip` (the files the PCs
+  run, one top folder) and publish GitHub Release `vX.Y.Z` with it. Self-update (`main`, ADR-024) unchanged.
+- **Done when:** a test checks the ZIP's contents; a dry run on a branch builds it; `…/releases/latest/download/Dubber.zip`
+  resolves after the first release.
+
+### ☐ 1b.3 · The site: Russian page from the chosen mockup (builder, sonnet/medium)
+- `site/ru/index.html` + `site/styles.css` + self-hosted fonts + logo; a real screenshot of Dubber in the hero
+  (stub server, a video we may show); the install steps show both Windows dialogs and the Smart App Control help.
+- **Done when:** desktop + 390 px screenshots look right; no horizontal scroll; keyboard focus visible; dark mode.
+
+### ☐ 1b.4 · English and Hebrew pages (builder, sonnet/medium; parallel with 1b.5)
+- `site/en/`, `site/he/` (`dir="rtl"`, logical CSS), `hreflang` links, the root picks by browser language.
+- **Done when:** RTL screenshots right; every link works in all three.
+
+### ☐ 1b.5 · Pages workflow (builder, sonnet/low; parallel with 1b.4)
+- `.github/workflows/pages.yml`: on merges to `main` and on a published release, write the version into the pages and
+  deploy `site/`. 🚧 Adam: Settings → Pages → Source «GitHub Actions» (repo settings are closed to Claude).
+- **Done when:** the site is live at its address with the current version.
+
+### ☐ 1b.6 · Tests and review (tester, sonnet/medium → reviewer, sonnet/high)
+- Playwright: 3 languages × desktop/phone screenshots, link check, an accessibility check; then the review gate.
+
+### ☐ 1b.7 · README and docs point to the site (scribe, sonnet/low)
+- The README download links → the site (keep the direct ZIP as a fallback); RU + HE guides; STATUS, PROGRESS; a
+  `dubber-docs` line "the site matches the app".
+
+**Costs, data, lock-in:** free (GitHub Pages + Releases). Paid only if Adam wants a domain (~$10–15/year) or, later, a
+signed installer. No visitor data collected; fonts self-hosted so no visitor IPs go to Google. Lock-in low: plain
+static files, movable to Cloudflare Pages.
+
 ## Phase 2 — Ideas not yet chosen (offer, don't build unasked)
 
 ### ☐ 2.1 · Voice speed control in the UI (ROADMAP M3)

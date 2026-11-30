@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Дубляж видео — мокап A «Студия»</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Unbounded:wght@600&display=swap" rel="stylesheet">
+<style>
+/* Mockup A: the app's own tokens (docs/DESIGN.md); the hero is the watch page itself. */
+:root { --bg:#F4F5F8; --surface:#FFFFFF; --surface-2:#EEF0F5; --ink:#0D1B2E; --ink-2:#4A5568; --line:#E3E6EC;
+  --accent:#2F5BFF; --accent-soft:#E6ECFF; --live:#E5484D; --ok:#1F9D6B; color-scheme: light dark; }
+@media (prefers-color-scheme: dark) { :root { --bg:#0B111C; --surface:#121A28; --surface-2:#19233A; --ink:#E8ECF3;
+  --ink-2:#9AA6B8; --line:#233047; --accent:#6E8BFF; --accent-soft:#1B2A55; --live:#FF6369; --ok:#3CCB8F; } }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--ink); font:400 17px/1.55 "Onest", system-ui, sans-serif; -webkit-font-smoothing:antialiased; }
+a { color: inherit; }
+.wrap { max-width:1120px; margin:0 auto; padding:0 24px; }
+header .wrap { display:flex; align-items:center; justify-content:space-between; height:72px; }
+.brand { display:flex; gap:10px; align-items:center; font:600 20px "Unbounded", sans-serif; text-decoration:none; }
+.brand svg { width:28px; height:28px; }
+nav { display:flex; gap:22px; align-items:center; font-size:15px; color:var(--ink-2); }
+nav a { text-decoration:none; }
+.langs { display:flex; background:var(--surface-2); border-radius:999px; padding:3px; font-size:13px; font-weight:600; }
+.langs span { padding:5px 10px; border-radius:999px; }
+.langs .on { background:var(--surface); color:var(--ink); box-shadow:0 1px 2px rgba(13,27,46,.12); }
+:focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
+
+.hero { display:grid; grid-template-columns: 1fr 1.15fr; gap:56px; align-items:center; padding:56px 0 72px; }
+h1 { font:600 clamp(34px,4.6vw,52px)/1.08 "Unbounded", sans-serif; margin:0 0 18px; letter-spacing:-.01em; text-wrap:balance; }
+.lead { color:var(--ink-2); font-size:19px; max-width:34ch; margin:0 0 30px; }
+.btn { display:inline-flex; align-items:center; gap:10px; background:var(--accent); color:#fff; font-weight:600; font-size:17px;
+  padding:16px 26px; border-radius:12px; text-decoration:none; }
+.btn svg { width:20px; height:20px; }
+.dlmeta { margin-top:14px; font-size:14px; color:var(--ink-2); }
+.dlmeta b { color:var(--ink); font-weight:600; }
+
+/* the watch page in miniature */
+.player { background:var(--surface); border-radius:20px; box-shadow:0 18px 50px -20px rgba(13,27,46,.35); padding:14px; display:grid; grid-template-columns:1.35fr 1fr; gap:14px; }
+.screen { min-height:220px; height:100%; border-radius:14px; position:relative; overflow:hidden;
+  background: radial-gradient(120% 90% at 30% 20%, #3a4f86 0, #1a2440 45%, #0b111c 100%); }
+.screen::after { content:""; position:absolute; inset:auto 0 0 0; height:44%; background:linear-gradient(transparent, rgba(0,0,0,.55)); }
+.onair { position:absolute; top:12px; left:12px; display:flex; gap:7px; align-items:center; font-size:12px; font-weight:600; color:#fff;
+  background:rgba(0,0,0,.45); padding:5px 10px; border-radius:999px; z-index:2; }
+.onair i { width:8px; height:8px; border-radius:50%; background:var(--live); animation:lamp 1.6s ease-in-out infinite; }
+@keyframes lamp { 50% { opacity:.3; } }
+.sub { position:absolute; left:0; right:0; bottom:16px; text-align:center; color:#fff; font-weight:500; font-size:15px; z-index:2; padding:0 14px; }
+.bar { position:absolute; left:14px; right:14px; bottom:8px; height:3px; background:rgba(255,255,255,.25); border-radius:3px; z-index:2; }
+.bar i { display:block; height:100%; width:38%; background:#fff; border-radius:3px; }
+.lines { list-style:none; margin:0; padding:2px 0; display:flex; flex-direction:column; gap:4px; font-size:14px; }
+.lines li { padding:9px 11px; border-radius:10px; }
+.lines li small { display:block; color:var(--ink-2); font-size:12.5px; }
+.lines li.now { background:var(--accent-soft); }
+.lines time { float:right; color:var(--ink-2); font-size:12px; font-variant-numeric:tabular-nums; margin-left:8px; }
+
+section { padding:72px 0; border-top:1px solid var(--line); }
+h2 { font-size:30px; line-height:1.2; font-weight:600; margin:0 0 10px; }
+.sub2 { color:var(--ink-2); margin:0 0 36px; max-width:60ch; }
+
+.gets { display:grid; grid-template-columns:repeat(4,1fr); gap:0; border:1px solid var(--line); border-radius:16px; background:var(--surface); }
+.gets div { padding:22px; border-left:1px solid var(--line); }
+.gets div:first-child { border-left:0; }
+.gets b { display:block; font-weight:600; margin-bottom:6px; }
+.gets span { color:var(--ink-2); font-size:15px; }
+.fmt { display:inline-block; margin-top:10px; font-size:13px; color:var(--ink-2); background:var(--surface-2); border-radius:999px; padding:3px 10px; }
+
+.steps { display:grid; grid-template-columns:repeat(3,1fr); gap:28px; counter-reset:s; list-style:none; margin:0; padding:0; }
+.steps li { counter-increment:s; }
+.steps li::before { content:counter(s); display:grid; place-items:center; width:34px; height:34px; border-radius:50%; background:var(--accent); color:#fff; font-weight:600; margin-bottom:14px; }
+.steps b { display:block; font-size:19px; margin-bottom:6px; }
+.steps p { margin:0 0 16px; color:var(--ink-2); font-size:15.5px; }
+.win { border-radius:10px; font:13px/1.45 "Segoe UI", system-ui, sans-serif; overflow:hidden; }
+.win.smart { background:#0063B1; color:#fff; padding:16px; }
+.win.smart strong { display:block; font-size:16px; font-weight:400; margin-bottom:8px; }
+.win.smart u { text-decoration:underline; }
+.win.smart .row { display:flex; justify-content:flex-end; gap:8px; margin-top:12px; }
+.win.smart .row span { border:2px solid #fff; padding:4px 12px; }
+.win.zip, .win.icon { background:var(--surface); border:1px solid var(--line); padding:14px; color:var(--ink); }
+.ico { display:flex; flex-direction:column; align-items:center; gap:6px; width:96px; margin:4px auto; font-size:12.5px; text-align:center; }
+.ico svg { width:48px; height:48px; }
+.menu { background:var(--surface-2); border-radius:8px; padding:6px; }
+.menu div { padding:5px 9px; border-radius:6px; }
+.menu .hl { background:var(--accent); color:#fff; }
+
+.langrow { font-size:22px; line-height:1.7; color:var(--ink); max-width:46ch; }
+.langrow span { color:var(--ink-2); }
+
+.cols { display:grid; grid-template-columns:1fr 1fr; gap:56px; }
+dl { margin:0; display:grid; grid-template-columns:auto 1fr; gap:12px 24px; font-size:16px; }
+dt { color:var(--ink-2); }
+dd { margin:0; }
+details { border-bottom:1px solid var(--line); padding:14px 0; }
+summary { cursor:pointer; font-weight:600; }
+details p { color:var(--ink-2); margin:10px 0 0; font-size:15.5px; }
+footer { padding:40px 0 56px; color:var(--ink-2); font-size:14px; border-top:1px solid var(--line); }
+footer .wrap { display:flex; justify-content:space-between; gap:24px; flex-wrap:wrap; }
+
+@media (max-width:860px) {
+  .hero, .cols { grid-template-columns:1fr; gap:36px; }
+  .player { grid-template-columns:1fr; }
+  .gets { grid-template-columns:1fr 1fr; }
+  .gets div:nth-child(3) { border-left:0; }
+  .gets div:nth-child(n+3) { border-top:1px solid var(--line); }
+  .steps { grid-template-columns:1fr; }
+  nav a { display:none; }
+}
+@media (max-width:420px) { .wrap { padding:0 16px; } .gets { grid-template-columns:1fr; } .gets div { border-left:0; border-top:1px solid var(--line); } .gets div:first-child { border-top:0; } }
+@media (prefers-reduced-motion: reduce) { .onair i { animation:none; } }
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <a class="brand" href="#"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#2F5BFF"/><path d="M9 10h6a6 6 0 0 1 0 12H9z" fill="#fff"/><circle cx="23" cy="16" r="3" fill="#FF6369"/></svg>Дубляж</a>
+  <nav><a href="#install">Установка</a><a href="#faq">Вопросы</a><a href="https://github.com/Adamzvulun/Dubber">GitHub</a>
+    <div class="langs" aria-label="Язык страницы"><span class="on">RU</span><span>EN</span><span>HE</span></div></nav>
+</div></header>
+
+<main class="wrap">
+  <div class="hero">
+    <div>
+      <h1>Любое видео — на вашем языке</h1>
+      <p class="lead">Программа для Windows: вставьте ссылку на YouTube, TikTok или Instagram — и смотрите видео с озвучкой, субтитрами и текстом перевода.</p>
+      <a class="btn" href="#install"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Скачать для Windows</a>
+      <p class="dlmeta"><b>Бесплатно</b> · версия 0.13.0 · Windows 10 и 11</p>
+    </div>
+    <div class="player" aria-label="Так выглядит готовое видео в программе">
+      <div class="screen"><span class="onair"><i></i>Идёт озвучка</span>
+        <p class="sub">Тут главное — не спешить с выводами.</p><span class="bar"><i></i></span></div>
+      <ol class="lines">
+        <li><time>0:12</time>Сегодня разберём, как это устроено.<small>Today we'll look at how this works.</small></li>
+        <li class="now"><time>0:15</time>Тут главное — не спешить с выводами.<small>The key here is not to jump to conclusions.</small></li>
+        <li><time>0:19</time>Et voilà, c'est simple.<small>Вот и всё, это просто.</small></li>
+        <li><time>0:22</time>Посмотрим ещё раз, медленнее.<small>Let's look again, slower.</small></li>
+      </ol>
+    </div>
+  </div>
+
+  <section>
+    <h2>Что получится</h2>
+    <p class="sub2">Речь распознаётся на любом языке, даже если в видео говорят на нескольких. Всё остаётся у вас на компьютере.</p>
+    <div class="gets">
+      <div><b>Видео с озвучкой</b><span>Оригинальный звук тихо звучит под переводом.</span><br><span class="fmt">.mp4</span></div>
+      <div><b>Субтитры</b><span>На языке озвучки, встроены в видео.</span><br><span class="fmt">.srt</span></div>
+      <div><b>Текст перевода</b><span>Весь перевод одним текстом.</span><br><span class="fmt">.txt</span></div>
+      <div><b>Текст с оригиналом</b><span>Строка перевода и под ней оригинал — для учёбы.</span><br><span class="fmt">.txt</span></div>
+    </div>
+  </section>
+
+  <section id="install">
+    <h2>Установка — один раз, около 15 минут</h2>
+    <p class="sub2">Дальше программа запускается значком на рабочем столе и обновляется сама.</p>
+    <ol class="steps">
+      <li><b>Скачайте и распакуйте</b><p>Правой кнопкой по файлу <code>Dubber.zip</code> → «Извлечь все…».</p>
+        <div class="win zip"><div class="menu"><div>Открыть</div><div class="hl">Извлечь все…</div><div>Отправить</div></div></div></li>
+      <li><b>Запустите «Start Dubber»</b><p>Windows спросит, доверяете ли вы файлу из интернета: «Подробнее» → «Выполнить в любом случае».</p>
+        <div class="win smart"><strong>Windows защитила ваш компьютер</strong>Фильтр SmartScreen предотвратил запуск неопознанного приложения. <u>Подробнее</u><div class="row"><span>Выполнить в любом случае</span></div></div></li>
+      <li><b>Подождите и пользуйтесь</b><p>Программа сама установит всё нужное и откроется в браузере. На рабочем столе появится значок.</p>
+        <div class="win icon"><div class="ico"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#2F5BFF"/><path d="M9 10h6a6 6 0 0 1 0 12H9z" fill="#fff"/><circle cx="23" cy="16" r="3" fill="#FF6369"/></svg>Дубляж видео</div></div></li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>12 языков озвучки</h2>
+    <p class="langrow">Русский <span>·</span> English <span>·</span> עברית <span>·</span> Українська <span>·</span> Español <span>·</span> Français <span>·</span> Deutsch <span>·</span> Italiano <span>·</span> Português <span>·</span> العربية <span>·</span> 中文 <span>·</span> 日本語</p>
+  </section>
+
+  <section class="cols" id="faq">
+    <div><h2>Что нужно</h2><p class="sub2">Обычный компьютер подойдёт.</p>
+      <dl><dt>Система</dt><dd>Windows 10 или 11</dd><dt>Интернет</dt><dd>Для скачивания, перевода и озвучки</dd><dt>Место</dt><dd>Несколько гигабайт (уточним замером)</dd><dt>Видеокарта</dt><dd>Не нужна. С NVIDIA всё в несколько раз быстрее, и доступен голос «Оригинал»</dd></dl></div>
+    <div><h2>Вопросы</h2>
+      <details open><summary>Это правда бесплатно?</summary><p>Да. Перевод через Claude — по желанию и платно, за копейки за видео; без него работает бесплатный перевод.</p></details>
+      <details><summary>Почему Windows предупреждает?</summary><p>Программа новая и не подписана платным сертификатом. Код открыт на GitHub — его может проверить любой.</p></details>
+      <details><summary>Куда уходят мои видео?</summary><p>Никуда: всё хранится и обрабатывается на вашем компьютере.</p></details>
+      <details><summary>Можно ли скачивать любые видео?</summary><p>Озвучивайте видео для себя и соблюдайте правила сайтов, откуда их берёте.</p></details>
+    </div>
+  </section>
+</main>
+<footer><div class="wrap"><span>Дубляж видео · открытый код на GitHub</span><span>Для личного использования</span></div></footer>
+</body>
+</html>
