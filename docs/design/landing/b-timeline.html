@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Дубляж видео — мокап B «Монтаж»</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Unbounded:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* Mockup B: the page as an editing room. Dark only; the hero is a dub timeline (original / dub / subtitles). */
+:root { --bg:#0B111C; --panel:#121A28; --panel-2:#19233A; --ink:#E8ECF3; --ink-2:#9AA6B8; --line:#233047;
+  --accent:#6E8BFF; --accent-2:#2F5BFF; --live:#FF6369; --ok:#3CCB8F; color-scheme:dark; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--ink); font:400 17px/1.55 "Onest", system-ui, sans-serif; -webkit-font-smoothing:antialiased; }
+a { color:inherit; }
+:focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
+.wrap { max-width:1200px; margin:0 auto; padding:0 24px; }
+header .wrap { display:flex; justify-content:space-between; align-items:center; height:68px; }
+.brand { display:flex; gap:10px; align-items:center; font:600 19px "Unbounded", sans-serif; text-decoration:none; }
+.brand svg { width:26px; height:26px; }
+nav { display:flex; gap:20px; font-size:15px; color:var(--ink-2); align-items:center; }
+nav a { text-decoration:none; }
+nav .cur { color:var(--ink); }
+
+.intro { display:flex; justify-content:space-between; align-items:flex-end; gap:40px; padding:64px 0 36px; flex-wrap:wrap; }
+h1 { font:600 clamp(36px,5.6vw,72px)/1.02 "Unbounded", sans-serif; margin:0; letter-spacing:-.02em; max-width:13ch; }
+.cta { max-width:330px; }
+.cta p { color:var(--ink-2); margin:0 0 18px; }
+.btn { display:flex; justify-content:space-between; align-items:center; gap:16px; background:var(--accent-2); color:#fff; text-decoration:none;
+  border-radius:12px; padding:14px 18px; font-weight:600; }
+.btn small { font-weight:400; opacity:.8; font-size:13px; }
+.note { font-size:13.5px; color:var(--ink-2); margin-top:10px; }
+
+/* the timeline */
+.tl { background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:16px 16px 18px; position:relative; overflow:hidden; }
+.ruler { display:flex; justify-content:space-between; margin-left:132px; font-size:12px; color:var(--ink-2); font-variant-numeric:tabular-nums; padding-bottom:8px; border-bottom:1px solid var(--line); }
+.track { display:grid; grid-template-columns:120px 1fr; gap:12px; align-items:center; padding:10px 0; border-bottom:1px solid var(--line); }
+.track:last-of-type { border-bottom:0; }
+.tname { font-size:13px; color:var(--ink-2); line-height:1.3; }
+.tname b { display:block; color:var(--ink); font-weight:600; font-size:14px; }
+.lane { position:relative; height:52px; }
+.clip { position:absolute; top:0; bottom:0; border-radius:8px; padding:6px 9px; font-size:13px; line-height:1.25; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+.orig .clip { background:#26324a; color:#cfd6e3; }
+.dub .clip { background:#24398f; color:#fff; }
+.subs .lane { height:34px; } .subs .clip { background:transparent; border:1px solid #3a4866; color:var(--ink); padding:7px 9px; }
+.wave { position:absolute; left:9px; right:9px; bottom:6px; height:16px; opacity:.55;
+  background: repeating-linear-gradient(90deg, currentColor 0 2px, transparent 2px 5px);
+  -webkit-mask: linear-gradient(180deg, transparent 0, #000 40%, #000 60%, transparent 100%); }
+.playhead { position:absolute; top:10px; bottom:12px; width:2px; background:var(--live); left:calc(148px + 6%); animation:play 14s linear infinite; z-index:3; }
+.playhead::before { content:""; position:absolute; top:-2px; left:-5px; width:12px; height:12px; border-radius:3px; background:var(--live); }
+@keyframes play { from { left:calc(148px + 2%); } to { left:calc(100% - 18px); } }
+.caption { margin:14px 2px 0; font-size:14px; color:var(--ink-2); }
+
+section { padding:76px 0; }
+h2 { font-size:30px; font-weight:600; line-height:1.2; margin:0 0 12px; }
+.lead2 { color:var(--ink-2); max-width:58ch; margin:0 0 34px; }
+
+.three { display:grid; grid-template-columns:repeat(3,1fr); gap:40px; }
+.three b { display:block; margin-bottom:6px; font-size:18px; }
+.three p { margin:0; color:var(--ink-2); font-size:15.5px; }
+
+.install { display:grid; grid-template-columns:1fr 1.1fr; gap:56px; align-items:start; }
+ol.steps { margin:0; padding:0; list-style:none; counter-reset:s; }
+ol.steps li { counter-increment:s; display:grid; grid-template-columns:44px 1fr; gap:4px 14px; padding:18px 0; border-top:1px solid var(--line); }
+ol.steps li::before { content:counter(s); grid-row:span 2; font:600 22px "Unbounded", sans-serif; color:var(--accent); }
+ol.steps b { font-weight:600; }
+ol.steps span { color:var(--ink-2); font-size:15.5px; }
+.console { background:#0c0c0c; border-radius:10px; border:1px solid #2b2b2b; font:13px/1.6 Consolas, "Cascadia Mono", monospace; color:#cccccc; overflow:hidden; }
+.console .bar { background:#1f1f1f; color:#ddd; font:12px "Segoe UI", system-ui, sans-serif; padding:7px 12px; }
+.console pre { margin:0; padding:14px 16px; white-space:pre-wrap; }
+.console .g { color:#16c60c; }
+
+.langs { columns:3; column-gap:32px; font-size:19px; line-height:2; max-width:640px; }
+.langs span { color:var(--ink-2); font-size:14px; margin-left:6px; }
+
+.req { display:grid; grid-template-columns:repeat(4,1fr); gap:0; border-top:1px solid var(--line); }
+.req div { padding:20px 20px 0 0; }
+.req b { display:block; font-size:14px; color:var(--ink-2); font-weight:500; margin-bottom:4px; }
+
+.faq { display:grid; grid-template-columns:1fr 1fr; gap:8px 48px; }
+.faq h3 { font-size:17px; margin:18px 0 6px; font-weight:600; }
+.faq p { margin:0; color:var(--ink-2); font-size:15.5px; }
+footer { border-top:1px solid var(--line); padding:32px 0 48px; color:var(--ink-2); font-size:14px; }
+footer .wrap { display:flex; justify-content:space-between; flex-wrap:wrap; gap:16px; }
+
+@media (max-width:860px) {
+  .three, .install, .faq { grid-template-columns:1fr; gap:28px; }
+  .req { grid-template-columns:1fr 1fr; }
+  .langs { columns:2; }
+  .track { grid-template-columns:1fr; gap:6px; } .ruler { margin-left:0; } .playhead { display:none; }
+  .lane { height:46px; }
+  nav a:not(.cur) { display:none; }
+}
+@media (max-width:420px) { .wrap { padding:0 16px; } .req { grid-template-columns:1fr; } }
+@media (prefers-reduced-motion: reduce) { .playhead { animation:none; } }
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <a class="brand" href="#"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#2F5BFF"/><path d="M9 10h6a6 6 0 0 1 0 12H9z" fill="#fff"/><circle cx="23" cy="16" r="3" fill="#FF6369"/></svg>Дубляж</a>
+  <nav><a href="#install">Установка</a><a href="#faq">Вопросы</a><a href="https://github.com/Adamzvulun/Dubber">GitHub</a><a class="cur" href="#">RU</a><a href="#">EN</a><a href="#">HE</a></nav>
+</div></header>
+
+<main class="wrap">
+  <div class="intro">
+    <h1>Чужая речь — вашим голосом</h1>
+    <div class="cta">
+      <p>Программа переводит и озвучивает видео с YouTube, TikTok и Instagram прямо на вашем компьютере, в темпе говорящего.</p>
+      <a class="btn" href="#install">Скачать для Windows <small>0.13.0 · zip</small></a>
+      <p class="note">Бесплатно. Windows 10 и 11.</p>
+    </div>
+  </div>
+
+  <div class="tl" role="img" aria-label="Пример: английская фраза, её русская озвучка и субтитры идут в одно время">
+    <div class="ruler"><span>0:12</span><span>0:13</span><span>0:14</span><span>0:15</span><span>0:16</span><span>0:17</span><span>0:18</span></div>
+    <div class="track orig"><div class="tname"><b>Оригинал</b>English, French</div>
+      <div class="lane">
+        <div class="clip" style="left:0;width:31%">Today we'll look at how this works<i class="wave"></i></div>
+        <div class="clip" style="left:33%;width:37%">The key is not to jump to conclusions<i class="wave"></i></div>
+        <div class="clip" style="left:73%;width:25%">Et voilà, c'est simple<i class="wave"></i></div>
+      </div></div>
+    <div class="track dub"><div class="tname"><b>Озвучка</b>Русский</div>
+      <div class="lane">
+        <div class="clip" style="left:0;width:31%">Сегодня разберём, как это устроено<i class="wave"></i></div>
+        <div class="clip" style="left:33%;width:37%">Главное — не спешить с выводами<i class="wave"></i></div>
+        <div class="clip" style="left:73%;width:25%">Вот и всё, это просто<i class="wave"></i></div>
+      </div></div>
+    <div class="track subs"><div class="tname"><b>Субтитры</b>.srt</div>
+      <div class="lane">
+        <div class="clip" style="left:0;width:31%">Сегодня разберём…</div>
+        <div class="clip" style="left:33%;width:37%">Главное — не спешить…</div>
+        <div class="clip" style="left:73%;width:25%">Вот и всё…</div>
+      </div></div>
+    <i class="playhead" aria-hidden="true"></i>
+  </div>
+  <p class="caption">Каждая фраза озвучки начинается вместе с оригиналом, а оригинал тихо звучит под ней.</p>
+
+  <section>
+    <h2>Что вы получите</h2>
+    <p class="lead2">Речь на любом языке, даже если в одном видео их несколько. Всё хранится у вас.</p>
+    <div class="three">
+      <div><b>Видео с озвучкой</b><p>MP4 с переводом поверх оригинала; второй звуковой дорожкой — чистый оригинал.</p></div>
+      <div><b>Субтитры и текст</b><p>Субтитры встроены в видео и лежат отдельным файлом, плюс текст с оригиналом под каждой строкой.</p></div>
+      <div><b>Голос «Оригинал»</b><p>С видеокартой NVIDIA озвучка звучит голосом самого говорящего.</p></div>
+    </div>
+  </section>
+
+  <section id="install" class="install">
+    <div>
+      <h2>Установка</h2>
+      <p class="lead2">Один раз, около 15 минут. Потом — значок на рабочем столе и обновления сами.</p>
+      <ol class="steps">
+        <li><b>Скачайте и распакуйте zip</b><span>Правой кнопкой → «Извлечь все…».</span></li>
+        <li><b>Запустите «Start Dubber»</b><span>Если Windows предупредит: «Подробнее» → «Выполнить в любом случае».</span></li>
+        <li><b>Не закрывайте чёрное окно</b><span>Программа сама скачает всё нужное и откроется в браузере.</span></li>
+      </ol>
+    </div>
+    <div class="console" aria-label="Так выглядит окно установки">
+      <div class="bar">Дубляж видео</div>
+      <pre>Устанавливаю Python 3.13 ...           <span class="g">готово</span>
+Устанавливаю ffmpeg ...                <span class="g">готово</span>
+Скачиваю модель распознавания речи ... <span class="g">готово</span>
+Создаю значок на рабочем столе ...     <span class="g">готово</span>
+
+Открываю сайт: http://127.0.0.1:7860</pre>
+    </div>
+  </section>
+
+  <section>
+    <h2>12 языков озвучки</h2>
+    <div class="langs"><div>Русский</div><div>English</div><div>עברית<span>иврит</span></div><div>Українська</div><div>Español</div><div>Français</div><div>Deutsch</div><div>Italiano</div><div>Português</div><div>العربية<span>арабский</span></div><div>中文<span>китайский</span></div><div>日本語<span>японский</span></div></div>
+  </section>
+
+  <section>
+    <h2>Что нужно</h2>
+    <div class="req"><div><b>Система</b>Windows 10 или 11</div><div><b>Место</b>несколько ГБ</div><div><b>Интернет</b>для скачивания и перевода</div><div><b>Видеокарта</b>не обязательна</div></div>
+  </section>
+
+  <section id="faq">
+    <h2>Вопросы</h2>
+    <div class="faq">
+      <div><h3>Это бесплатно?</h3><p>Да. Перевод через Claude — по желанию, за свои деньги; без него работает бесплатный перевод.</p></div>
+      <div><h3>Почему Windows предупреждает?</h3><p>Программа не подписана платным сертификатом. Код открыт на GitHub.</p></div>
+      <div><h3>Куда уходят мои видео?</h3><p>Никуда — всё на вашем компьютере.</p></div>
+      <div><h3>Какие видео можно озвучивать?</h3><p>Для личного просмотра, соблюдая правила сайтов.</p></div>
+    </div>
+  </section>
+</main>
+<footer><div class="wrap"><span>Дубляж видео — открытый код на GitHub</span><span>Для личного использования</span></div></footer>
+</body>
+</html>

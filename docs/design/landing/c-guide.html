@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Дубляж видео — мокап C «Инструкция»</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Unbounded:wght@600&display=swap" rel="stylesheet">
+<style>
+/* Mockup C: the install guide is the page. Left: what it is + download (sticky). Right: the steps, with the real dialogs. */
+:root { --bg:#FFFFFF; --side:#EEF2FF; --ink:#0D1B2E; --ink-2:#4A5568; --line:#E3E6EC; --accent:#2F5BFF; --accent-ink:#1E3FCC; --ok:#1F9D6B; color-scheme:light dark; }
+@media (prefers-color-scheme: dark) { :root { --bg:#0B111C; --side:#121A28; --ink:#E8ECF3; --ink-2:#9AA6B8; --line:#233047; --accent:#6E8BFF; --accent-ink:#9DB0FF; --ok:#3CCB8F; } }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--ink); font:400 18px/1.6 "Onest", system-ui, sans-serif; -webkit-font-smoothing:antialiased; }
+a { color:inherit; }
+:focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
+.page { display:grid; grid-template-columns:minmax(320px, 420px) 1fr; min-height:100vh; }
+aside { background:var(--side); padding:40px 44px; }
+.stick { position:sticky; top:40px; }
+.brand { display:flex; gap:10px; align-items:center; font:600 19px "Unbounded", sans-serif; text-decoration:none; margin-bottom:56px; }
+.brand svg { width:28px; height:28px; }
+h1 { font:600 40px/1.12 "Onest", sans-serif; letter-spacing:-.015em; margin:0 0 16px; }
+.what { color:var(--ink-2); margin:0 0 32px; }
+.btn { display:block; text-align:center; background:var(--accent); color:#fff; text-decoration:none; font-weight:600; font-size:19px; padding:18px; border-radius:14px; }
+.file { text-align:center; font-size:14px; color:var(--ink-2); margin:10px 0 36px; }
+.facts { list-style:none; padding:0; margin:0 0 36px; font-size:16px; }
+.facts li { display:flex; gap:10px; padding:7px 0; }
+.facts svg { flex:none; width:20px; height:20px; margin-top:3px; color:var(--ok); }
+.langs { font-size:14px; color:var(--ink-2); display:flex; gap:14px; }
+.langs b { color:var(--ink); }
+
+main { padding:40px 64px 80px; max-width:860px; }
+.top { display:flex; justify-content:flex-end; gap:22px; font-size:15px; color:var(--ink-2); margin-bottom:48px; }
+.top a { text-decoration:none; }
+h2 { font-size:32px; line-height:1.2; font-weight:600; margin:0 0 8px; }
+.time { color:var(--ink-2); margin:0 0 40px; }
+ol.steps { list-style:none; margin:0; padding:0; counter-reset:s; }
+ol.steps > li { counter-increment:s; display:grid; grid-template-columns:64px 1fr; gap:0 20px; padding-bottom:52px; position:relative; }
+ol.steps > li::before { content:counter(s); width:48px; height:48px; border-radius:50%; border:2px solid var(--accent); color:var(--accent-ink);
+  display:grid; place-items:center; font-weight:700; font-size:20px; background:var(--bg); z-index:1; }
+ol.steps > li::after { content:""; position:absolute; left:23px; top:48px; bottom:0; width:2px; background:var(--line); }
+ol.steps > li:last-child::after { display:none; }
+h3 { font-size:24px; line-height:1.3; margin:8px 0 8px; font-weight:600; }
+.step p { margin:0 0 18px; color:var(--ink-2); max-width:58ch; }
+.step p b { color:var(--ink); font-weight:600; }
+
+/* replicas of what Windows shows */
+.shot { border-radius:12px; overflow:hidden; box-shadow:0 1px 0 var(--line), 0 10px 30px -16px rgba(13,27,46,.35); max-width:460px; font:14px/1.45 "Segoe UI", system-ui, sans-serif; }
+.dl { background:#fff; color:#1b1b1b; padding:14px 16px; display:flex; gap:12px; align-items:center; border:1px solid #e1e1e1; }
+.dl .z { width:36px; height:42px; border-radius:4px; background:#f2c94c; flex:none; }
+.dl small { display:block; color:#616161; }
+.ctx { background:#f9f9f9; color:#1b1b1b; border:1px solid #e1e1e1; padding:6px; width:260px; }
+.ctx div { padding:7px 12px; border-radius:4px; }
+.ctx .hl { background:#dbe7ff; outline:2px solid var(--accent); }
+.ss { background:#0063B1; color:#fff; padding:22px 24px; }
+.ss strong { display:block; font:300 22px/1.25 "Segoe UI", system-ui, sans-serif; margin-bottom:12px; }
+.ss .more { text-decoration:underline; outline:2px dashed #fff; outline-offset:3px; }
+.ss .row { display:flex; justify-content:flex-end; margin-top:18px; }
+.ss .row span { border:2px solid #fff; padding:6px 16px; outline:2px dashed #fff; outline-offset:3px; }
+.con { background:#0c0c0c; color:#ccc; font:13px/1.6 Consolas, monospace; }
+.con .bar { background:#1f1f1f; font:12px "Segoe UI", sans-serif; color:#ddd; padding:7px 12px; }
+.con pre { margin:0; padding:14px 16px; white-space:pre-wrap; }
+.desk { background:linear-gradient(135deg,#1e4fbf,#0a2b6e); padding:22px; display:flex; }
+.ico { display:flex; flex-direction:column; align-items:center; gap:6px; color:#fff; font-size:13px; width:100px; text-align:center; text-shadow:0 1px 2px rgba(0,0,0,.5); }
+.ico svg { width:52px; height:52px; }
+.hint { font-size:15px; color:var(--ink-2); margin-top:12px; }
+
+.more2 { border-top:1px solid var(--line); padding-top:44px; margin-top:12px; display:grid; grid-template-columns:1fr 1fr; gap:36px; }
+.more2 h4 { font-size:18px; margin:0 0 6px; }
+.more2 p { margin:0; color:var(--ink-2); font-size:16px; }
+footer { margin-top:56px; color:var(--ink-2); font-size:14px; }
+
+@media (max-width:900px) {
+  .page { grid-template-columns:1fr; }
+  aside { padding:28px 20px; } .stick { position:static; } .brand { margin-bottom:32px; }
+  h1 { font-size:32px; }
+  main { padding:32px 20px 56px; } .top { display:none; }
+  ol.steps > li { grid-template-columns:48px 1fr; gap:0 14px; }
+  ol.steps > li::before { width:40px; height:40px; font-size:17px; } ol.steps > li::after { left:19px; top:40px; }
+  .more2 { grid-template-columns:1fr; }
+}
+@media (max-width:420px) { aside, main { padding-left:16px; padding-right:16px; } .ctx { width:auto; } }
+</style>
+</head>
+<body>
+<div class="page">
+<aside><div class="stick">
+  <a class="brand" href="#"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#2F5BFF"/><path d="M9 10h6a6 6 0 0 1 0 12H9z" fill="#fff"/><circle cx="23" cy="16" r="3" fill="#FF6369"/></svg>Дубляж видео</a>
+  <h1>Смотрите любое видео на родном языке</h1>
+  <p class="what">Вставляете ссылку на YouTube, TikTok или Instagram — программа переводит, озвучивает и сохраняет видео с субтитрами.</p>
+  <a class="btn" href="#">Скачать для Windows</a>
+  <p class="file">Dubber.zip · версия 0.13.0</p>
+  <ul class="facts">
+    <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Бесплатно</li>
+    <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Windows 10 или 11, несколько ГБ места</li>
+    <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>12 языков озвучки, русский — по умолчанию</li>
+    <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Видео остаются на вашем компьютере</li>
+  </ul>
+  <div class="langs" aria-label="Язык страницы"><b>Русский</b><a href="#">English</a><a href="#">עברית</a></div>
+</div></aside>
+
+<main>
+  <div class="top"><a href="#faq">Вопросы</a><a href="https://github.com/Adamzvulun/Dubber">Открытый код</a></div>
+  <h2>Как установить</h2>
+  <p class="time">Один раз, около 15 минут. Делайте по шагам — картинки показывают, что вы увидите.</p>
+  <ol class="steps">
+    <li><div class="step"><h3>Скачайте файл</h3><p>Нажмите «Скачать для Windows». Файл <b>Dubber.zip</b> появится в папке «Загрузки».</p>
+      <div class="shot dl"><i class="z" aria-hidden="true"></i><div>Dubber.zip<small>Загрузки · меньше 1 МБ</small></div></div></div></li>
+    <li><div class="step"><h3>Распакуйте его</h3><p>Нажмите на файл <b>правой</b> кнопкой мыши и выберите <b>«Извлечь все…»</b>, затем «Извлечь». Появится папка Dubber.</p>
+      <div class="shot ctx" role="img" aria-label="Меню правой кнопки, выделен пункт «Извлечь все…»"><div>Открыть</div><div class="hl">Извлечь все…</div><div>Закрепить на начальном экране</div><div>Свойства</div></div></div></li>
+    <li><div class="step"><h3>Запустите «Start Dubber»</h3><p>Откройте папку и дважды щёлкните <b>Start Dubber</b>. Windows не знает новые программы и спросит вас — это нормально. Нажмите <b>«Подробнее»</b>, потом <b>«Выполнить в любом случае»</b>.</p>
+      <div class="shot ss" role="img" aria-label="Окно Windows «Windows защитила ваш компьютер»"><strong>Windows защитила ваш компьютер</strong>Фильтр SmartScreen Microsoft Defender предотвратил запуск неопознанного приложения. <span class="more">Подробнее</span><div class="row"><span>Выполнить в любом случае</span></div></div>
+      <p class="hint">Если спросят «Разрешить вносить изменения?» — нажмите «Да».</p></div></li>
+    <li><div class="step"><h3>Подождите 10–15 минут</h3><p>В чёрном окне программа сама скачивает всё нужное. <b>Не закрывайте его</b> — когда всё готово, откроется браузер.</p>
+      <div class="shot con"><div class="bar">Дубляж видео</div><pre>Устанавливаю Python ...    готово
+Устанавливаю ffmpeg ...    готово
+Скачиваю модели ...        42%</pre></div></div></li>
+    <li><div class="step"><h3>Готово</h3><p>На рабочем столе появился значок <b>«Дубляж видео»</b>. Дальше открывайте программу им — она обновляется сама.</p>
+      <div class="shot desk"><div class="ico"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#2F5BFF"/><path d="M9 10h6a6 6 0 0 1 0 12H9z" fill="#fff"/><circle cx="23" cy="16" r="3" fill="#FF6369"/></svg>Дубляж видео</div></div></div></li>
+  </ol>
+
+  <div class="more2" id="faq">
+    <div><h4>Это бесплатно?</h4><p>Да. Перевод через Claude можно подключить по желанию — он платный и чуть точнее.</p></div>
+    <div><h4>Это безопасно?</h4><p>Код открыт на GitHub. Предупреждение Windows — потому что у программы нет платной подписи.</p></div>
+    <div><h4>Нужна ли мощная видеокарта?</h4><p>Нет. С видеокартой NVIDIA всё быстрее, и есть голос «Оригинал» — голосом самого говорящего.</p></div>
+    <div><h4>Что можно озвучивать?</h4><p>Видео для личного просмотра, соблюдая правила сайтов.</p></div>
+  </div>
+  <footer>Дубляж видео — открытый код. Для личного использования.</footer>
+</main>
+</div>
+</body>
+</html>

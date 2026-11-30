@@ -6,3 +6,5 @@ The orchestrator adds one row after every task (`.claude/CLAUDE.md`, Self-improv
 
 | Date | Task | Agents (model/effort) | Result | Cost | Lesson |
 |------|------|-----------------------|--------|------|--------|
+| 2026-11-30 | Set up the factory kit (ADR-046), PRs #30–#32 | orchestrator | unreviewed | inline | Repo settings (default branch, Pages) are closed to Claude via the proxy; git push and PR/merge/label/issue APIs work. |
+| 2026-11-30 | Landing page: research + 3 design mockups + plan (discovery 01) | researcher (sonnet/medium) ×2, orchestrator | first-pass | 27k/7 + 37k/12; mockups inline | Researcher skipped Q4/Q6 on the first pass: give lookup-heavy questions their own brief, and name static pages (JS sites fetch empty). |
