@@ -10,13 +10,12 @@ How to use this file: at the end of a session, add a numbered item at the top of
    kit's layout: `docs/process/` (STATUS, PLAN = open tasks, ROADMAP = the old PLAN, PROGRESS, HANDOFF, WORKFLOW),
    `docs/decisions/` (DECISIONS.md split, one file per ADR, + ADR-046), `docs/research/RESEARCH.md`; `kanban/` removed
    (open cards → PLAN tasks; history in git); root `CLAUDE.md` → `.claude/CLAUDE.md` Project facts.
-- `main` = v0.13.0. `dev` created from `main` (2026-11-30); Adam still has to make it the default branch (a repo
-  setting Claude can't change). The kit PR goes into `dev`; a release PR `dev` → `main` follows.
+- `main` = v0.13.0. `dev` created from `main` and is the default branch. The kit went in via PR #30 (`dev`) and
+  #31 (`main`); Adam allowed Claude to merge both (2026-11-30).
 - Labels created (`type:*`, `prio:*`, `track:*`, `waiting:adam`); issues #24–#29 = PLAN tasks 1.1–1.6. Stale PR #12 closed.
 
 ## Next (in order)
-1. Adam: make `dev` the default branch; merge the kit PR into `dev`; then the release PR `dev` → `main`.
-2. `docs/process/PLAN.md` from the top (most tasks wait on Adam first).
+1. `docs/process/PLAN.md` from the top (most tasks wait on Adam first).
 
 ## Things the next session should know
 - Old PRs, ADRs and PROGRESS entries cite `docs/DECISIONS.md` and `kanban/…`: those files moved or were removed;
