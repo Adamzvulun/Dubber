@@ -6,10 +6,10 @@ to them. "status" summarizes this file; "next" takes the top item of Next.
 ## In progress
 
 ## Next
+- Bug: Google Translate once sent English lines back unchanged (HTTP 200) and Dubber cached and voiced them as the Russian dub (2026-11-30, Tears of Steel test). Treat an all-unchanged batch as unavailable → fall back to NLLB, never cache it (`dubber/translate.py`).
 - PLAN 1.2 (#25) «Оригинал»: one-word lines, the American accent (after Adam's re-dub report).
 
 ## Waiting for Adam
-- PLAN 1b.5: switch GitHub Pages on (Settings → Pages → Source «GitHub Actions»), then the site goes live.
 - PLAN 1.1 (#24): try 0.13.0's voice removal on the RTX 5060 Ti and report the step time.
 - PLAN 1.2 (#25): the re-dub report (`timing.json`, `check.json`, the window lines).
 - PLAN 1.3 (#26): Cloudflare account + 2 GitHub secrets + the workers.dev address (phone version).
@@ -21,8 +21,9 @@ to them. "status" summarizes this file; "next" takes the top item of Next.
 (Each item with the reason it is blocked.)
 
 ## Done
+- Website redesign (dark, Raycast reference) in EN/RU/HE, axe 0 violations, live after the release PR.
 (Newest first. Trim to the last ~10.)
-- The website (ADR-047): `site/` in English, Russian, Hebrew; release + Pages workflows.
+- The website (ADR-047): `site/` in English, Russian, Hebrew; release + Pages workflows. Live at https://adamzvulun.github.io/Dubber/ (PRs #33–#39).
 - Factory kit set up (ADR-046): PR #30 into `dev`, release PR #31 into `main` (no version change).
 - 0.13.0: the NVIDIA card for voice removal, the offline translator and video re-encoding (PR #23, ADR-045).
 - 0.12.1: QA leftovers; the accent fix taken out (ADR-044).
