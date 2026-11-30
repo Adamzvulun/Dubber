@@ -4,7 +4,7 @@ Used by the original voice («Оригинал», clone.py): each speaker's voic
 the dub lines of different speakers may overlap as they did in the original (align.py).
 
 The voice print is 3D-Speaker's CAM++ model (Apache-2.0, 28 MB, run by sherpa-onnx on the processor). Measured on a
-3-voice test conversation (English + French, docs/RESEARCH.md): lines of the same speaker matched at >= 0.71, of
+3-voice test conversation (English + French, RESEARCH.md): lines of the same speaker matched at >= 0.71, of
 different speakers at <= 0.19. A full diarization (pyannote segmentation + clustering) merged two male voices that took
 turns quickly, so the lines Whisper already cut are grouped instead.
 """

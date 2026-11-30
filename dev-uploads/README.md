@@ -1,7 +1,7 @@
 # dev-uploads — files for Claude to look at
 
 A drop box for things Adam wants Claude to see (logs, cache files, screenshots) when there are too many to attach in
-the chat. Claude reads them, writes what it learned in `docs/` / `kanban/`, and deletes them in its next PR.
+the chat. Claude reads them, writes what it learned in `docs/`, and deletes them in its next PR.
 
 ## How to upload (in the browser)
 1. Open the repository on GitHub, branch `main`, folder `dev-uploads`.
@@ -14,7 +14,7 @@ the chat. Claude reads them, writes what it learned in `docs/` / `kanban/`, and 
 Cookies (`cookies.txt`), API keys, the `.env` file, passwords, or videos/audio (large, and third-party content).
 The repository is private, but everything uploaded stays in the git history.
 
-## Wanted now: translation / timing got worse (`kanban/translation-timing-regression.md`)
+## Wanted now: translation / timing got worse (`docs/process/PLAN.md` task 1.6)
 From `work\<video-id>\` of the English+French video (the id is the folder name, same as in `output\`):
 - every `segments_*.json` and `segments_*.translator`
 - every `timing_*.json`

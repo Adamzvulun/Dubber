@@ -5,7 +5,7 @@
 Sentences with gold IPA readings come from the heb-g2p-benchmark (built around homographs). Every candidate speaks
 them, a Whisper fine-tuned to write Hebrew as IPA with stress (renikud/whisper-he-ipa) writes down what it heard, and
 we count words that differ from the gold reading ("with stress") or differ in sounds ("sounds only"). The scorer
-makes mistakes of its own, so only the comparison between candidates means something. Results: docs/RESEARCH.md.
+makes mistakes of its own, so only the comparison between candidates means something. Results: RESEARCH.md.
 
 Candidates: edge_avri, edge_hila (plain text, what Dubber does), edge_avri_niqqud (full niqqud from phonikud-onnx),
 edge_avri_partial (niqqud only on words without vowel letters), piper_renikud (Phonikud's offline Piper voice).
