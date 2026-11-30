@@ -73,7 +73,7 @@ h1 { font-weight:600; font-size:clamp(40px, 7vw, 68px); line-height:1.02; letter
 .hero .wrap::before, .end .wrap::before { content:""; position:absolute; left:50%; top:50%; width:min(1040px, 140%); height:150%;
   translate:-50% -50%; z-index:-1; pointer-events:none; /* a soft scrim keeps the text over the ribbons at AA contrast */
   background:radial-gradient(closest-side, #07080Af0, #07080Ad9 45%, #07080A80 75%, #07080A00); }
-.note { font:400 12px/1.5 var(--mono); color:var(--mute); margin:16px 0 0; }
+.note { font:400 12px/1.5 var(--mono); color:var(--mute); margin:16px 0 0; text-wrap:balance; }
 
 /* sections */
 section { padding-top:120px; }

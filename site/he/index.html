@@ -5,113 +5,212 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dubber — כל סרטון, בשפה שלך</title>
 <meta name="description" content="Dubber היא תוכנה חינמית ל-Windows שמדבבת סרטונים ל-12 שפות, עם כתוביות ותמלול. היא פועלת במחשב שלך.">
+<link rel="canonical" href="https://adamzvulun.github.io/Dubber/he/">
 <link rel="alternate" hreflang="en" href="../">
 <link rel="alternate" hreflang="ru" href="../ru/">
 <link rel="alternate" hreflang="he" href="./">
 <link rel="alternate" hreflang="x-default" href="../">
+<meta name="theme-color" content="#07080A">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://adamzvulun.github.io/Dubber/he/">
+<meta property="og:title" content="Dubber — כל סרטון, בשפה שלך">
+<meta property="og:description" content="תוכנה חינמית ל-Windows שמדבבת סרטונים ל-12 שפות, עם כתוביות ותמלול. היא פועלת במחשב שלך.">
+<meta property="og:image" content="https://adamzvulun.github.io/Dubber/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Dubber: כל סרטון, בשפה שלך">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="../logo.svg" type="image/svg+xml">
+<link rel="preload" href="../fonts/intertight-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../styles.css">
 </head>
 <body>
 <a class="skip" href="#main">דילוג לתוכן</a>
-<header><div class="wrap">
-  <a class="brand" href="./"><img src="../logo.svg" alt="" width="28" height="28"><span lang="en">Dubber</span></a>
-  <nav aria-label="האתר">
-    <a href="#install">התקנה</a><a href="#questions">שאלות</a><a href="https://github.com/Adamzvulun/Dubber">GitHub</a>
-    <div class="langs" role="group" aria-label="שפה"><a href="../" lang="en" hreflang="en">English</a><a href="../ru/" lang="ru" hreflang="ru">Русский</a><a href="./" lang="he" hreflang="he" aria-current="page">עברית</a></div>
-  </nav>
-</div></header>
 
-<main id="main" class="wrap">
+<!-- Shared shapes: the hero art (blue = the original voice, coral = the dub) and the download icon. -->
+<svg class="defs" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="gb" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#2F5BFF" stop-opacity="0"/><stop offset=".35" stop-color="#2F5BFF"/><stop offset=".7" stop-color="#7FA0FF"/><stop offset="1" stop-color="#2F5BFF" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="gc" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#FF5A4E" stop-opacity="0"/><stop offset=".3" stop-color="#FF5A4E"/><stop offset=".65" stop-color="#FF9A7A"/><stop offset="1" stop-color="#FF5A4E" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="soft" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="26"/></filter>
+    <filter id="softer" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="6"/></filter>
+    <symbol id="rb" viewBox="0 0 1600 900">
+      <path d="M-50 640 C 300 640, 480 300, 800 420 S 1300 260, 1650 210" stroke="url(#gb)" stroke-width="150" fill="none" filter="url(#soft)" opacity=".85"/>
+      <path d="M-50 640 C 300 640, 480 300, 800 420 S 1300 260, 1650 210" stroke="url(#gb)" stroke-width="22" fill="none" filter="url(#softer)" opacity=".9"/>
+    </symbol>
+    <symbol id="rc" viewBox="0 0 1600 900">
+      <path d="M-50 230 C 320 210, 520 560, 800 470 S 1280 700, 1650 660" stroke="url(#gc)" stroke-width="130" fill="none" filter="url(#soft)" opacity=".8"/>
+      <path d="M-50 230 C 320 210, 520 560, 800 470 S 1280 700, 1650 660" stroke="url(#gc)" stroke-width="18" fill="none" filter="url(#softer)" opacity=".85"/>
+    </symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  </defs>
+</svg>
+
+<header class="top">
+  <div class="bar">
+    <a class="brand" href="./"><img src="../logo.svg" alt="" width="24" height="24"><span lang="en">Dubber</span></a>
+    <nav class="nav" aria-label="האתר">
+      <a href="#how">איך זה עובד</a><a href="#install">התקנה</a><a href="#questions">שאלות</a><a href="https://github.com/Adamzvulun/Dubber">GitHub</a>
+    </nav>
+    <div class="langs" role="group" aria-label="שפה"><a href="../" lang="en" hreflang="en">English</a><a href="../ru/" lang="ru" hreflang="ru">Русский</a><a href="./" lang="he" hreflang="he" aria-current="page">עברית</a></div>
+    <a class="btn" href="https://github.com/Adamzvulun/Dubber/releases/latest/download/Dubber.zip">הורדה</a>
+  </div>
+</header>
+
+<main id="main">
   <div class="hero">
-    <div>
-      <h1>כל סרטון, בשפה שלך</h1>
+    <div class="art" aria-hidden="true"><svg class="r1" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice"><use href="#rb"/></svg><svg class="r2" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice"><use href="#rc"/></svg></div>
+    <div class="wrap">
+      <h1>כל סרטון,<br> בשפה שלך</h1>
       <p class="lead">תוכנה חינמית ל-Windows. מדביקים קישור מ-YouTube,‏ TikTok,‏ Instagram או Facebook — וצופים בסרטון מדובב, עם כתוביות ותמלול.</p>
-      <a class="btn" href="https://github.com/Adamzvulun/Dubber/releases/latest/download/Dubber.zip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>הורדה ל-Windows</a>
-      <p class="dlmeta"><b>חינם</b> · גרסה <bdi>__VERSION__</bdi> · Windows 10 ו-11</p>
+      <a class="btn big" href="https://github.com/Adamzvulun/Dubber/releases/latest/download/Dubber.zip"><svg aria-hidden="true"><use href="#i-down"/></svg>הורדה ל-Windows</a>
+      <p class="note">חינם · גרסה <bdi>__VERSION__</bdi> · Windows 10 ו-11</p>
     </div>
-    <figure class="player" aria-label="דף הצפייה בדיבוב מוכן">
-      <div class="screen" role="img" aria-label="סרטון עם כתוביות הדיבוב">
-        <span class="onair"><i></i>מדבב</span>
-        <p class="sub">העיקר לא למהר להסיק מסקנות.</p><span class="bar"><i></i></span>
-      </div>
-      <ol class="lines" aria-label="תמלול">
-        <li><time>0:12</time>היום נראה איך זה עובד.<small lang="en" dir="ltr">Today we'll look at how this works.</small></li>
-        <li class="now"><time>0:15</time>העיקר לא למהר להסיק מסקנות.<small lang="en" dir="ltr">The key is not to jump to conclusions.</small></li>
-        <li><time>0:19</time>וזהו, פשוט.<small lang="fr" dir="ltr">Et voilà, c'est simple.</small></li>
-        <li><time>0:22</time>בואו נסתכל שוב, לאט יותר.<small lang="en" dir="ltr">Let's look again, more slowly.</small></li>
-      </ol>
-      <figcaption class="caption">כל שורה בדיבוב, ומתחתיה המקור. לחיצה על שורה מעבירה את הסרטון אליה.</figcaption>
-    </figure>
   </div>
 
-  <section aria-labelledby="gets">
-    <h2 id="gets">מה מקבלים</h2>
-    <p class="sub2">התוכנה מזהה דיבור בכל שפה, גם כשמדברים כמה שפות באותו סרטון. הסרטונים נשארים במחשב שלך.</p>
-    <ul class="gets">
-      <li><b>הסרטון המדובב</b><span>הקול המקורי נשמע בשקט מתחת לדיבוב.</span><br><span class="fmt">.mp4</span></li>
-      <li><b>כתוביות</b><span>בשפת הדיבוב, וגם בתוך הסרטון.</span><br><span class="fmt">.srt</span></li>
-      <li><b>התמלול</b><span>כל התרגום כטקסט אחד.</span><br><span class="fmt">.txt</span></li>
-      <li><b>תמלול עם המקור</b><span>כל שורת תרגום ומתחתיה המקור, ללימוד.</span><br><span class="fmt">.txt</span></li>
+  <section id="how" class="wrap" aria-labelledby="how-h">
+    <div class="head"><h2 id="how-h">מדביקים קישור. מקבלים דיבוב.<span>או בוחרים קובץ מהמחשב.</span></h2></div>
+    <ol class="steps">
+      <li class="step">
+        <div class="txt"><span class="num">שלב 1</span><h3>מדביקים את הקישור</h3><p>בוחרים אחת מ-12 שפות הדיבוב וקול של גבר או של אישה. אפשר להדביק כמה קישורים או רשימת השמעה, כל אחד בשורה משלו.</p></div>
+        <div class="glow"><div class="win"><img src="../shots/home-en.webp" width="1600" height="1000" loading="lazy" alt="דף הבית של Dubber: קישור מ-YouTube הודבק, רוסית נבחרה כשפת הדיבוב, ולצידם הכפתור לדיבוב הסרטון"></div></div>
+      </li>
+      <li class="step">
+        <div class="txt"><span class="num">שלב 2</span><h3>נותנים לה לעבוד</h3><p>Dubber מזהה דיבור בכל שפה, גם כמה שפות באותו סרטון, מתרגמת אותו ומקריאה בקול. אפשר לבטל בכל רגע.</p></div>
+        <div class="glow"><div class="win pad"><img src="../shots/progress-en.webp" width="1600" height="372" loading="lazy" alt="כרטיס ההתקדמות של דיבוב שמתבצע"></div></div>
+      </li>
+      <li class="step">
+        <div class="txt"><span class="num">שלב 3</span><h3>צופים וקוראים</h3><p>הדיבוב מתנגן בקצב יציב שעוקב אחרי הדובר. מתחת לכל שורת תמלול מופיע המקור. לחיצה על שורה מעבירה את הסרטון אליה.</p></div>
+        <div class="glow"><div class="win"><img src="../shots/watch-en.webp" width="1600" height="1000" loading="lazy" alt="דף הצפייה: הסרטון המדובב עם תמלול ברוסית, ומתחת לכל שורה המקור באנגלית"></div></div>
+      </li>
+    </ol>
+  </section>
+
+  <section class="wrap" aria-labelledby="get-h">
+    <div class="head"><h2 id="get-h">כל מה שצריך כדי ללמוד.<span>ארבעה קבצים לכל סרטון, במחשב שלך.</span></h2></div>
+    <div class="bento">
+      <div class="cell c-video">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3z"/></svg>
+        <h3>הסרטון המדובב</h3>
+        <p>הקול המקורי נשמע בשקט מתחת לדיבוב. כתוביות בשפת הדיבוב מוטמעות גם בתוך הסרטון.</p>
+        <span class="fmt">.mp4</span>
+        <div class="shotcrop"><img src="../shots/watch-en.webp" width="1600" height="1000" loading="lazy" alt=""></div>
+      </div>
+      <div class="cell c-2">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M7 15h4M13 15h4M7 11h10"/></svg>
+        <h3>כתוביות</h3><p>בשפת הדיבוב, לטעינה בכל נגן.</p><span class="fmt">.srt</span>
+      </div>
+      <div class="cell c-2">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 12h7M9 16h5"/></svg>
+        <h3>התמלול</h3><p>כל התרגום כטקסט אחד.</p><span class="fmt">.txt</span>
+      </div>
+      <div class="cell c-3">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h11M4 11h7M4 15h11M4 19h7"/><path class="coral" d="M18 6v12"/></svg>
+        <h3>תמלול עם המקור</h3><p>כל שורת תרגום ומתחתיה המקור, ללימוד.</p>
+        <div class="dual" aria-hidden="true" dir="ltr"><b lang="ru">Послушай, Селия, мы должны следовать своим увлечениям.</b><i lang="en">Look, Celia, we have to follow our passions.</i></div>
+        <span class="fmt">.txt</span>
+      </div>
+      <div class="cell c-3">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a4 4 0 0 1 4 4v4a4 4 0 0 1-8 0V7a4 4 0 0 1 4-4z"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+        <h3>הקול <bdi lang="en">Original</bdi></h3><p>רשות: דיבוב בקולו של הדובר עצמו. דורש כרטיס מסך של NVIDIA, ומתקינים אותו מההגדרות.</p>
+      </div>
+      <div class="cell c-lib">
+        <div class="txt">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="7" height="7" rx="2"/><rect x="14" y="4" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>
+          <h3>ספרייה של כל מה שדיבבתם</h3><p>כל דיבוב נשאר במחשב שלך, מוכן לצפייה חוזרת. Dubber מתעדכנת לבד בכל הפעלה ומראה פעם אחת מה חדש.</p>
+        </div>
+        <div class="shotcrop"><img src="../shots/library-en.webp" width="1600" height="1000" loading="lazy" alt="דף הספרייה עם דיבוב מוכן"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap" aria-labelledby="lang-h">
+    <div class="head"><h2 id="lang-h">12 שפות דיבוב.<span>רוסית היא ברירת המחדל.</span></h2></div>
+    <ul class="langgrid">
+      <li class="lang def"><b lang="ru">Русский</b><small>רוסית <em>ברירת מחדל</em></small></li>
+      <li class="lang"><b>English</b><small>אנגלית</small></li>
+      <li class="lang"><b lang="he" dir="rtl">עברית</b><small>עברית</small></li>
+      <li class="lang"><b lang="uk">Українська</b><small>אוקראינית</small></li>
+      <li class="lang"><b lang="es">Español</b><small>ספרדית</small></li>
+      <li class="lang"><b lang="fr">Français</b><small>צרפתית</small></li>
+      <li class="lang"><b lang="de">Deutsch</b><small>גרמנית</small></li>
+      <li class="lang"><b lang="it">Italiano</b><small>איטלקית</small></li>
+      <li class="lang"><b lang="pt">Português</b><small>פורטוגזית</small></li>
+      <li class="lang"><b lang="ar" dir="rtl">العربية</b><small>ערבית</small></li>
+      <li class="lang"><b lang="zh">中文</b><small>סינית</small></li>
+      <li class="lang"><b lang="ja">日本語</b><small>יפנית</small></li>
     </ul>
   </section>
 
-  <section id="install" aria-labelledby="install-h">
-    <h2 id="install-h">איך מתקינים</h2>
-    <p class="sub2">פעם אחת, כ-15–20 דקות. עברו שלב אחרי שלב: התמונות מראות מה תראו.</p>
-    <ol class="steps">
-      <li><div class="step"><h3>הורידו את הקובץ</h3>
-        <p>לחצו על <b>"הורדה ל-Windows"</b>. הקובץ <b>Dubber.zip</b> יגיע לתיקייה "הורדות". אם הדפדפן שואל אם לשמור אותו, בחרו <b>"שמור"</b>.</p>
-        <div class="shot dl" role="img" aria-label="הקובץ שהורד, Dubber.zip"><i></i><div><bdi>Dubber.zip</bdi><small>הורדות · כמה MB</small></div></div></div></li>
-      <li><div class="step"><h3>חלצו אותו</h3>
-        <p>לחצו על הקובץ עם הכפתור <b>הימני</b> של העכבר ← <b>"חלץ הכל..."</b> ← <b>"חלץ"</b>. תיווצר תיקייה בשם <b>Dubber</b>: זו התוכנה, אל תמחקו אותה.</p>
-        <div class="shot ctx" role="img" aria-label="תפריט הכפתור הימני, נבחר 'חלץ הכל...'"><div>פתח</div><div class="hl">חלץ הכל...</div><div>הצמד להתחלה</div><div>מאפיינים</div></div></div></li>
-      <li><div class="step"><h3>הפעילו את "Start Dubber"</h3>
-        <p>פתחו את התיקייה ולחצו פעמיים על <b>Start Dubber</b>. ‏Windows עוד לא מכיר תוכנות חדשות, ולכן ישאל קודם. יכול להופיע כל אחד משני החלונות: <b>"מידע נוסף"</b> ← <b>"הפעל בכל זאת"</b>, או <b>"הפעל"</b>.</p>
-        <div class="shots">
-          <div class="shot ss" role="img" aria-label="Windows הגן על המחשב שלך: 'מידע נוסף' ואז 'הפעל בכל זאת'"><strong>Windows הגן על המחשב שלך</strong>‏Microsoft Defender SmartScreen מנע את הפעלתה של אפליקציה לא מזוהה. <span class="click">מידע נוסף</span><div class="row"><span>הפעל בכל זאת</span></div></div>
-          <div class="shot warn" role="img" aria-label="פתיחת קובץ — אזהרת אבטחה: 'הפעל'"><div class="t">פתיחת קובץ — אזהרת אבטחה</div><div class="b">לא ניתן לאמת את המפרסם. האם אתה בטוח שברצונך להפעיל תוכנה זו?<div class="row"><span class="go">הפעל</span><span>ביטול</span></div></div></div>
-        </div>
-        <p class="hint">אם Windows שואל "האם לאפשר לאפליקציה זו לבצע שינויים?", לחצו <b>"כן"</b>: מותקנים Python,‏ ffmpeg והספריות של Microsoft Visual C++.</p></div></li>
-      <li><div class="step"><h3>המתינו עד שהכול יותקן</h3>
-        <p>בחלון שחור התוכנה מורידה לבד את כל מה שצריך, כ-1 GB. ההודעות בו ברוסית. <b>אל תסגרו אותו</b>: כשהכול מוכן, הדפדפן נפתח.</p>
-        <div class="shot con" role="img" aria-label="חלון ההתקנה" dir="ltr"><div class="t">Дубляж видео</div><pre lang="ru">=== Дубляж видео ===
-Скачиваю и устанавливаю Python (один раз, пару минут)…
-Скачиваю ffmpeg (один раз, около 100 МБ)…
-Устанавливаю компоненты программы. В первый раз это 10–15 минут: скачивается около 1 ГБ.
-Строки ниже должны меняться. Не закрывайте окно.</pre></div></div></li>
-      <li><div class="step"><h3>זהו</h3>
-        <p>על שולחן העבודה יופיע סמל בשם <b lang="ru">«Дубляж видео»</b>: ריבוע כחול עם D לבנה. מעכשיו מפעילים את התוכנה דרכו. היא מתעדכנת לבד.</p>
-        <div class="shot desk" role="img" aria-label="סמל התוכנה על שולחן העבודה"><div class="ico"><img src="../logo.svg" alt="" width="52" height="52"><span lang="ru">Дубляж видео</span></div></div></div></li>
-    </ol>
-    <div class="help">
-      <h3>‏Windows כותב שאי אפשר להפעיל את הקובץ</h3>
-      <p>לחצו על <b>Dubber.zip</b> עם הכפתור הימני ← <b>"מאפיינים"</b> ← סמנו למטה <b>"בטל חסימה"</b> ← <b>"אישור"</b>, וחלצו שוב.</p>
-      <p>אם Windows 11 עדיין חוסם, מופעלת אצלכם <b>בקרת אפליקציות חכמה</b> (<span lang="en">Smart App Control</span>). היא חוסמת תוכנות ללא חתימה, ול-Dubber עוד אין חתימה. אפשר לכבות אותה ב"אבטחת Windows" ← "בקרת אפליקציות ודפדפן". ההחלטה שלכם, ו-Windows לא תמיד מאפשר להפעיל אותה מחדש.</p>
+  <section class="wrap" aria-labelledby="priv-h">
+    <div class="priv">
+      <div>
+        <h2 id="priv-h">הסרטונים נשארים במחשב שלך.<span>בלי חשבון. בלי מעקב.</span></h2>
+        <p class="grey">הסרטונים נשמרים ומעובדים במחשב שלך. רק טקסט השורות יוצא ממנו.</p>
+      </div>
+      <ul class="flows">
+        <li><span class="dot"></span><h3>וידאו וקול</h3><p>נשארים במחשב שלך.</p></li>
+        <li><span class="dot b"></span><h3>המתרגם</h3><p>מקבל את טקסט השורות: Google (חינם), או Claude אם בחרתם בו, עם מפתח משלכם.</p></li>
+        <li><span class="dot c"></span><h3>שירות הקול של Microsoft</h3><p>מקבל את השורות המתורגמות כדי להקריא אותן.</p></li>
+      </ul>
     </div>
   </section>
 
-  <section aria-labelledby="langs-h">
-    <h2 id="langs-h">12 שפות דיבוב</h2>
-    <p class="langrow">עברית <span>·</span> <span lang="en">English</span> <span>·</span> <span lang="ru">Русский</span> <span>·</span> <span lang="uk">Українська</span> <span>·</span> <span lang="es">Español</span> <span>·</span> <span lang="fr">Français</span> <span>·</span> <span lang="de">Deutsch</span> <span>·</span> <span lang="it">Italiano</span> <span>·</span> <span lang="pt">Português</span> <span>·</span> <span lang="ar">العربية</span> <span>·</span> <span lang="zh">中文</span> <span>·</span> <span lang="ja">日本語</span></p>
+  <section id="install" class="wrap" aria-labelledby="inst-h">
+    <div class="head"><h2 id="inst-h">מתקינים פעם אחת.<span>כ-15–20 דקות, פעם אחת.</span></h2></div>
+    <ol class="inst">
+      <li><h3>הורדה</h3><p>לחצו על <b>"הורדה ל-Windows"</b>. הקובץ <b><bdi>Dubber.zip</bdi></b> יגיע לתיקייה "הורדות". אם הדפדפן שואל אם לשמור אותו, בחרו <b>"שמור"</b>.</p></li>
+      <li><h3>חילוץ</h3><p>לחצו על הקובץ עם הכפתור הימני, בחרו <b>"חלץ הכל..."</b> ואז <b>"חלץ"</b>. תיווצר תיקייה בשם <b>Dubber</b>: זו התוכנה, אל תמחקו אותה.</p></li>
+      <li><h3>הפעלה</h3><p>פתחו את התיקייה ולחצו פעמיים על <b>Start Dubber</b>. ‏Windows ישאל קודם: לחצו <b>"מידע נוסף"</b> ואז <b>"הפעל בכל זאת"</b>, או <b>"הפעל"</b>. אם הוא שואל אם לאפשר שינויים, לחצו <b>"כן"</b>: מותקנים Python,‏ ffmpeg והספריות של Microsoft Visual C++.</p></li>
+      <li><h3>המתנה</h3><p>בחלון שחור התוכנה מורידה לבד את כל מה שצריך, כ-1 GB. ההודעות בו ברוסית. <b>אל תסגרו אותו</b>: כשהכול מוכן, הדפדפן נפתח.</p></li>
+      <li><h3>זהו</h3><p>על שולחן העבודה יופיע סמל בשם <b lang="ru">Дубляж видео</b>: ריבוע כחול עם D לבנה. מעכשיו מפעילים את התוכנה דרכו. היא מתעדכנת לבד.</p></li>
+    </ol>
+    <div class="tip">
+      <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17v.01"/></svg>
+      <div>
+        <h3>‏Windows כותב שאי אפשר להפעיל את הקובץ</h3>
+        <p>לחצו על <b><bdi>Dubber.zip</bdi></b> עם הכפתור הימני ← <b>"מאפיינים"</b> ← סמנו למטה <b>"בטל חסימה"</b> ← <b>"אישור"</b>, וחלצו שוב.</p>
+        <p>אם Windows 11 עדיין חוסם, מופעלת אצלכם <b>בקרת אפליקציות חכמה</b> (<span lang="en">Smart App Control</span>). היא חוסמת תוכנות ללא חתימה, ול-Dubber עוד אין חתימה. אפשר לכבות אותה ב"אבטחת Windows" ← "בקרת אפליקציות ודפדפן". ההחלטה שלכם, ו-Windows לא תמיד מאפשר להפעיל אותה מחדש.</p>
+      </div>
+    </div>
   </section>
 
-  <section class="cols" id="questions" aria-label="דרישות ושאלות">
-    <div><h2>מה צריך</h2><p class="sub2">מחשב רגיל מספיק.</p>
-      <dl><dt>מערכת</dt><dd>Windows 10 או 11</dd><dt>אינטרנט</dt><dd>להורדה, לתרגום ולדיבוב</dd><dt>מקום</dt><dd>כמה GB פנויים</dd><dt>כרטיס מסך</dt><dd>לא נדרש. עם כרטיס NVIDIA הכול מהיר פי כמה, ויש את הקול "המקורי" (הקול של הדובר עצמו)</dd><dt>ממשק</dt><dd>אנגלית או רוסית</dd></dl></div>
-    <div><h2>שאלות</h2>
-      <details open><summary>זה באמת חינם?</summary><p>כן. תרגום עם Claude הוא רשות ובתשלום (כמה סנטים לסרטון, עם מפתח משלכם). בלעדיו התוכנה משתמשת במתרגם חינמי.</p></details>
+  <section id="questions" class="wrap cols" aria-label="דרישות ושאלות">
+    <div>
+      <h2>מה צריך</h2>
+      <dl><dt>מערכת</dt><dd>Windows 10 או 11</dd><dt>אינטרנט</dt><dd>להורדה, לתרגום ולדיבוב</dd><dt>מקום</dt><dd>כמה GB פנויים</dd><dt>כרטיס מסך</dt><dd>לא נדרש. עם כרטיס NVIDIA הכול מהיר פי כמה, ויש את הקול <bdi lang="en">Original</bdi> (הקול של הדובר עצמו)</dd><dt>ממשק</dt><dd>אנגלית או רוסית</dd></dl>
+    </div>
+    <div>
+      <h2>שאלות</h2>
+      <details><summary>זה באמת חינם?</summary><p>כן. תרגום עם Claude הוא רשות ובתשלום (כמה סנטים לסרטון, עם מפתח משלכם). בלעדיו התוכנה משתמשת במתרגם חינמי.</p></details>
       <details><summary>למה Windows מזהיר?</summary><p>התוכנה חדשה ולא חתומה בתעודה בתשלום. הקוד שלה פתוח ב-GitHub, וכל אחד יכול לבדוק אותו.</p></details>
       <details><summary>לאן הסרטונים שלי הולכים?</summary><p>לשום מקום: הסרטונים נשמרים ומעובדים במחשב שלכם. רק טקסט השורות יוצא ממנו: למתרגם (Google, או Claude אם בחרתם בו) ולשירות הקול של Microsoft.</p></details>
       <details><summary>אילו סרטונים מותר לדבב?</summary><p>סרטונים לצפייה אישית. כבדו את הכללים של האתרים שמהם אתם לוקחים אותם.</p></details>
       <details><summary>איך מתעדכנים?</summary><p>התוכנה מתעדכנת לבד בכל הפעלה ומראה פעם אחת מה חדש.</p></details>
     </div>
   </section>
+
+  <div class="end">
+    <div class="art" aria-hidden="true"><svg class="r1" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice"><use href="#rb"/></svg><svg class="r2" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice"><use href="#rc"/></svg></div>
+    <div class="wrap">
+      <h2>צפו הערב בסרטון בשפה שלכם.</h2>
+      <a class="btn big" href="https://github.com/Adamzvulun/Dubber/releases/latest/download/Dubber.zip"><svg aria-hidden="true"><use href="#i-down"/></svg>הורדה ל-Windows</a>
+      <p class="note">חינם · גרסה <bdi>__VERSION__</bdi> · Windows 10 ו-11</p>
+    </div>
+  </div>
 </main>
 
-<footer><div class="wrap">
-  <p><span lang="en">Dubber</span> היא תוכנה חינמית בקוד פתוח: <a href="https://github.com/Adamzvulun/Dubber" dir="ltr">github.com/Adamzvulun/Dubber</a>. לשימוש אישי. לא קשורה ל-YouTube,‏ TikTok,‏ Instagram או Facebook.</p>
-  <p>מודל הקול "המקורי" (OmniVoice, רשות) מותר לשימוש לא מסחרי בלבד. האתר לא משתמש בעוגיות ולא עוקב אחרי מבקרים. גופנים: Onest ו-Unbounded (SIL Open Font License).</p>
-</div></footer>
+<footer>
+  <div class="wrap">
+    <div class="row"><a class="brand" href="./"><img src="../logo.svg" alt="" width="20" height="20"><span lang="en">Dubber</span></a><a href="https://github.com/Adamzvulun/Dubber" dir="ltr">github.com/Adamzvulun/Dubber</a></div>
+    <p>Dubber היא תוכנה חינמית בקוד פתוח. לשימוש אישי. לא קשורה ל-YouTube,‏ TikTok,‏ Instagram או Facebook.</p>
+    <p>מודל הקול <bdi lang="en">Original</bdi> (OmniVoice, רשות) מותר לשימוש לא מסחרי בלבד. האתר לא משתמש בעוגיות ולא עוקב אחרי מבקרים.</p>
+    <p>צילומי המסך מציגים את <bdi lang="en">Tears of Steel</bdi> © <bdi lang="en">Blender Foundation | mango.blender.org</bdi>, <a href="https://creativecommons.org/licenses/by/3.0/"><bdi>CC BY 3.0</bdi></a>. גופנים: <bdi lang="en">Inter Tight</bdi> ו-<bdi lang="en">JetBrains Mono</bdi> (SIL Open Font License).</p>
+  </div>
+</footer>
 </body>
 </html>
