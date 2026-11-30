@@ -14,6 +14,10 @@ How to use this file: at the end of a session, add a numbered item at the top of
   #31 (`main`); Adam allowed Claude to merge both (2026-11-30).
 - Labels created (`type:*`, `prio:*`, `track:*`, `waiting:adam`); issues #24–#29 = PLAN tasks 1.1–1.6. Stale PR #12 closed.
 
+- The website is live at https://adamzvulun.github.io/Dubber/ (EN, `ru/`, `he/`); release v0.13.0 carries
+  `Dubber.zip` (`release.yml`). `pages.yml` deploys via `workflow_run` after CI/Release on `main`, because the
+  `github-pages` environment only allows the default branch (`dev`); Actions re-run/dispatch return 403 to Claude.
+
 ## Next (in order)
 1. `docs/process/PLAN.md` from the top (most tasks wait on Adam first).
 
