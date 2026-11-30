@@ -1,6 +1,6 @@
 """Pack PNG images into a Windows .ico (the desktop shortcut's icon, dubber/assets/dubber.ico).
 
-    node render.js            # PNGs of dubber/assets/logo.svg at each size (Chromium, see docs/STATUS.md)
+    node render.js            # PNGs of dubber/assets/logo.svg at each size (Chromium, see docs/process/STATUS.md)
     .venv/bin/python tools/make_icon.py dubber/assets/dubber.ico logo-16.png logo-32.png … logo-256.png
 
 Each PNG is stored as is (PNG-in-ICO, supported since Windows Vista); the size comes from the PNG header.

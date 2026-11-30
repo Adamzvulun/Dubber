@@ -1,6 +1,6 @@
 """Optional voice — the dub in the original speaker's own voice (OmniVoice), for PCs with an NVIDIA graphics card.
 
-Research and measurements: docs/RESEARCH.md "VoiceStudio / OmniVoice", ADR-028. OmniVoice (k2-fsa; code Apache-2.0,
+Research and measurements: RESEARCH.md "VoiceStudio / OmniVoice", ADR-028. OmniVoice (k2-fsa; code Apache-2.0,
 weights CC-BY-NC = personal use only) copies a voice from a few seconds of speech and can speak a line in a given
 number of seconds. Each line copies whoever said it: its reference is the same moment of the original, taken from the
 voice track separate.py splits off (so music doesn't leak into the copy). On 4 CPU cores it ran ~20x slower than real
@@ -43,7 +43,7 @@ MODEL_REPO = "k2-fsa/OmniVoice"
 OMNIVOICE = "omnivoice==0.2.1"  # pinned: the calls below were written against this version
 TORCH_INDEX = "https://download.pytorch.org/whl/cu128"  # CUDA 12.8 builds: GeForce 10xx-50xx with a current driver
 MIN_VRAM_GB = 6.0  # OmniVoice's measured floor; below it the card swaps to system memory and crawls
-UNSUPPORTED = {"he"}  # measured garbled (docs/RESEARCH.md) — these dubs use the Edge voice
+UNSUPPORTED = {"he"}  # measured garbled (docs/research/RESEARCH.md) — these dubs use the Edge voice
 LANG_IDS = {"ar": "arb"}  # OmniVoice's ids where they differ from ours
 SAMPLE_RATE = 24000
 MIN_REF = 3.0  # seconds of the speaker a line's reference should have (OmniVoice: 3-10 s is best)
@@ -56,7 +56,7 @@ BATCH = 4  # lines per model call on a 6-8 GB card (batch_for): several at once 
 # (Adam's dub, 2026-10-29: its own guess was ~0.15 s for whole words, and crowded stretches were planned 1.6x fast).
 MAX_SYLLABLES_PER_SECOND = 7.0  # fast but clear speech
 LINE_EDGES = 0.2  # seconds a line needs beyond its syllables (onset and release)
-# Measured on the real model (docs/RESEARCH.md, session 9): at its own pace every test line came out whole, but asked
+# Measured on the real model (RESEARCH.md, session 9): at its own pace every test line came out whole, but asked
 # for only 7% less time one line was garbled ("Кей, ты видел…" -> "КТ-Виддл. Стон…") — the model samples, so slips
 # are partly random. So the copied voice is hurried less than Edge's, and every new clip is listened to (Whisper):
 MAX_RATE = 1.25  # at most this much faster than the voice's own pace
@@ -365,7 +365,7 @@ class OmniVoiceEngine:
     def natural_seconds(self, text: str, prompt) -> float:
         # The model's own estimate: the line at the reference's speaking speed. Without its boost for short lines
         # (low_threshold): that made "Прекрасно." 1.3 s instead of 0.5 s, so the planned pace of the whole video
-        # came out ~1.5x too fast and the dub ended long before the speaker (measured, docs/RESEARCH.md).
+        # came out ~1.5x too fast and the dub ended long before the speaker (measured, docs/research/RESEARCH.md).
         tokens = self.model.duration_estimator.estimate_duration(text, prompt.ref_text,
                                                                  prompt.ref_audio_tokens.size(-1), low_threshold=None)
         return tokens / self.model.audio_tokenizer.config.frame_rate

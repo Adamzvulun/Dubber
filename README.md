@@ -572,7 +572,7 @@ YouTube ─yt-dlp─► video ─faster-whisper (language per stretch of speech)
          «Оригинал»: OmniVoice speaks in the speaker's own voice on an NVIDIA card)
 Phone (home-screen web app on a Cloudflare Worker) ─► mailbox / quick tunnel ─► this PC does the dubbing
 ```
-Details and tool research: [`docs/RESEARCH.md`](docs/RESEARCH.md). Why each choice: [`docs/DECISIONS.md`](docs/DECISIONS.md).
+Details and tool research: [`docs/research/RESEARCH.md`](docs/research/RESEARCH.md). Why each choice: [`docs/decisions/`](docs/decisions/).
 
 ## Install
 Needs **Python 3.10–3.14**, **ffmpeg** and an internet connection.
@@ -632,9 +632,9 @@ only its last 4 characters are ever shown), the model, Claude on/off, and a glos
 ```
 Tests run offline (network services are stubbed); the phone mailbox Worker has Node tests
 (`node --test cloud/worker/worker.test.mjs`), and `node tools/phone_dev.mjs` stands in for Cloudflare locally. Start
-with [`docs/STATUS.md`](docs/STATUS.md). Project docs: [`docs/PLAN.md`](docs/PLAN.md) (roadmap),
-[`docs/PROGRESS.md`](docs/PROGRESS.md) (log), [`kanban/`](kanban) (tasks), [`docs/SKILLS.md`](docs/SKILLS.md) (Claude skills),
-[`CLAUDE.md`](CLAUDE.md) (rules for Claude Code sessions).
+with [`docs/process/STATUS.md`](docs/process/STATUS.md). Project docs: [`docs/process/ROADMAP.md`](docs/process/ROADMAP.md) (roadmap),
+[`docs/process/PLAN.md`](docs/process/PLAN.md) (open tasks), [`docs/process/PROGRESS.md`](docs/process/PROGRESS.md) (log), [`docs/SKILLS.md`](docs/SKILLS.md) (Claude skills),
+[`.claude/CLAUDE.md`](.claude/CLAUDE.md) (rules for Claude Code sessions).
 
 ## Note
 For personal, educational use. Respect YouTube's terms and creators' rights; don't redistribute dubbed copies.

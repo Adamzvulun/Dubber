@@ -1,0 +1,86 @@
+# The plan
+
+How to use this file: it is the work order. Whoever builds next works through it top to bottom and ticks tasks off here.
+The milestones and their history are in [ROADMAP.md](ROADMAP.md); current state in [STATUS.md](STATUS.md). Tasks don't
+have GitHub issues yet: when one is opened, put its number beside the title.
+
+## How to work this plan
+
+1. **Order.** Take the phases in turn, and inside a phase the tasks in the order listed.
+2. **Gates.** A 🚧 gate is a point where only Adam can act. Do everything up to it, write the question where the task
+   says, and keep working on the next task that doesn't depend on it.
+3. **Definition of done for every task:** its "Done when" list is true; tests cover the new behavior; the full local
+   checks pass (`.claude/CLAUDE.md`, Project facts); docs are updated in the same PR; the PR is merged into `dev`; the
+   task's box is ticked here.
+4. **If a task turns out wrong or impossible,** don't drop it quietly. Write what you found under the task and propose
+   the change.
+5. **Keep the place.** After every merged PR, tick the task here.
+
+## Phase 1 — Open work (from STATUS "Next steps" and the old `kanban/` cards, 2026-11-30)
+
+### ☐ 1.1 · Adam checks 0.13.0 on his RTX 5060 Ti (ADR-045, merged in PR #23)
+- 🚧 The window should say «Видеокарта NVIDIA готова и для отделения голоса» once (≈2 GB download), then «Отделяю
+  голос на видеокарте» in a dub. Ask how long the «Голос диктора» step took before/after.
+- Check the `Windows install` CI job's ADR-045 step.
+- **Done when:** Adam confirms voice removal runs on the card, or the failure is a task here.
+
+### ☐ 1.2 · «Оригинал»: weak points and the American accent (ROADMAP M11, ADR-036…044)
+Adam (2026-10-30), after 0.11.0: "work on improving the weak points you mentioned, also sometimes the dubbed version,
+for example Russian, is said with an American accent — not good."
+- 🚧 **First his re-dub report** (the same Men-in-Black scene, «Оригинал», background on): each person one voice? soft
+  line edges? interruptions natural? the window's «Голоса: в видео говорят N» right? Useful from him: that line,
+  «проверено на слух … неразборчиво осталось N», total time, `timing.json` (lines carry `speaker`) and
+  `work/<id>/clips_original_ru/check.json` (text only — fine to share; never the audio/video of third-party films).
+  It may change the order below.
+- **One-word lines** ("Да.", "Правда?") can come out as babble (OmniVoice is weak on very short text). Clean test lines
+  were fine at the current floor (1 seed), so look at the reference audio of his babbled lines (`check.json` + the line
+  times). Other ideas: speak the word with the same speaker's neighbouring line and cut it by word timings; a longer
+  minimum duration; reuse the speaker's last good clip. Measure on the sandbox CPU first (STATUS gotchas).
+- **Foreign speech inside the original:** done in 0.12.0 (ADR-042).
+- **True crosstalk** (two people at once): Whisper writes only the louder one. Needs speech separation — big; offer,
+  don't build unasked.
+- **The American accent:** the copied voice keeps the reference's accent (OmniVoice copies timbre *and* accent). The
+  0.12.0 fix (ADR-043: re-speak natively + convert) was taken out in 0.12.1 (ADR-044) — Adam didn't like it, so this is
+  open again. Research and measure before proposing: Edge Russian voice + voice conversion (OpenVoice v2 tone-color
+  converter, Seed-VC — licence, size, speed, quality); OmniVoice settings that reduce accent transfer; shorter
+  references. Whisper's read-back can't hear accent — compare by ear on samples Adam rates, or a language-ID score.
+- **Done when:** Adam rates the new samples better than 0.13.0 on his own clips.
+
+### ☐ 1.3 · Switch the phone version on (ADR-033, built in 0.10.0)
+- 🚧 Adam (a) creates a free Cloudflare account, opens "Workers & Pages" once (choose the `workers.dev` name), makes an
+  API token from the template "Edit Cloudflare Workers" and adds GitHub secrets `CLOUDFLARE_API_TOKEN` +
+  `CLOUDFLARE_ACCOUNT_ID`; (b) sends the address `https://dubber.<name>.workers.dev`.
+- Then: set `phone.MAILBOX_URL` in a small PR (until then «Телефон» says "not switched on yet"); merge →
+  `deploy-phone.yml` deploys (check its log: KV namespace made, `wrangler deploy` ok); he pairs his Samsung (QR), dubs
+  with the PC on and off; an iPhone if at hand. If quick tunnels prove flaky → named tunnel (ADR-033 "Risks").
+- **Done when:** a link pasted on Adam's phone is dubbed on the home PC, both with the PC on and queued while it's off.
+
+### ☐ 1.4 · Real TikTok / Instagram Reel / Facebook links without a login (ADR-031, ADR-032, built in 0.9.0)
+- 🚧 Adam tries real links (unreachable from the sandbox). Ask what the job card said for any failure: login-only →
+  «Вход на сайты»; rate limit → wait an hour; Instagram often failing → propose the in-program login window (ADR-032
+  "Next") — ask first.
+- **Done when:** Adam's real public links dub without a login.
+
+### ☐ 1.5 · Father's Windows 11 PC
+- 🚧 Fresh install (Visual C++ prompt → «Да»), a dub with both subtitle switches (ADR-029, ADR-030). His RTX 3050 has
+  4 GB — no «Оригинал» there, but Whisper on the card (0.10.1) applies.
+- **Done when:** Adam confirms it installs and both switches work.
+
+### ☐ 1.6 · Translation / timing felt worse after the language work (ROADMAP M6)
+- 🚧 Waiting for Adam's files in `dev-uploads/` (its README lists what). Re-check against today's build first: much has
+  changed since (ADR-021, ADR-042).
+
+## Phase 2 — Ideas not yet chosen (offer, don't build unasked)
+
+### ☐ 2.1 · Voice speed control in the UI (ROADMAP M3)
+### ☐ 2.2 · 16 generation steps for «Оригинал» (≈2× faster, quality risk)
+### ☐ 2.3 · Hebrew spelling fix on the free path (ROADMAP M7)
+### ☐ 2.4 · Offline TTS fallback (Silero), Telegram bot, ElevenLabs (paid) (ROADMAP M4)
+### ☐ 2.5 · Slight video slow-down (from the old `voicestudio-omnivoice` card, in git history)
+### ☐ 2.6 · Hosting on Hugging Face Spaces (ADR-023: researched, not adopted)
+A Docker Space would run the app as-is, but YouTube blocks HF servers, PRO ($9/month) + a private Storage Bucket are
+needed, 2 vCPU is slow, and the Claude key needs a login in front. Revisit only if Adam asks.
+
+## Known limits (not tasks)
+Hebrew homographs and grammatical gender (לך) can't be read right from plain text by any voice; speaker gender unknown
+to the translator; offline-backup slips (Hebrew "flour" → "acid/vinegar").
