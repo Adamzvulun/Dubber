@@ -95,8 +95,9 @@ Adam picked (2026-11-30): **A + C**, `adamzvulun.github.io/Dubber/` for now (a d
 
 ### ☑ 1b.5 · Pages workflow (builder, sonnet/low; parallel with 1b.4)
 - `.github/workflows/pages.yml`: on merges to `main` and on a published release, write the version into the pages and
-  deploy `site/`. 🚧 Adam: Settings → Pages → Source «GitHub Actions» (repo settings are closed to Claude).
-- **Done when:** the site is live at its address with the current version. 🚧 Waits for Adam's Pages switch.
+  deploy `site/`. It runs on `workflow_run` after CI/Release on `main` (the `github-pages` environment only lets the
+  default branch `dev` deploy), then checks out main's commit.
+- **Done when:** the site is live at its address with the current version. ✅ Live 2026-11-30, version 0.13.0.
 
 ### ☑ 1b.6 · Tests and review (tester, sonnet/medium → reviewer, sonnet/high)
 - Playwright: 3 languages × desktop/phone screenshots, link check, an accessibility check; then the review gate.
