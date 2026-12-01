@@ -4,6 +4,21 @@ How to use this file: at the end of a session, add a numbered item at the top of
 
 - **Latest:** 2026-11-30: the factory kit added to Dubber (ADR-046).
 
+## /away 2026-12-01: PLAN Phase 3, the app in the website's look (epic #44)
+
+Session start: graphify 0.9.108, graph fresh, ponytail on, 8 tasks since retro (no retro due).
+
+### Decisions while Adam was away
+1. **Dark only in the app** (provisional): the site is dark only by Adam's call; "look like the website" read as the
+   same. Undo: restore the light tokens from `styles.css` before Phase 3 (git history).
+2. **Restyle, not rebuild** (ADR-048): same markup, class names and every label, so the README guides stay true.
+   Undo: n/a (smallest option).
+3. **Fonts self-hosted** in `dubber/web/fonts/` (Inter Tight, JetBrains Mono, OFL) instead of Google Fonts: the
+   site's fonts, offline-safe, no request to Google. Undo: put the Google link back.
+4. **Ribbon art only behind the home hero, static** (provisional): a tool shouldn't animate while you work. Undo:
+   add the site's drift animation.
+5. **One PR per task into `dev`; the release PR (version bump, changelog) stays open for Adam** (`/away` rules).
+
 ## State right now
 1. 2026-11-30: the factory kit ([Adamzvulun/setup](https://github.com/Adamzvulun/setup)) added on
    `claude/practical-cannon-rtnycf`: agent team, commands, kit skills, graphify, `.claude/improve/`. Docs moved to the
