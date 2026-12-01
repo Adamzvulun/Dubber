@@ -17,7 +17,7 @@ Rules:
 - Follow the house rules in CLAUDE.md (language, content, design, licensed sources).
 - Visual work: screenshot it at 390 and 1280 px, with the banners and bars that can sit above it shown (What's new, update, phone bar), and look at it.
 - Saved data stays readable: older `output/<id>/` entries (`meta.json`, `segments.json`) and `.env` keys still load after your change.
-- Paid or outside APIs (Claude translation, the phone mailbox): trust nothing the client sends (ids, durations, attempt counts, calls made out of order), and run each paid step once per video through its cache key (`pipeline.py`), not only in the handler. Test them where the test runner reaches.
+- Paid or outside APIs (Claude translation; the phone mailbox is outside but free): trust nothing the client sends (ids, durations, attempt counts, calls made out of order), and run the paid translation once per video through its cache key (`pipeline.py`), not only in the handler. Test them where the test runner reaches.
 - Privacy text names every outside service that gets data, and exactly what each one gets.
 - No technology or dependency choice without an ADR; ask the orchestrator first.
 - Secrets never in code or git. No model ids in code comments or commits. Any `rm` with a variable is written `"${VAR:?}"`.
