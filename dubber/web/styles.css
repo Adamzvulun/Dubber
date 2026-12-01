@@ -51,7 +51,7 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 h1, h2, h3 { margin: 0; line-height: 1.2; font-weight: 600; text-wrap: balance; }
-h1 { font-size: 28px; letter-spacing: -0.01em; }
+h1 { font-size: 28px; letter-spacing: -0.02em; }
 h2 { font-size: 20px; }
 p { margin: 0; }
 a { color: inherit; }
@@ -229,6 +229,10 @@ main.wrap { padding-bottom: 80px; }
 .card__thumb { position: relative; aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden; background: var(--surface-2); }
 .card__thumb img { width: 100%; height: 100%; object-fit: cover; transition: transform .3s ease; }
 .card:hover .card__thumb img { transform: scale(1.03); }
+/* A hairline edge on pictures, as the website's app windows; brighter on hover */
+.card__thumb::after, .player::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  box-shadow: inset 0 0 0 1px var(--line); transition: box-shadow .2s ease; }
+.card:hover .card__thumb::after { box-shadow: inset 0 0 0 1px var(--line-2); }
 .card__duration { position: absolute; right: 8px; bottom: 8px; padding: 2px 7px; border-radius: 6px; font: 500 12px/1.5 var(--mono);
   background: rgba(7, 8, 10, .8); color: #fff; }
 .card__body { padding: 12px 2px 0; display: grid; gap: 4px; }
@@ -247,7 +251,7 @@ main.wrap { padding-bottom: 80px; }
 .back { display: inline-block; margin: 28px 0 16px; }
 .back::before { content: "‹ " / ""; }
 .watch { display: grid; grid-template-columns: minmax(0, 2fr) minmax(300px, 1fr); gap: 28px; align-items: start; }
-.player { border-radius: 14px; overflow: hidden; background: #000; aspect-ratio: 16 / 9; }
+.player { position: relative; border-radius: 14px; overflow: hidden; background: #000; aspect-ratio: 16 / 9; }
 .player video { width: 100%; height: 100%; display: block; background: #000; }
 .captions { margin-top: 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; }
 .captions__label { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 500; color: var(--ink-2); }
@@ -262,7 +266,7 @@ main.wrap { padding-bottom: 80px; }
 #player::cue(.src) { color: #ffe08a; }
 @media (max-width: 600px) { #player::cue { font-size: 15px; } }
 .watch__head { margin-top: 18px; display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
-.watch__title { font-size: 24px; overflow-wrap: anywhere; min-width: 0; }
+.watch__title { font-size: 24px; letter-spacing: -0.02em; overflow-wrap: anywhere; min-width: 0; }
 .btn--quiet { height: 36px; padding: 0 12px; font-size: 15px; border-color: transparent; background: transparent; flex: none; }
 .btn--quiet:hover { background: var(--surface-2); border-color: transparent; }
 .watch__meta { margin-top: 6px; color: var(--ink-2); font-size: 15px; display: flex; flex-wrap: wrap; gap: 4px 18px; }
