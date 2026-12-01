@@ -1,4 +1,16 @@
 {
+  "0.14.1": {
+    "ru": [
+      "На телефоне верхняя панель больше не вылезает за край экрана: вместо RU / EN там одна кнопка — язык, на который можно переключиться.",
+      "«Что нового» показывает изменения новой версии, а изменения прошлых версий — под ссылкой «Изменения в прошлых версиях».",
+      "В «Настройках» на широком экране справа появилось оглавление: нажмите раздел, чтобы перейти к нему."
+    ],
+    "en": [
+      "On phones the top bar no longer runs past the edge of the screen: instead of RU / EN there is one button, the language to switch to.",
+      "\"What's new\" shows the new version's changes; earlier versions' changes are under \"Earlier versions\".",
+      "On a wide screen, Settings has a table of contents on the right: click a section to jump to it."
+    ]
+  },
   "0.14.0": {
     "ru": [
       "Новый вид программы — как на сайте Дубляжа: тёмное оформление, плавающая верхняя панель, белые кнопки-«таблетки», аккуратные рамки вместо теней.",
