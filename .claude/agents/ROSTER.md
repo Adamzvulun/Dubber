@@ -8,7 +8,7 @@ The team the orchestrator (the main Claude session) delegates to. The orchestrat
 |---|---|---|---|---|
 | `scout` | haiku / low | Read, Grep, Glob, Bash (`graphify` only); writes only its memory | none | Lookups: where is X, who calls Y, reading logs and docs |
 | `researcher` | sonnet / medium | read-only + WebSearch, WebFetch; writes only its memory | none | Outside facts: licenses, prices, limits, research |
-| `builder` | sonnet / medium | read + edit + Bash | `ponytail` | Features, fixes, migrations, content data, UI |
+| `builder` | sonnet / medium | read + edit + Bash | `ponytail` | Features, fixes, saved-data changes, content data, UI |
 | `tester` | sonnet / medium | read + edit + Bash | `ponytail`, `test-master` | The full local checks, e2e and accessibility tests, root causes of red tests |
 | `reviewer` | sonnet / high | Read, Grep, Glob, Bash (read-only use); writes only its memory | `ponytail-review` | The gate before every PR: correctness, tests, security, over-engineering |
 | `architect` | opus / high | read + edit + Bash | `ponytail`, `architecture-designer` | ADRs, specs, hard bugs, multi-file refactors, a phase's final review. Sparingly |
