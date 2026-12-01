@@ -44,8 +44,7 @@ version). A new `Setup.exe` is needed only when the Python runtime changes; the 
   "Individual developers must be located in the United States or Canada" [V, MS Learn 2026-11-20]. Not open to Adam
   as an individual.
 - **SignPath Foundation**: free for open source [V]: an OSI-approved licence, no proprietary parts, maintained,
-  built verifiably in CI. The publisher shown is "SignPath Foundation". **Dubber has no LICENSE file yet** → required
-  first.
+  built verifiably in CI. The publisher shown is "SignPath Foundation". Dubber had no LICENSE file (MIT added 2026-12-01).
 - **Certum Open Source Code Signing**: ≈€69/year (software) to €359 (with card) [S, conflicting prices].
 - "EV certificates no longer bypass SmartScreen"; any new certificate shows a warning until reputation builds,
   "several weeks and hundreds of clean installs" [V, MS Learn]. Smart App Control lets signed apps run; unsigned ones

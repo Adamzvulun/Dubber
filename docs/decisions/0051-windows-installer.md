@@ -32,9 +32,9 @@ and ≈1 GB of packages (ADR-025, ADR-029), and the app updates itself from `mai
   (checksum), replaces them and runs a hidden pip step only when the pins changed. Same cadence as today (only a
   higher version). A new runtime ships as a new `DubberSetup.exe`, run silently by the app.
 - **The website's download** becomes `DubberSetup.exe` (the ZIP stays as a fallback for one release).
-- **Signing:** none at first; apply to SignPath Foundation (free for OSI-licensed open source) once Dubber has a
-  licence (Adam's choice). Paid options are Adam's call (Azure Artifact Signing is closed to individuals outside the
-  US and Canada; Certum ≈€69+/year).
+- **Licence: MIT** (Adam, 2026-12-01; `LICENSE`). **No code signing** (Adam, 2026-12-01): not SignPath, not paid.
+  Revisit if the "Unknown publisher" warning turns people away (SignPath is free for MIT projects; Azure Artifact
+  Signing is closed to individuals outside the US and Canada; Certum ≈€69+/year).
 
 ## Consequences
 - Supersedes the install part of ADR-025 and ADR-029 (the PowerShell launcher) and the update source of ADR-024 once

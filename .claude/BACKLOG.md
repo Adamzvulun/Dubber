@@ -10,7 +10,6 @@ to them. "status" summarizes this file; "next" takes the top item of Next.
 - PLAN 1.2 (#25) «Оригинал»: one-word lines, the American accent (after Adam's re-dub report).
 
 ## Waiting for Adam
-- PLAN 5.10 (#94): pick a licence (MIT recommended) — needed to be open source and for free signing.
 - Vercel: add dev.ledubber.com as a branch domain for `dev` (ADR-049).
 - PLAN 1.1 (#24): try 0.13.0's voice removal on the RTX 5060 Ti and report the step time.
 - PLAN 1.2 (#25): the re-dub report (`timing.json`, `check.json`, the window lines).

@@ -148,7 +148,7 @@ Research: [desktop-app.md](../research/desktop-app.md), [windows-installer.md](.
 Dubber installs from a **`DubberSetup.exe` wizard** (Inno Setup, per-user, no admin, no console window ever), opens in
 **its own window** with its own taskbar icon (pywebview + WebView2), keeps its data in normal Windows folders and
 updates from GitHub Releases. The browser stays as the window's fallback; the phone is unchanged. Adam approved the
-researched approach (2026-12-01); the licence and signing (5.10) wait on him.
+researched approach (2026-12-01): MIT licence, no code signing.
 
 ### ☐ 5.1 (#83) · Windows spike: window, bundled Python, Inno build (builder, sonnet/medium)
 - A throwaway job on `windows-latest` that runs on its own PR (Claude cannot start `workflow_dispatch` runs), Python
@@ -187,16 +187,15 @@ researched approach (2026-12-01); the licence and signing (5.10) wait on him.
 ### ☐ 5.9 (#88) · Guides and website text (scribe, sonnet/low; after 5.3–5.8)
 - README RU + HE guides, `docs/README.ru.md`, troubleshooting, the site's install steps (EN/RU/HE): run the installer,
   Dubber opens in its window; STATUS, DESIGN.
-### ☐ 5.10 (#94) · Licence and free code signing (orchestrator inline; **waits on Adam's licence choice**)
-- Add the LICENSE Adam picks (MIT recommended); apply to SignPath Foundation; the CI signing step once accepted.
+### ☑ 5.10 (#94) · Licence (orchestrator inline)
+- Adam: **MIT**, **no signing** (2026-12-01). `LICENSE` added; signing can be revisited (ADR-051).
 ### ☐ 5.11 (#89) · QA and release 0.15.0 (tester, sonnet/medium → reviewer, sonnet/high; Adam tests on his PC)
 - Windows CI end to end; Adam: install from the site, the window, pin to taskbar, a real dub, play, download, the
   phone connects, an update, uninstall. Changelog RU + EN, version bump, release.
 
-**Order:** 5.1 → (5.2 ∥ 5.4) → (5.3 ∥ 5.5 ∥ 5.7) → 5.6 → 5.8 → 5.9 → 5.11; 5.10 whenever Adam answers.
+**Order:** 5.1 → (5.2 ∥ 5.4) → (5.3 ∥ 5.5 ∥ 5.7) → 5.6 → 5.8 → 5.9 → 5.11.
 **Costs, data, lock-in:** free (pywebview BSD, Inno Setup free, python-build-standalone, WebView2 from Microsoft).
-Signing: SignPath free with an OSI licence; paid options only if Adam chooses (Certum ≈€69+/year; Azure Artifact Signing
-is closed to individuals outside the US/Canada). Data: the installer downloads components from PyPI, ffmpeg's site and
+No code signing (Adam); revisit per ADR-051. Data: the installer downloads components from PyPI, ffmpeg's site and
 Microsoft, as today. Lock-in low: plain Python files and web UI; Inno scripts are plain text.
 
 ## Phase 2 — Ideas not yet chosen (offer, don't build unasked)
