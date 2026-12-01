@@ -177,6 +177,8 @@ function route() {
   } else if (page === "settings") {
     $("#view-settings").hidden = false;
     $('[data-nav="settings"]').setAttribute("aria-current", "page");
+    settingsPinned = null;
+    markSettingsIndex();
     document.title = t("title.settings");
     loadSettings();
     loadClone();
@@ -1122,6 +1124,40 @@ function renderVersion() {
   if (state.version) $("#app-version").textContent = t("footer.version", state.version);
 }
 
+/* ---------- Settings: the index beside the panels (wide screens, styles.css .settings-index) ---------- */
+let settingsPinned = null; // the index button last clicked, marked until the user scrolls by themselves
+
+function markSettingsIndex() {
+  if ($("#view-settings").hidden) return;
+  const buttons = [...document.querySelectorAll("[data-goto]")];
+  if (settingsPinned) { buttons.forEach((b) => (b === settingsPinned ? b.setAttribute("aria-current", "true") : b.removeAttribute("aria-current"))); return; }
+  // The marked panel is the last one whose top has passed 40% of the window height; at the page end, the last one
+  // (it can't scroll that high).
+  let current = buttons[0];
+  for (const b of buttons) if (document.getElementById(b.dataset.goto).closest(".panel").getBoundingClientRect().top <= innerHeight * 0.4) current = b;
+  if (scrollY > 0 && innerHeight + scrollY >= document.documentElement.scrollHeight - 2) current = buttons.at(-1);
+  buttons.forEach((b) => (b === current ? b.setAttribute("aria-current", "true") : b.removeAttribute("aria-current")));
+}
+
+function initSettingsIndex() {
+  document.querySelectorAll("[data-goto]").forEach((b) => b.addEventListener("click", () => {
+    settingsPinned = b;
+    markSettingsIndex();
+    const heading = document.getElementById(b.dataset.goto);
+    const smooth = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+    heading.closest(".panel").scrollIntoView({ behavior: smooth ? "smooth" : "auto", block: "start" });
+    heading.tabIndex = -1;
+    heading.focus({ preventScroll: true }); // keyboard and screen-reader users land in the panel too
+  }));
+  for (const type of ["wheel", "touchstart", "keydown", "pointerdown"]) addEventListener(type, () => { settingsPinned = null; }, { passive: true });
+  let queued = false;
+  addEventListener("scroll", () => {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(() => { queued = false; markSettingsIndex(); });
+  }, { passive: true });
+}
+
 /* ---------- "What's new" once after an update (dubber/changelog.json) ---------- */
 /** "0.10.1" > "0.9.3" */
 function newerVersion(a, b) {
@@ -1279,6 +1315,7 @@ async function init() {
     if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); submitLinks(); }
   });
   $("#url").addEventListener("input", autoGrow);
+  initSettingsIndex();
   $("#pick-file").addEventListener("click", () => $("#file").click());
   $("#file").addEventListener("change", (e) => uploadFile(e.target.files[0]));
   $("#upload-cancel").addEventListener("click", () => uploadRequest?.abort());
