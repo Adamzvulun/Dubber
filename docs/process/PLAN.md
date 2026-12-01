@@ -193,10 +193,9 @@ researched approach (2026-12-01): MIT licence, no code signing.
 - Windows CI end to end; Adam: install from the site, the window, pin to taskbar, a real dub, play, download, the
   phone connects, an update, uninstall. Changelog RU + EN, version bump, release.
 
-**Order:** 5.1 → (5.2 ∥ 5.4) → (5.3 ∥ 5.5 ∥ 5.7) → 5.6 → 5.8 → 5.9 → 5.11; 5.10 whenever Adam answers.
+**Order:** 5.1 → (5.2 ∥ 5.4) → (5.3 ∥ 5.5 ∥ 5.7) → 5.6 → 5.8 → 5.9 → 5.11.
 **Costs, data, lock-in:** free (pywebview BSD, Inno Setup free, python-build-standalone, WebView2 from Microsoft).
-Signing: SignPath free with an OSI licence; paid options only if Adam chooses (Certum ≈€69+/year; Azure Artifact Signing
-is closed to individuals outside the US/Canada). Data: the installer downloads components from PyPI, ffmpeg's site and
+No code signing (Adam); revisit per ADR-051. Data: the installer downloads components from PyPI, ffmpeg's site and
 Microsoft, as today. Lock-in low: plain Python files and web UI; Inno scripts are plain text.
 
 ## Phase 2 — Ideas not yet chosen (offer, don't build unasked)

@@ -9,6 +9,11 @@ Newest entries at the top. One entry per working session / milestone.
 - Website, Adam's notes: the closing download block removed (it repeated the hero), one 120/88 px section rhythm, the
   doubled "once" fixed, a "Works with" strip of the supported sites under the hero (names as text; logos need each
   company's approval, `docs/research/landing-design.md`).
+- Website: FAQ/Requirements headings, no GitHub links, real logos (Simple Icons, CC0); moved to Vercel at
+  www.ledubber.com (ADR-049), `dev` previews at dev.ledubber.com, the old Pages address redirects.
+- Planned PLAN Phase 5 (epic #82): Dubber as a real desktop app — its own window (ADR-050, pywebview + WebView2) and a
+  `DubberSetup.exe` installer (ADR-051, Inno Setup, bundled Python, updates from Releases). Adam: MIT licence
+  (`LICENSE`), no code signing.
 
 ## 2026-11-30 — The website (ADR-047)
 - Adam asked for a website to download Dubber from. Research (two researcher passes), three designs and a pre-mortem
