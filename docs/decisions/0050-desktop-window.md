@@ -19,8 +19,7 @@ the shortcut opens a black PowerShell window that must stay open, and the UI ope
 ## Decision
 **pywebview with the WebView2 backend**, Windows only. One process: uvicorn in a thread, the window on the main thread.
 The UI files (`dubber/web/`) stay the same and the phone keeps using them. The window has the Dubber icon and its own
-taskbar button (AppUserModelID `Dubber.App` on the process and the shortcut). The black window no longer shows on
-daily starts. If the window can't open (no WebView2 and no internet, a pywebview error), Dubber opens the browser as
+taskbar button (AppUserModelID `Dubber.App` on the process and the shortcut). The installer's shortcut starts Dubber without a console, so no black window shows (ADR-051). If the window can't open (no WebView2 and no internet, a pywebview error), Dubber opens the browser as
 today — a start never fails because of the window (like ADR-034).
 
 ## Consequences
@@ -28,7 +27,7 @@ today — a start never fails because of the window (like ADR-034).
   Microsoft by the launcher on the rare Windows 10 PC without it.
 - Settings kept by the browser (seen version, last choices, hidden jobs) start fresh once in the window (server-side
   settings in `.env` are unchanged).
-- Closing the window stops Dubber (and the phone link), as closing the black window does today; a running dub asks
+- Closing the window stops Dubber (and the phone link), as closing the old black window did; a running dub asks
   first.
 - A second start brings the open window to the front and exits, even when the open copy is an older version
   (a new version waits until that window is closed; updates restart the program themselves).

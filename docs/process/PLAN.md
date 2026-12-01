@@ -197,7 +197,7 @@ researched approach (2026-12-01): MIT licence, no code signing.
   `app-X.Y.Z.zip`, `latest.json` and `Dubber.zip`. Not run end to end yet: a manual run is refused in the Claude
   sandbox (403), so the first real run is the 0.15.0 release — check its assets before announcing it (5.11).
   The site's button goes live with the merge, the release ~20 min later (Windows test): the button 404s in between.
-### ☐ 5.9 (#88) · Guides and website text (scribe, sonnet/low; after 5.3–5.8)
+### ☑ 5.9 (#88) · Guides and website text (scribe, sonnet/low; after 5.3–5.8)
 - README RU + HE guides, `docs/README.ru.md`, troubleshooting, the site's install steps (EN/RU/HE): run the installer,
   Dubber opens in its window; STATUS, DESIGN.
 ### ☑ 5.10 (#94) · Licence (orchestrator inline)
