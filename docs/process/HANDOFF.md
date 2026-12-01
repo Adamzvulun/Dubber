@@ -18,6 +18,19 @@ Session start: graphify 0.9.108, graph fresh, ponytail on, 8 tasks since retro (
 4. **Ribbon art only behind the home hero, static** (provisional): a tool shouldn't animate while you work. Undo:
    add the site's drift animation.
 5. **One PR per task into `dev`; the release PR (version bump, changelog) stays open for Adam** (`/away` rules).
+6. **3.2–3.5 done inline by the orchestrator** (not a builder): after 3.1's tokens, each view needed only a few CSS
+   lines; screenshots first, change what still differed. Undo: n/a.
+7. **Notices in Settings: hairline panel with an amber edge** instead of an amber fill (the site has no tinted
+   boxes). Undo: `.notice` background back to `color-mix(var(--warn) 12%)`.
+
+### Done
+- 3.1 [#51](https://github.com/Adamzvulun/Dubber/pull/51), 3.2 [#52](https://github.com/Adamzvulun/Dubber/pull/52),
+  3.3 [#53](https://github.com/Adamzvulun/Dubber/pull/53), 3.4 [#54](https://github.com/Adamzvulun/Dubber/pull/54),
+  3.5 [#55](https://github.com/Adamzvulun/Dubber/pull/55), 3.6 QA (this PR) — all in `dev`.
+- QA: axe 0 on home, library, watch, settings (6 stub states), empty library, RU + EN, 360 + 1280; phone app at 390
+  px (RU + EN) axe 0, no sideways scroll. Fixed in QA: the hero art covered the bottom of the phone bar / "What's new"
+  card (it started 70 px above its view).
+- Waiting for Adam: the release PR `dev` → `main` (0.14.0, changelog RU + EN) — only Adam merges into `main`.
 
 ## State right now
 1. 2026-11-30: the factory kit ([Adamzvulun/setup](https://github.com/Adamzvulun/setup)) added on
