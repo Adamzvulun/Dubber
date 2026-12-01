@@ -93,11 +93,12 @@ persisting · AppUserModelID + pinning · title-bar icon via WM_SETICON.
 | Window on `edgechromium` (Edge 157) | ✅ | ✅ | ✅ |
 | H.264 `canPlayType` → "probably" | ✅ | ✅ | ✅ |
 | localStorage kept across two starts (`private_mode=False`, `storage_path`, **same port**) | ✅ | ✅ | ✅ |
-| `navigator.clipboard.readText`, `<input type=file>` | ✅ | ✅ | ✅ |
+| `navigator.clipboard.readText`, `<input type=file>`: API present (not exercised) | ✅ | ✅ | ✅ |
 | AppUserModelID `Dubber.App` set | ✅ | ✅ | ✅ |
 
 Notes: localStorage is per origin, so the port must stay fixed (Dubber's 7860). The runtime ships `vcruntime140.dll`
 and `vcruntime140_1.dll`; `msvcp140.dll` comes only inside `numpy.libs`. The runner has the VC++ redistributable
 installed, so whether the native packages load **without** it can't be shown here → the installer keeps the VC++
 check (PLAN 5.4). Python output must be UTF-8 (`PYTHONUTF8=1`) or printing a Cyrillic path fails on a cp1252 console.
-Not tested on CI: the title-bar icon (WM_SETICON), taskbar pinning, DPI scaling — Adam's PC test (5.11).
+Not tested on CI: downloads (`ALLOW_DOWNLOADS`), a real clipboard read and file picker, the title-bar icon
+(WM_SETICON), taskbar pinning, DPI scaling — Adam's PC test (5.11). The engine version comes from the user agent.
