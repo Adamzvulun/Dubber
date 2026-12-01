@@ -39,7 +39,8 @@ def make_video(output: Path, vid: str, title: str) -> Path:
 
 
 def client(tmp_path, runner=None):
-    settings = Settings(work_dir=tmp_path / "w", output_dir=tmp_path / "out", cookies_file=tmp_path / "cookies.txt")
+    settings = Settings(work_dir=tmp_path / "w", output_dir=tmp_path / "out", cookies_file=tmp_path / "cookies.txt",
+                        env_file=tmp_path / ".env", glossary_file=tmp_path / "glossary.txt")  # never the real ones
     return TestClient(app.create_app(settings, runner=runner or (lambda *a, **k: None))), settings
 
 
@@ -543,3 +544,47 @@ def test_login_and_site_errors_are_explained():
                            "exceeded the rate-limit for accessing posts anonymously. Use --cookies")
     assert "Подождите час" in app.friendly_error(limited)
     assert "TikTok" in app.friendly_error(RuntimeError("ERROR: Unsupported URL: https://vimeo.com/1"))
+
+
+def test_log_goes_to_a_file_without_a_console_and_rotates(tmp_path, monkeypatch):
+    (tmp_path / "dubber.log").write_text("x" * 5_000_001)
+    monkeypatch.setattr("sys.stdout", None)
+    monkeypatch.setattr("sys.stderr", None)
+    app.log_to_file(tmp_path)
+    print("привет")
+    app.sys.stdout.flush()
+    assert (tmp_path / "dubber.log.1").stat().st_size == 5_000_001
+    text = (tmp_path / "dubber.log").read_text(encoding="utf-8")
+    assert "Dubber" in text and "привет" in text
+    app.sys.stdout.close()
+
+
+
+def test_a_locked_log_does_not_stop_the_start(tmp_path, monkeypatch):
+    (tmp_path / "dubber.log").write_text("x" * 5_000_001)
+
+    def locked(*_):
+        raise PermissionError("in use by another Dubber")
+
+    monkeypatch.setattr(app.Path, "replace", locked)
+    monkeypatch.setattr("sys.stdout", None)
+    monkeypatch.setattr("sys.stderr", None)
+    app.log_to_file(tmp_path)  # no rotation this time, but the program starts and logs
+    print("ok")
+    app.sys.stdout.close()
+    assert "ok" in (tmp_path / "dubber.log").read_text(encoding="utf-8")
+
+
+def test_open_log_route(tmp_path, monkeypatch):
+    opened = []
+    monkeypatch.setattr(app.subprocess, "Popen", lambda cmd, **k: opened.append(cmd))
+    monkeypatch.setattr(app.sys, "platform", "linux")
+    c, settings = client(tmp_path)
+    assert c.get("/api/settings").json()["log"] is False
+    assert c.post("/api/log/open").status_code == 404
+    log = settings.env_file.parent / app.LOG_NAME
+    log.parent.mkdir(parents=True, exist_ok=True)
+    log.write_text("hi")
+    assert c.get("/api/settings").json()["log"] is True
+    assert c.post("/api/log/open").status_code == 200 and opened[0][-1] == str(log)
+    assert not app.phone_may("POST", "/api/log/open")
