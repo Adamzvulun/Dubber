@@ -1,6 +1,10 @@
-# Publishes GitHub Release vX.Y.Z with Dubber.zip whenever main carries a version that has no release yet (ADR-047).
-# The website's download button points at .../releases/latest/download/Dubber.zip. The PCs' self-update still reads
-# main (ADR-024), so this changes nothing for installed copies.
+# Publishes GitHub Release vX.Y.Z whenever main carries a version that has no release yet (ADR-047, ADR-051).
+# Assets:
+# - DubberSetup.exe: the website's download. It is built and fully tested on Windows by installer.yml first: install,
+#   start, update, and uninstall.
+# - app-X.Y.Z.zip + latest.json: what installed copies update from (dubber/update.py reads
+#   releases/latest/download/latest.json).
+# - Dubber.zip: the old Start Dubber.cmd download, kept as a fallback for one release (PLAN 5.8).
 name: Release
 
 on:
@@ -17,25 +21,68 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  check:
+    if: github.ref == 'refs/heads/main'  # a manual run from another branch must never publish what every PC installs
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+      new: ${{ steps.v.outputs.new }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Read the version; is it released yet?
+        id: v
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V=$(grep -oP '__version__ = "\K[^"]+' dubber/__init__.py)
+          test -n "$V"
+          echo "version=$V" >> "$GITHUB_OUTPUT"
+          if gh release view "v$V" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "v$V is already released"; echo "new=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "new=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  setup:
+    needs: check
+    if: needs.check.outputs.new == 'true'
+    uses: ./.github/workflows/installer.yml
+
   release:
+    needs: [check, setup]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Read the version
-        id: v
-        run: |
-          V=$(grep -oP '__version__ = "\K[^"]+' dubber/__init__.py)
-          test -n "$V"
-          echo "version=$V" >> "$GITHUB_OUTPUT"
-      - name: Build Dubber.zip and publish the release (once per version)
+      - uses: actions/download-artifact@v4
+        with:
+          name: DubberSetup
+      - name: Build the app zip and latest.json, publish the release
         env:
           GH_TOKEN: ${{ github.token }}
-          V: ${{ steps.v.outputs.version }}
+          V: ${{ needs.check.outputs.version }}
         run: |
-          if gh release view "v$V" >/dev/null 2>&1; then echo "v$V is already released"; exit 0; fi
-          # One top folder, like GitHub's own source ZIP: the updater and the guides expect that layout.
-          git archive --format=zip --prefix=Dubber/ -o Dubber.zip HEAD
-          python3 -c "import json,os; v=os.environ['V']; lines=json.load(open('dubber/changelog.json')).get(v,{}).get('en',[]); print('\n'.join('- '+l for l in lines) or 'See the changelog.')" > notes.md
-          gh release create "v$V" Dubber.zip --title "Dubber $V" --notes-file notes.md --target "$GITHUB_SHA" --latest
+          test -f DubberSetup.exe
+          # One top folder, like GitHub's own source ZIP: the updater (_read_zip) and the guides expect that layout.
+          git archive --format=zip --prefix=Dubber/ -o "app-$V.zip" HEAD
+          cp "app-$V.zip" Dubber.zip
+          # The bundled Python's exact version: the updater compares it with platform.python_version().
+          export RUNTIME=$(grep -oP 'PYTHON_VERSION: "\K[^"]+' .github/workflows/installer.yml)
+          test -n "$RUNTIME"
+          python3 - <<'PY'
+          import hashlib, json, os
+          v = os.environ["V"]
+          sha = lambda f: hashlib.sha256(open(f, "rb").read()).hexdigest()
+          json.dump({"version": v, "app": f"app-{v}.zip", "sha256": sha(f"app-{v}.zip"),
+                     "runtime": os.environ["RUNTIME"], "setup": "DubberSetup.exe",
+                     "setup_sha256": sha("DubberSetup.exe")}, open("latest.json", "w"), indent=2)
+          lines = json.load(open("dubber/changelog.json")).get(v, {}).get("en", [])
+          open("notes.md", "w").write("\n".join("- " + line for line in lines) or "See the changelog.")
+          PY
+          cat latest.json
+          gh release create "v$V" DubberSetup.exe "app-$V.zip" latest.json Dubber.zip \
+            --title "Dubber $V" --notes-file notes.md --target "$GITHUB_SHA" --latest
+        shell: bash

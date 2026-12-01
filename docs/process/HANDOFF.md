@@ -40,6 +40,10 @@ Adam: MIT licence, no code signing, go on Phase 5 (ADR-050 window, ADR-051 insta
     whole `{app}\app` (program files only since 5.5). Undo: `dubber/update.py`.
     Reviewer change: uninstall removes the program files in `{app}\app` but keeps the user-data names there.
 
+15. **Release (5.8):** `release.yml` builds `DubberSetup.exe` through `installer.yml`, so a release is published only
+    after the full Windows install/update/uninstall test passes; `Dubber.zip` stays one more release. The site buttons
+    point at `DubberSetup.exe` (on dev.ledubber.com they 404 until 0.15.0 is released). Undo: `release.yml`, `site/`.
+
 **Known intermittent (CI):** `windows-install.yml` "phone" step — Cloudflare's free quick tunnel sometimes doesn't
 start on the runner ("the tunnel did not start"; twice on 2026-12-01, passed on the next run). An outside service, not
 our code; if it keeps happening, retry the tunnel start in that step.

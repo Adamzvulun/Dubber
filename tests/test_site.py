@@ -8,7 +8,7 @@ import pytest
 
 SITE = Path(__file__).resolve().parents[1] / "site"
 PAGES = {"en": SITE / "index.html", "ru": SITE / "ru" / "index.html", "he": SITE / "he" / "index.html"}
-DOWNLOAD = "https://github.com/Adamzvulun/Dubber/releases/latest/download/Dubber.zip"
+DOWNLOAD = "https://github.com/Adamzvulun/Dubber/releases/latest/download/DubberSetup.exe"
 
 
 class Links(HTMLParser):
