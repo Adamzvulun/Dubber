@@ -29,6 +29,8 @@ Adam: MIT licence, no code signing, go on Phase 5 (ADR-050 window, ADR-051 insta
 9. **The bundled Python's `EXTERNALLY-MANAGED` marker is removed at build time**, so pip, the self-updater and
    `dubber.deps` work unchanged (a private Python; PEP 668 allows it). Undo: put back `--break-system-packages`.
 10. **An installed copy no longer runs the old launcher's `-ShortcutOnly`** (it had replaced the installer's shortcut).
+11. **Lifecycle (5.3): a second start brings the open window forward and exits, even if that copy is older**
+    (ADR-050); the close question takes the UI language once, when the page loads. Undo: `app.main()` / `window.run()`.
 
 ## /away 2026-12-01: PLAN Phase 3, the app in the website's look (epic #44)
 
