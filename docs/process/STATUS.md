@@ -1,6 +1,6 @@
 # Status — read this first
 
-_Last updated: 2026-11-30 (the factory kit added, ADR-046). Update this page at the end of every session._
+_Last updated: 2026-12-01 (the app in the website's look, ADR-048; release 0.14.0 waits for Adam). Update this page at the end of every session._
 
 ## In one paragraph
 Dubber is a local website (FastAPI + hand-built front-end) that turns a **YouTube, TikTok, Instagram or Facebook**

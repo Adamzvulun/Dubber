@@ -1,11 +1,11 @@
 # Design — Dubber website
 
-_Last updated: 2026-10-16_
+_Last updated: 2026-12-01 (the app in the website's look, ADR-048)_
 
 ## Brief
 A modern, professional personal tool. The user is a Russian speaker who learns from foreign videos
 (any spoken language; the dub defaults to Russian, 12 dub languages). The interface is Russian or English (RU/EN switch).
-He is not a beginner with computers; the site should feel like a current, well-made product, not a simplified kiosk.
+They are not a beginner with computers; the site should feel like a current, well-made product, not a simplified kiosk.
 Primary jobs: (1) paste a link and get a dub, (2) watch and study dubbed videos, (3) download the files.
 
 ## Concept: a dubbing studio for learning
@@ -39,6 +39,18 @@ timecodes, upload percent, the version), self-hosted in `dubber/web/fonts/` (SIL
 (mono) / 13 / 14 / 15 / 16 / 17 (body) / 20 / 24 (watch title) / 28 / 30–46 (fluid hero) px. Buttons: primary a white
 pill with near-black text, secondary a hairline pill, danger red text and hairline. Radius: controls 12 px, cards 16
 px, pills 999 px.
+
+## Components (as the website, `site/`)
+- **Header:** a floating rounded bar (16 px radius, hairline, blurred near-black), sticky 12 px from the top, as wide
+  as the content.
+- **Home hero:** a quiet, static copy of the website's blue + coral ribbons behind the headline (one data-URI SVG in
+  `--ribbons`, under a scrim, dimmed on phones). Decoration only: no animation, no other page has art.
+- **Panels and cards:** `--surface` with a 1 px `--line` hairline, no shadows. Pictures (library thumbnails, the
+  player) get an inset hairline edge; thumbnails brighten it on hover.
+- **Badges** (Settings status): mono 12 px pills with a hairline; green tint and ring when on.
+- **Notices** (warnings in Settings): a `--surface-2` panel with a hairline and a 2 px amber left edge.
+- **Empty states:** a solid hairline panel with one line (and a link when there is a next step).
+- **Mono** (`--mono`): timecodes, durations, stepper numbers, badges, the version in the footer.
 
 ## Layout
 ```

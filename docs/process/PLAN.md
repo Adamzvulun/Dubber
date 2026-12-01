@@ -126,7 +126,7 @@ into `dev` per task, built while Adam is away (`/away`); the release PR waits fo
 - **Done when:** screenshots at 360 and 1280; axe 0; transcript click and delete still work.
 ### ☑ 3.5 (#49) · Settings, dialogs, empty states (orchestrator inline; after 3.4)
 - **Done when:** every settings state the stub can show checked; axe 0.
-### ☐ 3.6 (#50) · QA, DESIGN.md, release notes (tester, sonnet/medium → reviewer)
+### ☑ 3.6 (#50) · QA, DESIGN.md, release notes (orchestrator inline → reviewer)
 - **Done when:** axe on every view RU + EN at 360 and 1280; phone mode at 390 px; DESIGN.md rewritten; changelog
   drafted; release PR open for Adam.
 
