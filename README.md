@@ -9,7 +9,7 @@ Japanese) and get back:
 
 Made for people who learn from videos in other languages. Runs on your own PC, free by default.
 
-**Website and download:** [ledubber.com](https://ledubber.com/) · **Инструкция на русском:** [Установка и все функции](#ru) · **מדריך בעברית:** [התקנה וכל האפשרויות](#he) ·
+**Website and download:** [ledubber.com](https://www.ledubber.com/) · **Инструкция на русском:** [Установка и все функции](#ru) · **מדריך בעברית:** [התקנה וכל האפשרויות](#he) ·
 **Developers:** [How it works](#how-it-works)
 
 ---
