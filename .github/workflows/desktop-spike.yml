@@ -22,6 +22,8 @@ jobs:
     defaults:
       run:
         shell: pwsh
+    env:
+      PYTHONUTF8: "1"  # the runner's console is cp1252; the path has Cyrillic
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -86,7 +88,7 @@ jobs:
           $app = Join-Path $env:LOCALAPPDATA 'Programs\DubberSpike'
           if (-not (Test-Path "$app\window_check.py")) { Get-Content "$env:RUNNER_TEMP\setup.log" -Tail 30; throw "not installed per-user" }
           if (-not (Test-Path "$app\hidden.txt")) { throw "hidden step did not run" }
-          $key = Get-ChildItem 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall' | Where-Object { $_.GetValue('DisplayName') -eq 'Dubber Spike' }
+          $key = Get-ChildItem 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall' | Where-Object { $_.GetValue('DisplayName') -like 'Dubber Spike*' }
           if (-not $key) { throw "no uninstall entry in HKCU" }
           "uninstall: $($key.GetValue('UninstallString'))"
           $u = Start-Process "$app\unins000.exe" -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES' -Wait -PassThru
