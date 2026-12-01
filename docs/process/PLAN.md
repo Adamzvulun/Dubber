@@ -142,46 +142,62 @@ Adam, 2026-12-01: "You CAN rebuild if needed (I think some is necessary)". Audit
 - **Done when:** wide screens show a sticky index of the panel headings that marks the panel in view; phones keep one
   column; no new labels; axe 0 at 360 and 1280.
 
-## Phase 5 — Dubber as a desktop app (Adam, 2026-12-01; epic #82, [research](../research/desktop-app.md), ADR-050)
+## Phase 5 — Dubber as a real desktop app (Adam, 2026-12-01; epic #82, ADR-050, ADR-051)
 
-Dubber opens in its own window with its own taskbar icon, like any Windows program; no browser tab, no black window on
-daily starts. pywebview shows the existing UI in an Edge WebView2 window; the browser stays as the fallback. The phone
-version is unchanged. **Waits on Adam's go.**
+Research: [desktop-app.md](../research/desktop-app.md), [windows-installer.md](../research/windows-installer.md).
+Dubber installs from a **`DubberSetup.exe` wizard** (Inno Setup, per-user, no admin, no console window ever), opens in
+**its own window** with its own taskbar icon (pywebview + WebView2), keeps its data in normal Windows folders and
+updates from GitHub Releases. The browser stays as the window's fallback; the phone is unchanged. Adam approved the
+researched approach (2026-12-01); the licence and signing (5.10) wait on him.
 
-### ☐ 5.1 (#83) · Windows spike: does the window work? (builder, sonnet/medium)
-- A throwaway script + a job on `windows-latest` that runs on its own PR (Claude cannot start `workflow_dispatch` runs) with Python 3.10, 3.13 and 3.14: install
-  pywebview, open a window on a tiny local server, and report from inside it: H.264 `canPlayType`, localStorage kept
-  across two starts with `storage_path`, file input present, `ALLOW_DOWNLOADS`, clipboard API, AppUserModelID set.
-- **Done when:** a pass/fail table per Python version in `docs/research/desktop-app.md`; ADR-050 accepted or changed.
+### ☐ 5.1 (#83) · Windows spike: window, bundled Python, Inno build (builder, sonnet/medium)
+- A throwaway job on `windows-latest` that runs on its own PR (Claude cannot start `workflow_dispatch` runs), Python
+  3.10 / 3.13 / 3.14: pywebview window (H.264, storage, file input, downloads, clipboard, AppUserModelID);
+  python-build-standalone in a path with spaces and Cyrillic (pip, the native packages import, VC++ DLLs app-local);
+  a minimal Inno Setup script installs silently without admin and shows no console.
+- **Done when:** a pass/fail table in the research docs; ADR-050/051 confirmed or changed. Gates everything below.
 ### ☐ 5.2 (#84) · `dubber/window.py`: the window around the server (builder, sonnet/high; after 5.1)
-- pywebview dependency (Windows only) in pyproject + `dubber.deps`; server thread + window on the main thread; a
-  "Starting…/Updating…" screen until the server answers; persistent storage in the data folder; downloads; external
-  links to the default browser; size/position remembered; AppUserModelID + title-bar icon; any window error → the
-  browser as today.
-- **Done when:** unit tests with a fake `webview` (start, fallback, size memory); full local checks pass; the Windows CI
-  job opens the window.
+- Server thread + window on the main thread; a "Starting…/Updating…" screen; persistent storage; downloads; outside
+  links in the browser; size/position remembered; AppUserModelID + icon; any window error → the browser.
+- **Done when:** unit tests with a fake `webview`; full local checks; the Windows CI job opens the window.
 ### ☐ 5.3 (#85) · Lifecycle: close, update, second start (builder, sonnet/high; after 5.2)
-- Closing during a dub asks first (RU/EN); closing stops the server and the phone tunnel; a self-update restarts into
-  the same kind of window; starting Dubber again brings the open window to the front.
-- **Done when:** tests for each path; no orphan python process after closing (Windows CI check).
-### ☐ 5.4 (#86) · Launcher: no black window, taskbar identity, WebView2 (builder, sonnet/high; after 5.2, parallel with 5.3)
-- `dubber.ps1`: first install still shows its progress window; daily starts run hidden (`pythonw`) with errors in a
-  message box and a log file; the shortcut gets `System.AppUserModel.ID = Dubber.App`; installs the WebView2 Runtime
-  silently if missing.
-- **Done when:** `windows-install.yml` checks the shortcut's AppUserModelID, a hidden start, and the fallback.
-### ☐ 5.5 (#87) · The UI inside the window (builder, sonnet/medium; after 5.2, parallel with 5.3/5.4)
-- «Скачать» saves files; outside links (Anthropic console, the cookies extension) open in the browser; «Вставить»
-  (clipboard) works; texts that say "keep the black window open" go; nothing changes for the phone.
-- **Done when:** stub-server checks in the browser still pass; i18n RU+EN; axe 0.
-### ☐ 5.6 (#88) · Guides and website (scribe, sonnet/low; after 5.3–5.5)
-- README RU + HE guides, `docs/README.ru.md`, troubleshooting tables, the site's install steps (EN/RU/HE): "opens in its
-  own window"; STATUS, DESIGN, ADR-050 accepted.
-### ☐ 5.7 (#89) · QA and release 0.15.0 (tester, sonnet/medium → reviewer, sonnet/high; Adam tests on his PC)
-- Windows CI end to end; Adam on his PC: the window, pin to taskbar, a real dub, play the video, download, the phone
-  still connects. Changelog RU + EN, version bump, release.
+- Closing during a dub asks first (RU/EN); closing stops the server and the phone tunnel; an update restarts into the
+  window; a second start brings the open window to the front.
+- **Done when:** tests for each path; no python process left after closing (Windows CI).
+### ☐ 5.4 (#86) · Installer: `DubberSetup.exe` with Inno Setup (builder, opus/high — from-scratch design; after 5.1)
+- Wizard RU/EN/HE; `%LocalAppData%\Programs\Dubber`; bundled Python; a progress page that downloads ffmpeg and the
+  components hidden (retry); VC++ runtime; WebView2 if missing; shortcuts with `Dubber.App`; Apps entry; uninstall
+  asks about the videos.
+- **Done when:** CI builds it, installs silently (spaces + Cyrillic path), starts Dubber in its window, uninstalls.
+### ☐ 5.5 (#91) · User data out of the program folder + migrating existing installs (builder, sonnet/high; after 5.2)
+- Videos → `Videos\Dubber`; settings, cache, models → `%LocalAppData%\Dubber`; a one-time, repeat-safe migration of
+  the `Start Dubber.cmd` layout (never lose a video or a setting).
+- **Done when:** tests with fake folders (partial, repeated runs); Windows CI migrates an old-layout install.
+### ☐ 5.6 (#92) · Updates from GitHub Releases instead of `main` (builder, sonnet/high; after 5.4, 5.5)
+- The latest Release's app files with a SHA-256; hidden pip only when pins change; a new runtime → the new
+  `DubberSetup.exe` run silently; extras survive.
+- **Done when:** tests with a fake release (newer, same, bad checksum, offline); Windows CI update run.
+### ☐ 5.7 (#87) · The UI inside the window (builder, sonnet/medium; after 5.2, parallel with 5.3–5.6)
+- «Скачать» saves files; outside links open in the browser; «Вставить» works; no "keep the black window open" texts.
+- **Done when:** stub-server browser checks still pass; i18n RU+EN; axe 0.
+### ☐ 5.8 (#93) · Release pipeline + website download (builder, sonnet/medium; after 5.4, 5.6)
+- `release.yml` on `windows-latest` builds `DubberSetup.exe` and `app-X.Y.Z.zip` per version; the site's buttons
+  point at `DubberSetup.exe`; `Dubber.zip` stays one release as a fallback.
+- **Done when:** a test-tag run produces both files; `test_site.py` checks the address.
+### ☐ 5.9 (#88) · Guides and website text (scribe, sonnet/low; after 5.3–5.8)
+- README RU + HE guides, `docs/README.ru.md`, troubleshooting, the site's install steps (EN/RU/HE): run the installer,
+  Dubber opens in its window; STATUS, DESIGN.
+### ☐ 5.10 (#94) · Licence and free code signing (orchestrator inline; **waits on Adam's licence choice**)
+- Add the LICENSE Adam picks (MIT recommended); apply to SignPath Foundation; the CI signing step once accepted.
+### ☐ 5.11 (#89) · QA and release 0.15.0 (tester, sonnet/medium → reviewer, sonnet/high; Adam tests on his PC)
+- Windows CI end to end; Adam: install from the site, the window, pin to taskbar, a real dub, play, download, the
+  phone connects, an update, uninstall. Changelog RU + EN, version bump, release.
 
-**Costs, data, lock-in:** free (pywebview BSD, WebView2 free from Microsoft). Data: only the WebView2 installer is
-downloaded from Microsoft on a PC that lacks it. Lock-in low: the browser path stays; the UI is unchanged web files.
+**Order:** 5.1 → (5.2 ∥ 5.4) → (5.3 ∥ 5.5 ∥ 5.7) → 5.6 → 5.8 → 5.9 → 5.11; 5.10 whenever Adam answers.
+**Costs, data, lock-in:** free (pywebview BSD, Inno Setup free, python-build-standalone, WebView2 from Microsoft).
+Signing: SignPath free with an OSI licence; paid options only if Adam chooses (Certum ≈€69+/year; Azure Artifact Signing
+is closed to individuals outside the US/Canada). Data: the installer downloads components from PyPI, ffmpeg's site and
+Microsoft, as today. Lock-in low: plain Python files and web UI; Inno scripts are plain text.
 
 ## Phase 2 — Ideas not yet chosen (offer, don't build unasked)
 

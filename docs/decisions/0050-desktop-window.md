@@ -1,6 +1,6 @@
 # ADR-050 — Dubber opens in its own desktop window (pywebview + WebView2)
 
-- **Status:** Proposed (waits on Adam's go and the Windows spike, PLAN 5.1)
+- **Status:** Accepted (Adam, 2026-12-01: "if after the research you think it's the best approach then I approve"); the Windows spike (PLAN 5.1) can still change it
 - **Date:** 2026-12-01
 
 ## Context
@@ -16,7 +16,7 @@ the shortcut opens a black PowerShell window that must stay open, and the UI ope
 3. **Tauri / Electron / Qt WebEngine**: a separate shell, installer and build step, or 75–110 MB; rewrites the launcher
    and self-update (ADR-024).
 
-## Decision (proposed)
+## Decision
 **pywebview with the WebView2 backend**, Windows only. One process: uvicorn in a thread, the window on the main thread.
 The UI files (`dubber/web/`) stay the same and the phone keeps using them. The window has the Dubber icon and its own
 taskbar button (AppUserModelID `Dubber.App` on the process and the shortcut). The black window no longer shows on
