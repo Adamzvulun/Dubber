@@ -177,6 +177,8 @@ function route() {
   } else if (page === "settings") {
     $("#view-settings").hidden = false;
     $('[data-nav="settings"]').setAttribute("aria-current", "page");
+    settingsPinned = null;
+    markSettingsIndex();
     document.title = t("title.settings");
     loadSettings();
     loadClone();
@@ -1122,6 +1124,40 @@ function renderVersion() {
   if (state.version) $("#app-version").textContent = t("footer.version", state.version);
 }
 
+/* ---------- Settings: the index beside the panels (wide screens, styles.css .settings-index) ---------- */
+let settingsPinned = null; // the index button last clicked, marked until the user scrolls by themselves
+
+function markSettingsIndex() {
+  if ($("#view-settings").hidden) return;
+  const buttons = [...document.querySelectorAll("[data-goto]")];
+  if (settingsPinned) { buttons.forEach((b) => (b === settingsPinned ? b.setAttribute("aria-current", "true") : b.removeAttribute("aria-current"))); return; }
+  // The marked panel is the last one whose top has passed 40% of the window height; at the page end, the last one
+  // (it can't scroll that high).
+  let current = buttons[0];
+  for (const b of buttons) if (document.getElementById(b.dataset.goto).closest(".panel").getBoundingClientRect().top <= innerHeight * 0.4) current = b;
+  if (scrollY > 0 && innerHeight + scrollY >= document.documentElement.scrollHeight - 2) current = buttons.at(-1);
+  buttons.forEach((b) => (b === current ? b.setAttribute("aria-current", "true") : b.removeAttribute("aria-current")));
+}
+
+function initSettingsIndex() {
+  document.querySelectorAll("[data-goto]").forEach((b) => b.addEventListener("click", () => {
+    settingsPinned = b;
+    markSettingsIndex();
+    const heading = document.getElementById(b.dataset.goto);
+    const smooth = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+    heading.closest(".panel").scrollIntoView({ behavior: smooth ? "smooth" : "auto", block: "start" });
+    heading.tabIndex = -1;
+    heading.focus({ preventScroll: true }); // keyboard and screen-reader users land in the panel too
+  }));
+  for (const type of ["wheel", "touchstart", "keydown", "pointerdown"]) addEventListener(type, () => { settingsPinned = null; }, { passive: true });
+  let queued = false;
+  addEventListener("scroll", () => {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(() => { queued = false; markSettingsIndex(); });
+  }, { passive: true });
+}
+
 /* ---------- "What's new" once after an update (dubber/changelog.json) ---------- */
 /** "0.10.1" > "0.9.3" */
 function newerVersion(a, b) {
@@ -1157,10 +1193,12 @@ function renderNews() {
   box.hidden = !news.length;
   if (!news.length) return;
   $("#news-title").textContent = t("news.title", news[0].version);
-  $("#news-list").replaceChildren(...news.flatMap((entry, i) => [
-    i ? el("h3", { text: t("news.version", entry.version) }) : null,
-    el("ul", {}, ...(entry[uiLang] || entry.ru).map((line) => el("li", { text: line }))),
-  ].filter(Boolean)));
+  const list = (entry) => el("ul", {}, ...(entry[uiLang] || entry.ru).map((line) => el("li", { text: line })));
+  const [latest, ...earlier] = news;
+  // Only the newest version is open; versions skipped in between fold away, so the card stays short.
+  $("#news-list").replaceChildren(list(latest), ...(earlier.length ? [el("details", { class: "news__more" },
+    el("summary", { text: t("news.earlier", earlier.length) }),
+    ...earlier.flatMap((entry) => [el("h3", { text: t("news.version", entry.version) }), list(entry)]))] : []));
 }
 
 /* ---------- new version (the program also updates itself at start, see dubber/update.py) ---------- */
@@ -1277,6 +1315,7 @@ async function init() {
     if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); submitLinks(); }
   });
   $("#url").addEventListener("input", autoGrow);
+  initSettingsIndex();
   $("#pick-file").addEventListener("click", () => $("#file").click());
   $("#file").addEventListener("change", (e) => uploadFile(e.target.files[0]));
   $("#upload-cancel").addEventListener("click", () => uploadRequest?.abort());
@@ -1312,6 +1351,8 @@ async function init() {
   $("#remove-voice").addEventListener("change", () => { updateBackgroundHint(); saveChoices(); });
   document.querySelectorAll("[data-ui-lang]").forEach((b) => b.addEventListener("click", () => {
     setUiLang(b.dataset.uiLang); applyUiLang();
+    // On phones only the other language's button shows: keep focus on the switch, not on the page.
+    if (!b.offsetParent) document.querySelector("[data-ui-lang]:not([aria-pressed='true'])")?.focus();
   }));
 
   const showEn = $("#show-en");

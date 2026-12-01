@@ -243,6 +243,7 @@
         <p class="muted" data-i18n="settings.lead">Перевод</p>
       </div>
       <p class="visually-hidden" id="settings-status" role="status" aria-live="polite"></p>
+      <div class="settings-layout">
       <div class="settings">
         <section class="panel" aria-labelledby="claude-title">
           <div class="panel__head">
@@ -368,6 +369,18 @@
           <ul class="storage-list" id="storage-list"></ul>
           <p class="saved-note" id="storage-note" role="status" hidden></p>
         </section>
+      </div>
+      <!-- Wide screens: jump to a panel; the panel in view is marked (app.js initSettingsIndex) -->
+      <nav class="settings-index" data-i18n-aria="settings.sections" aria-label="Разделы настроек">
+        <ul>
+          <li><button type="button" data-goto="claude-title" data-i18n="settings.claude.title">Перевод с Claude</button></li>
+          <li><button type="button" data-goto="glossary-title" data-i18n="settings.glossary.title">Глоссарий</button></li>
+          <li><button type="button" data-goto="logins-title" data-i18n="logins.title">Вход на сайты</button></li>
+          <li><button type="button" data-goto="clone-title" data-i18n="clone.title">Голос оригинала</button></li>
+          <li><button type="button" data-goto="phone-title" data-i18n="phone.title">Телефон</button></li>
+          <li><button type="button" data-goto="storage-title" data-i18n="storage.title">Место на диске</button></li>
+        </ul>
+      </nav>
       </div>
     </section>
 

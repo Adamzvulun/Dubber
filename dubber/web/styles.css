@@ -301,6 +301,16 @@ main.wrap { padding-bottom: 80px; }
 .nav__settings svg { width: 18px; height: 18px; flex: none; }
 .composer__note { margin-top: 16px; font-size: 14px; color: var(--ink-2); display: flex; flex-wrap: wrap; gap: 4px 10px; }
 .settings { display: grid; gap: 22px; max-width: 760px; }
+.settings-index { display: none; }
+@media (min-width: 1040px) {
+  .settings-layout { display: grid; grid-template-columns: minmax(0, 760px) 220px; gap: 48px; align-items: start; }
+  .settings-index { display: block; position: sticky; top: 92px; }
+  .settings-index ul { list-style: none; margin: 0; padding: 0 0 0 14px; border-left: 1px solid var(--line); display: grid; gap: 2px; }
+  .settings-index button { display: block; width: 100%; padding: 6px 0; border: 0; background: none; color: var(--ink-2);
+    font: inherit; font-size: 14px; text-align: left; cursor: pointer; }
+  .settings-index button:hover { color: var(--ink); }
+  .settings-index button[aria-current="true"] { color: var(--ink); font-weight: 600; }
+}
 .panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-card); padding: 24px; display: grid; gap: 16px; min-width: 0; }
 .panel__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .panel__lead { color: var(--ink-2); font-size: 15px; max-width: 64ch; }
@@ -363,6 +373,8 @@ main.wrap { padding-bottom: 80px; }
 .news__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .news__head h2 { font-size: 18px; }
 .news h3 { font-size: 14px; color: var(--ink-2); font-weight: 600; margin: 10px 0 0; }
+.news__more { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+.news__more summary { cursor: pointer; width: fit-content; font-size: 15px; font-weight: 500; color: var(--accent); }
 .news ul { margin: 0; padding-left: 20px; display: grid; gap: 6px; font-size: 15px; }
 
 .footer { padding-top: 32px; padding-bottom: 28px; color: var(--ink-2); font: 400 12px/1.5 var(--mono); }
@@ -398,12 +410,21 @@ main.wrap { padding-bottom: 80px; }
   .job__clock { flex-basis: 100%; justify-content: flex-start; text-align: left; }
   .nav { gap: 0; }
   .nav__settings { padding: 7px 8px; }
+  /* Language: one button that names the other language (RU ⇄ EN), so the Russian nav fits 360 px. */
+  .ui-lang { padding: 0; background: none; }
+  .ui-lang button[aria-pressed="true"] { display: none; }
+  .ui-lang button { box-shadow: inset 0 0 0 1px var(--line-2); }
 }
 @media (max-width: 380px) {
   .nav a { padding: 7px 8px; font-size: 14px; }
   .nav__settings { padding: 7px 6px; }
   .ui-lang button { min-width: 30px; padding: 0 5px; }
   .topbar__inner { gap: 6px; }
+}
+@media (max-width: 340px) {  /* the smallest phones (320 px): narrower gutters and links */
+  .topbar { padding-inline: max(8px, env(safe-area-inset-left, 0px)) max(8px, env(safe-area-inset-right, 0px)); }
+  .topbar__inner { padding-inline: 8px 6px; gap: 4px; }
+  .nav a { padding: 7px 6px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }

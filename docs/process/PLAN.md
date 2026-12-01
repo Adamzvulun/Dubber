@@ -130,6 +130,18 @@ into `dev` per task, built while Adam is away (`/away`); the release PR waits fo
 - **Done when:** axe on every view RU + EN at 360 and 1280; phone mode at 390 px; DESIGN.md rewritten; changelog
   drafted; release PR open for Adam.
 
+## Phase 4 — Rebuild what a restyle could not fix (epic #61)
+
+Adam, 2026-12-01: "You CAN rebuild if needed (I think some is necessary)". Audit of 0.14.0 at 320–1280 px.
+
+### ☑ 4.1 (#62) · Phone header fits in Russian (orchestrator inline)
+- **Done when:** no header overflow 320–414 px RU + EN; every page's scrollWidth = viewport; axe 0.
+### ☑ 4.2 (#63) · What's new: the new version, earlier ones folded (orchestrator inline)
+- **Done when:** only the newest unseen version is open; skipped versions behind a disclosure; RU + EN strings; axe 0.
+### ☑ 4.3 (#64) · Settings: section index beside the panels (orchestrator inline)
+- **Done when:** wide screens show a sticky index of the panel headings that marks the panel in view; phones keep one
+  column; no new labels; axe 0 at 360 and 1280.
+
 ## Phase 2 — Ideas not yet chosen (offer, don't build unasked)
 
 ### ☐ 2.1 · Voice speed control in the UI (ROADMAP M3)

@@ -49,6 +49,8 @@ px, pills 999 px.
   player) get an inset hairline edge; thumbnails brighten it on hover.
 - **Badges** (Settings status): mono 12 px pills with a hairline; green tint and ring when on.
 - **Notices** (warnings in Settings): a `--surface-2` panel with a hairline and a 2 px amber left edge.
+- **Settings index** (wide screens, ≥ 1040 px): a sticky list of the panel headings right of the panels, on a hairline;
+  a click scrolls to the panel and focuses its heading; the panel in view (or the one clicked) is marked.
 - **Empty states:** a solid hairline panel with one line (and a link when there is a next step).
 - **Mono** (`--mono`): timecodes, durations, stepper numbers, badges, the version in the footer.
 
