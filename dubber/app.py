@@ -966,11 +966,13 @@ def _start_new_version(open_browser: bool) -> int:
             continue
 
 
-def shortcut_command(environ=os.environ, platform: str = sys.platform) -> list[str] | None:
+def shortcut_command(environ=os.environ, platform: str = sys.platform, root: Path | None = None) -> list[str] | None:
     """On Windows, when the program was started without the launcher (an old start file, or the restart after a
     self-update), the command that makes the desktop shortcut the launcher would have made; else None."""
-    script = Path(__file__).resolve().parent.parent / "scripts" / "windows" / "dubber.ps1"
-    if platform != "win32" or environ.get("DUBBER_LAUNCHER") or not script.is_file():
+    root = root or Path(__file__).resolve().parent.parent
+    script = root / "scripts" / "windows" / "dubber.ps1"
+    installed = (root.parent / "unins000.exe").is_file()  # DubberSetup.exe made the shortcuts and removes them
+    if platform != "win32" or environ.get("DUBBER_LAUNCHER") or installed or not script.is_file():
         return None
     return ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(script), "-ShortcutOnly"]
 

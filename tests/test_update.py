@@ -249,3 +249,12 @@ def test_shortcut_made_when_started_without_the_launcher(tmp_path):
     assert command[-2].endswith("dubber.ps1") and command[-1] == "-ShortcutOnly"
     assert app.shortcut_command(environ={"DUBBER_LAUNCHER": "1"}, platform="win32") is None  # the launcher did it
     assert app.shortcut_command(environ={}, platform="linux") is None
+
+
+def test_an_installed_copy_leaves_the_shortcuts_to_the_installer(tmp_path):
+    root = tmp_path / "Dubber" / "app"
+    (root / "scripts" / "windows").mkdir(parents=True)
+    (root / "scripts" / "windows" / "dubber.ps1").write_text("")
+    assert app.shortcut_command(environ={}, platform="win32", root=root) is not None
+    (tmp_path / "Dubber" / "unins000.exe").write_bytes(b"")
+    assert app.shortcut_command(environ={}, platform="win32", root=root) is None
