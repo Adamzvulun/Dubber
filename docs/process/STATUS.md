@@ -6,7 +6,10 @@ _Last updated: 2026-12-01 (website on Vercel, MIT licence, PLAN Phase 5 — the 
 Dubber is a local website (FastAPI + hand-built front-end) that turns a **YouTube, TikTok, Instagram or Facebook**
 video **or a video file** in **any spoken language** (also mixed, e.g. English + French) into a **dubbed MP4 in one of 12 languages** (Russian by
 default) with subtitles and transcripts. For a Russian speaker on a Windows PC who learns from videos on every topic.
-Current version: **0.14.1** on `main` (0.14.0: the app in the website's look, ADR-048; 0.14.1: PLAN Phase 4 fixes). The repo is **public** (MIT licence, unsigned) and the PCs **update themselves from `main`** at start (ADR-024) — merging is
+Current version: **0.14.1** on `main`; **0.15.0** (PLAN Phase 5: its own window, `DubberSetup.exe`, data in
+`Videos\Dubber` + `%LocalAppData%\Dubber`, updates from GitHub Releases — ADR-050, ADR-051) is on `dev` in a release PR
+that waits for Adam. The repo is **public** (MIT licence, unsigned). Until 0.15.0 the PCs **update themselves from
+`main`** (ADR-024); from 0.15.0 on, from the latest GitHub Release (`latest.json`) — merging the release is
 shipping. The phone version (0.10.0) is merged but **switched off** until Adam's Cloudflare mailbox address is put in
 `phone.MAILBOX_URL` (see Next steps 1).
 Session 7 (2026-10-28): **0.8.0 (merged, PR #13)** — the Windows install broke for anyone with Python 3.15 (released
@@ -186,6 +189,11 @@ clip (garbled → up to 3 tries) → align lets different speakers overlap; line
 - Timing (ADR-013), all 12 dub languages (ADR-014/016: 24 real QA dubs), real YouTube runs (session 1).
 
 ## Not verified yet
+- **0.15.0 release (PLAN 5.8, 5.11):** `release.yml` has never run end to end (a manual run is refused here). After
+  the merge: check the release has `DubberSetup.exe`, `app-0.15.0.zip`, `latest.json` (its `version`, `runtime`, both
+  checksums) and `Dubber.zip`; the site's button 404s until then (~20 min). Adam on his PC: install from the site, the
+  window, pin to taskbar, a real dub, play, download, the phone connects, an update, uninstall; an old
+  `Start Dubber.cmd` copy updates and moves its videos. "No python left after closing the window" on real Windows.
 - **`DubberSetup.exe` (PLAN 5.4) on a real PC:** only the `installer` CI job has run it (silent, no window). The
   wizard's look (RU/EN/HE), the progress page, SmartScreen's "unknown publisher" warning (no signing, ADR-051).
 - **0.11.0 by ear on Adam's RTX 5060 Ti:** speakers right? one voice per person? soft edges? overlaps natural? the

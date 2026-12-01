@@ -200,6 +200,7 @@ def _main_with_window(monkeypatch, tmp_path, run_result, restart=False, setup_st
     # a release that needed a new Python: its setup was started and will start Dubber itself (update.py)
     monkeypatch.setattr(app.update, "Updater", lambda: SimpleNamespace(setup_started=setup_started))
     monkeypatch.setattr(app, "shortcut_command", lambda: None)
+    monkeypatch.setattr(app, "migrate_old_data", lambda s: s)  # on Windows it would read the real %LocalAppData%
     monkeypatch.setattr(app.gpu, "wanted", lambda: False)
     monkeypatch.setattr(app.phone, "enabled", lambda: False)
     monkeypatch.setattr(app.window, "wanted", lambda *a, **k: True)
