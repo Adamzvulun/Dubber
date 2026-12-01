@@ -98,16 +98,15 @@ Name: "{autodesktop}\{#ShortcutName}"; Filename: "{app}\python\pythonw.exe"; Par
 
 [Run]
 Filename: "{app}\python\pythonw.exe"; Parameters: "-m dubber.app"; WorkingDir: "{app}\app"; Description: "{cm:LaunchDubber}"; Flags: postinstall nowait skipifsilent; Check: InstallOK
+; After a silent update (dubber/update.py passes /LAUNCH=1), start Dubber again
+Filename: "{app}\python\pythonw.exe"; Parameters: "-m dubber.app"; WorkingDir: "{app}\app"; Flags: nowait runasoriginaluser; Check: InstallOK and WantLaunch
 
 [UninstallDelete]
 ; What pip, Python and the program created beside the installed files.
 ; User data lives in Videos\Dubber and %LocalAppData%\Dubber (ADR-051 addendum); see CurUninstallStepChanged.
 Type: filesandordirs; Name: "{app}\python"
-Type: filesandordirs; Name: "{app}\app\*.egg-info"
-Type: filesandordirs; Name: "{app}\app\build"
-Type: filesandordirs; Name: "{app}\app\dubber\__pycache__"
-Type: filesandordirs; Name: "{app}\app\ffmpeg"
-Type: filesandordirs; Name: "{app}\app\cloudflared"
+; {app}\app holds only program files since PLAN 5.5, and updates add files Inno didn't install: remove it whole
+Type: filesandordirs; Name: "{app}\app"
 Type: files; Name: "{app}\install.log"
 
 [Code]
@@ -152,6 +151,11 @@ end;
 function FfmpegPresent(const AppDir: String): Boolean;
 begin
   Result := FileExists(AppDir + '\app\ffmpeg\bin\ffmpeg.exe') and FileExists(AppDir + '\app\ffmpeg\bin\ffprobe.exe');
+end;
+
+function WantLaunch: Boolean;
+begin
+  Result := WizardSilent and (ExpandConstant('{param:LAUNCH|0}') = '1');
 end;
 
 function InstallOK: Boolean;

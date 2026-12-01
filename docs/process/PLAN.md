@@ -180,10 +180,12 @@ researched approach (2026-12-01): MIT licence, no code signing.
 - **Done when:** tests with fake folders (partial, repeated runs); Windows CI migrates an old-layout install.
 - Done in PR #103 (`dubber/migrate.py`, ADR-051 addendum). Uninstall never deletes videos; it asks about settings and
   cache (provisional, Adam away).
-### ☐ 5.6 (#92) · Updates from GitHub Releases instead of `main` (builder, sonnet/high; after 5.4, 5.5)
+### ☑ 5.6 (#92) · Updates from GitHub Releases instead of `main` (builder, sonnet/high; after 5.4, 5.5)
 - The latest Release's app files with a SHA-256; hidden pip only when pins change; a new runtime → the new
   `DubberSetup.exe` run silently; extras survive.
 - **Done when:** tests with a fake release (newer, same, bad checksum, offline); Windows CI update run.
+- Done: `latest.json` {version, app, sha256, runtime, setup, setup_sha256} is the contract 5.8's `release.yml` must
+  write; the setup runs only with a matching checksum and restarts Dubber (`/LAUNCH=1`).
 ### ☑ 5.7 (#87) · The UI inside the window (builder, sonnet/medium; after 5.2, parallel with 5.3–5.6)
 - «Скачать» saves files; outside links open in the browser; «Вставить» works; no "keep the black window open" texts.
 - **Done when:** stub-server browser checks still pass; i18n RU+EN; axe 0.

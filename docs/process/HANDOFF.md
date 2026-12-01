@@ -35,6 +35,9 @@ Adam: MIT licence, no code signing, go on Phase 5 (ADR-050 window, ADR-051 insta
     wherever it is; a folder set by `DUBBER_WORK_DIR`/`DUBBER_OUTPUT_DIR` is not moved. Undo: `config.data_dirs`.
 13. **Provisional: uninstall never deletes the videos, asks only about settings and cache** (ADR-051 had "asks about
     the videos"). Undo: `CurUninstallStepChanged` in `installer/dubber.iss`.
+14. **Updates (5.6) read `releases/latest/download/latest.json`** (no GitHub API, no rate limit); the setup for a new
+    Python also has a checksum (`setup_sha256`) and restarts Dubber when done (`/LAUNCH=1`). Uninstall removes the
+    whole `{app}\app` (program files only since 5.5). Undo: `dubber/update.py`.
 
 ## /away 2026-12-01: PLAN Phase 3, the app in the website's look (epic #44)
 
