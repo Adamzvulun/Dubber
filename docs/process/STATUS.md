@@ -6,8 +6,7 @@ _Last updated: 2026-12-01 (the app in the website's look, ADR-048; release 0.14.
 Dubber is a local website (FastAPI + hand-built front-end) that turns a **YouTube, TikTok, Instagram or Facebook**
 video **or a video file** in **any spoken language** (also mixed, e.g. English + French) into a **dubbed MP4 in one of 12 languages** (Russian by
 default) with subtitles and transcripts. For a Russian speaker on a Windows PC who learns from videos on every topic.
-Current version: **0.12.0** on `main` (PR #22); **0.13.0** = PR #23 from `claude/happy-brahmagupta-3zznvd` takes the
-accent fix out again (Adam didn't like it, ADR-044). The repo is **public** and the PCs **update themselves from `main`** at start (ADR-024) — merging is
+Current version: **0.13.0** on `main`; **0.14.0** (the app in the website's look, ADR-048) is in `dev`, its release PR waits for Adam. The repo is **public** and the PCs **update themselves from `main`** at start (ADR-024) — merging is
 shipping. The phone version (0.10.0) is merged but **switched off** until Adam's Cloudflare mailbox address is put in
 `phone.MAILBOX_URL` (see Next steps 1).
 Session 7 (2026-10-28): **0.8.0 (merged, PR #13)** — the Windows install broke for anyone with Python 3.15 (released
