@@ -1,22 +1,29 @@
-"""Keeps a PC on the newest version of `main` (Adam merges, every PC follows on its next start).
+"""Keeps a PC on the newest GitHub Release (Adam publishes a release, every PC follows on its next start; ADR-051).
 
-At start `app.main()` asks GitHub for the version on `main`; when it is newer, it downloads `main` as a ZIP, replaces
-the program files and starts the new version. The website offers the same as a button when a newer version appears
+A release carries `latest.json` ({version, app, sha256, runtime, setup, setup_sha256}) and the program as
+`app-X.Y.Z.zip`. At start
+`app.main()` reads `latest.json`; when its version is newer, it downloads the ZIP, checks its SHA-256, replaces the
+program files and starts the new version. When the release needs another Python (`runtime`) and this is an installed
+copy, it runs the release's setup silently instead (the setup replaces everything) and the program just exits.
+The website offers the same as a button when a newer version appears
 while it runs. The user's data (`.env`, `glossary.txt`, `work/`, `output/`, `.venv/`, logs) is never touched: those
 names are not in the repository, and they are skipped even if they were.
 
 Off in a git checkout (a developer's copy) and with DUBBER_AUTO_UPDATE=0. For a rehearsal without GitHub,
-DUBBER_UPDATE_SOURCE=<url> serves `<url>/main/dubber/__init__.py` and `<url>/main.zip` instead.
+DUBBER_UPDATE_SOURCE=<url> serves `<url>/latest.json`, `<url>/<app>` and `<url>/<setup>` instead.
 """
 
 from __future__ import annotations
 
 import hashlib
 import io
+import json
 import os
+import platform
 import re
 import subprocess
 import sys
+import tempfile
 import zipfile
 from collections.abc import Callable
 from pathlib import Path
@@ -56,36 +63,59 @@ def is_newer(latest: str | None, current: str) -> bool:
 
 class Updater:
     def __init__(self, root: Path = PROJECT_ROOT, repo: str = REPO, fetch: FetchFn = _fetch,
-                 run: Callable[..., object] = subprocess.run, python: str = sys.executable):
-        self.root, self.fetch, self.run, self.python = root, fetch, run, python
+                 run: Callable[..., object] = subprocess.run, python: str = sys.executable,
+                 popen: Callable[..., object] = subprocess.Popen):
+        self.root, self.fetch, self.run, self.python, self.popen = root, fetch, run, python, popen
+        self.release: dict = {}  # the parsed latest.json of the last latest() call
+        self.setup_started = False  # install() handed over to the release's setup: the program must just exit
         source = os.environ.get("DUBBER_UPDATE_SOURCE")
-        self.version_url = (f"{source}/main" if source else f"https://raw.githubusercontent.com/{repo}/main"
-                            ) + "/dubber/__init__.py"
-        self.zip_url = f"{source}/main.zip" if source else f"https://codeload.github.com/{repo}/zip/refs/heads/main"
+        self.latest_url = f"{source}/latest.json" if source else f"https://github.com/{repo}/releases/latest/download/latest.json"
+        self.assets_url = source or f"https://github.com/{repo}/releases/download/v{{version}}"
 
     def enabled(self) -> bool:
         return os.environ.get("DUBBER_AUTO_UPDATE", "1") != "0" and not (self.root / ".git").exists()
 
     def latest(self, timeout: float = 5.0) -> str | None:
-        """The version on `main`, or None when GitHub can't be reached (no internet: just start as usual)."""
+        """The newest release's version, or None when GitHub can't be reached (no internet: just start as usual)."""
         try:
-            match = _VERSION.search(self.fetch(self.version_url, timeout).decode("utf-8"))
-        except Exception:  # offline, proxy, GitHub down, private repo (404)
+            release = json.loads(self.fetch(self.latest_url, timeout).decode("utf-8-sig"))
+            version = release["version"]
+            if not (isinstance(version, str) and re.fullmatch(r"\d+\.\d+\.\d+", version)):
+                return None
+        except Exception:  # offline, proxy, GitHub down, no release yet (404), bad JSON
             return None
-        return match.group(1) if match else None
+        self.release = release
+        return version
+
+    def _asset(self, name: object, timeout: float) -> bytes:
+        if not (isinstance(name, str) and re.fullmatch(r"[\w.-]+", name)):  # a plain file name, nothing else
+            raise UpdateError("the release has a bad file name")
+        try:
+            return self.fetch(f"{self.assets_url.format(version=self.release['version'])}/{name}", timeout)
+        except Exception as exc:
+            raise UpdateError(f"download failed: {exc}") from exc
 
     def install(self, timeout: float = 120.0) -> str:
-        """Download `main` and put its files in place; returns the installed version. Raises UpdateError."""
+        """Download the release and put its files in place; returns the installed version. Raises UpdateError."""
+        if not self.release and not self.latest(timeout):
+            raise UpdateError("download failed: no release found")
+        release = self.release
+        if release.get("runtime") not in (None, platform.python_version()) and release.get("setup") \
+                and (self.root.parent / "unins000.exe").is_file():  # same test as app.shortcut_command
+            self._run_setup(release, timeout)
+            return release["version"]
+        data = self._asset(release.get("app"), timeout)
+        if hashlib.sha256(data).hexdigest() != str(release.get("sha256", "")).lower():
+            raise UpdateError("checksum of the download does not match")
         try:
-            data = self.fetch(self.zip_url, timeout)
             files = _read_zip(data)
-        except UpdateError:
-            raise
         except Exception as exc:
             raise UpdateError(f"download failed: {exc}") from exc
         match = _VERSION.search(files[VERSION_FILE].decode("utf-8"))
         if not match:
             raise UpdateError("the download has no version")
+        if match.group(1) != release["version"]:  # a mislabelled release could move a PC back: only ever higher
+            raise UpdateError(f"the download is {match.group(1)}, the release says {release['version']}")
         stamp = _read(self.root / DEPS_STAMP).decode("ascii", "replace").strip()
         new_deps = hashlib.sha1(files["pyproject.toml"]).hexdigest()
         # A PC installed from a ZIP has no stamp yet: its components match the pyproject.toml it came with.
@@ -99,6 +129,27 @@ class Updater:
                 if partial.relative_to(self.root).parts[0] not in KEEP:
                     partial.unlink(missing_ok=True)
         return match.group(1)
+
+    def _run_setup(self, release: dict, timeout: float) -> None:
+        """A new Python is needed: the release's setup replaces everything, silently, in this install folder, and
+        starts Dubber again when done (/LAUNCH=1, installer/dubber.iss). Runs only with a matching checksum."""
+        data = self._asset(release["setup"], timeout)
+        if hashlib.sha256(data).hexdigest() != str(release.get("setup_sha256", "")).lower():
+            raise UpdateError("checksum of the setup does not match")
+        # One fixed file, replaced by each update: no setup copies pile up in %TEMP%.
+        setup = Path(tempfile.gettempdir()) / "DubberSetup-update.exe"
+        flags = getattr(subprocess, "CREATE_NO_WINDOW", 0) | getattr(subprocess, "DETACHED_PROCESS", 0)
+        try:
+            setup.write_bytes(data)
+            self.popen([str(setup), "/VERYSILENT", "/SUPPRESSMSGBOXES", "/CURRENTUSER", f"/DIR={self.root.parent}",
+                        "/LAUNCH=1"], creationflags=flags)
+        except OSError as exc:
+            setup.unlink(missing_ok=True)
+            raise UpdateError(f"could not start the setup: {exc}") from exc
+        # shortcut: the detached setup's result isn't seen; if its pip step fails, setup exits with code 10 and
+        # doesn't relaunch (its "Setup Log <date>.txt" is in %TEMP%), and the user runs DubberSetup.exe again.
+        # Add a report if it happens.
+        self.setup_started = True
 
     def _apply(self, files: dict[str, bytes], deps_changed: bool) -> None:
         """Put the files in place. The version file goes last, only once everything else worked: until then the PC
@@ -143,7 +194,7 @@ def _read(path: Path) -> bytes:
 
 
 def _read_zip(data: bytes) -> dict[str, bytes]:
-    """{path inside the repository: content} from GitHub's ZIP of a branch (one top folder, e.g. "Dubber-main/")."""
+    """{path inside the repository: content} from the release ZIP (one top folder, "Dubber/")."""
     files: dict[str, bytes] = {}
     with zipfile.ZipFile(io.BytesIO(data)) as archive:
         for item in archive.infolist():

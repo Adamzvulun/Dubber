@@ -599,10 +599,9 @@ Results go to `output/<video id>--<lang>-<hash>/` (on Windows `Videos\Dubber\…
 website also takes several links at once, YouTube playlists, and video files from this computer.
 
 ## Updating
-Automatic since 0.5.0: at start (and with the site's «Установить обновление» button) the program installs a newer
-`main` from GitHub, keeping `work/`, `output/`, `.env` and `glossary.txt` (`dubber/update.py`, ADR-024); after an
-update the page shows "What's new" once (`dubber/changelog.json`). By hand: extract the `main` ZIP over the folder and
-double-click `Start Dubber.cmd`. The page footer shows the version.
+Automatic since 0.5.0: at start (and with the site's «Установить обновление» button) the program installs the newer
+release from GitHub Releases (ADR-051), keeping `work/`, `output/`, `.env` and `glossary.txt` (`dubber/update.py`, ADR-024); after an
+update the page shows "What's new" once (`dubber/changelog.json`). By hand: run the newest `DubberSetup.exe` from the Releases page. The page footer shows the version.
 
 ## Settings (optional, in a `.env` file next to this README; on Windows in `%LocalAppData%\Dubber`)
 The website's **Settings** page (gear icon) manages translation: the Claude API key (checked, then saved to `.env`;

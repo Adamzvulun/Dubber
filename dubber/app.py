@@ -20,7 +20,7 @@ API
 - GET  /api/storage, DELETE /api/storage/cache[/{video_id}]        → disk space; clear a video's (or all) cache
 - GET  /api/changelog                                               → [{version, ru, en}] newest first ("What's new")
 - GET  /api/update                                                  → {current, latest, available, enabled}
-- POST /api/update                                                  → install the newest `main` and restart (update.py)
+- POST /api/update                                                  → install the newest release and restart (update.py)
 - GET  /api/cookies, POST /api/cookies (body: a cookies.txt), DELETE /api/cookies → logins for YouTube, TikTok,
   Instagram, Facebook (sites.py): per site logged in or not; add (merged per site) / remove the login file
 - GET  /api/clone, POST /api/clone/install                          → the original voice (clone.py): graphics card,
@@ -1000,7 +1000,7 @@ def _make_shortcut(command: list[str]) -> None:
 
 
 def update_at_start(updater: update.Updater) -> bool:
-    """Install a newer `main` before starting; True if the new version must be started. Never stops the start."""
+    """Install a newer release before starting; True if the new version must be started. Never stops the start."""
     if os.environ.get("DUBBER_JUST_UPDATED") or not updater.enabled():
         return False
     latest = updater.latest()
@@ -1079,7 +1079,7 @@ def main() -> int:
     open_browser = os.environ.get("DUBBER_NO_BROWSER") is None
     updater = update.Updater()
     if update_at_start(updater):
-        return _start_new_version(open_browser)
+        return 0 if updater.setup_started else _start_new_version(open_browser)  # the setup starts nothing itself
     if command := shortcut_command():
         threading.Thread(target=_make_shortcut, args=(command,), daemon=True).start()
     if open_browser and not window.wanted():  # in the window, `window.run` opens the page itself
@@ -1123,6 +1123,8 @@ def main() -> int:
     finally:
         if server.config.app.state.phone is not None:
             server.config.app.state.phone.stop()  # closes the tunnel (cloudflared) with the program
+    if restarting.is_set() and updater.setup_started:
+        return 0  # the silent setup is replacing the program: the user starts it again from the shortcut
     if restarting.is_set():
         print("Запускаю новую версию…", flush=True)
         return _start_new_version(open_browser=window.wanted())  # a window needs the new version to open one

@@ -137,6 +137,26 @@ jobs:
           if (-not (Test-Path -LiteralPath (Join-Path ([Environment]::GetFolderPath('MyVideos')) 'Dubber\vidX\video.mp4'))) { throw "the old video did not move to Videos\Dubber" }
           if (-not (Select-String -LiteralPath "$data\.env" -Pattern 'sk-ci-old-key' -Quiet)) { throw "the old key did not move" }
           if (Test-Path -LiteralPath "$env:OLD\output\vidX\video.mp4") { throw "the old video is still in the old folder" }
+      - name: Update from a release (a fake newer one served locally; dubber/update.py, PLAN 5.6)
+        run: |
+          $rel = Join-Path $env:RUNNER_TEMP 'release'
+          Expand-Archive "$env:RUNNER_TEMP\app.zip" "$rel\src\Dubber"
+          $init = "$rel\src\Dubber\dubber\__init__.py"
+          (Get-Content -LiteralPath $init) -replace '^__version__ = ".*"$', '__version__ = "99.0.0"' | Set-Content -LiteralPath $init
+          python -c "import shutil, sys; shutil.make_archive(sys.argv[1], 'zip', sys.argv[2], 'Dubber')" "$rel\app-99.0.0" "$rel\src"
+          $runtime = & "$env:APP\python\python.exe" -c "import platform; print(platform.python_version())"
+          @{ version = '99.0.0'; app = 'app-99.0.0.zip'; sha256 = (Get-FileHash "$rel\app-99.0.0.zip" -Algorithm SHA256).Hash.ToLower();
+             runtime = "$runtime"; setup = 'DubberSetup.exe'; setup_sha256 = '' } | ConvertTo-Json | Set-Content "$rel\latest.json"
+          $server = Start-Process python -ArgumentList '-m', 'http.server', '8799', '--bind', '127.0.0.1', '--directory', $rel -PassThru -WindowStyle Hidden
+          Start-Sleep -Seconds 3
+          $env:DUBBER_UPDATE_SOURCE = 'http://127.0.0.1:8799'
+          Push-Location -LiteralPath "$env:APP\app"
+          & "$env:APP\python\python.exe" -c "from dubber import update; u = update.Updater(); print('latest', u.latest()); print('installed', u.install())"
+          $code = $LASTEXITCODE
+          Pop-Location
+          Stop-Process -Id $server.Id -Force -ErrorAction SilentlyContinue
+          if ($code -ne 0) { throw "the update failed" }
+          if (-not (Select-String -LiteralPath "$env:APP\app\dubber\__init__.py" -Pattern '99.0.0' -Quiet)) { throw "the installed copy is not 99.0.0" }
       - name: Silent uninstall
         run: |
           # Dubber runs during the uninstall, so the uninstaller's own stop (StopDubber in dubber.iss) is tested;
@@ -150,10 +170,16 @@ jobs:
             try { $up = [bool](Invoke-RestMethod http://127.0.0.1:7860/api/version -TimeoutSec 5) } catch {}
           }
           if (-not $up) { throw "Dubber did not start before the uninstall" }
+          New-Item -ItemType Directory -Force "$env:APP\app\output" | Out-Null
+          Set-Content -LiteralPath "$env:APP\app\output\mine.mp4" 'a video the user keeps here'
           $u = Start-Process "$env:APP\unins000.exe" -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', "/LOG=`"$env:RUNNER_TEMP\uninstall.log`"" -Wait -PassThru
           if ($u.ExitCode -ne 0) { throw "uninstall exit $($u.ExitCode)" }
           # the uninstaller finishes in a copy of itself: wait for the folder to go
           for ($i = 0; $i -lt 30 -and (Test-Path -LiteralPath "$env:APP\python"); $i++) { Start-Sleep -Seconds 2 }
+          # program files go, user data in the program folder stays (a folder the user chose, what couldn't move)
+          if (-not (Test-Path -LiteralPath "$env:APP\app\output\mine.mp4")) { throw "uninstall deleted user data in $env:APP\app\output" }
+          $left = Get-ChildItem -LiteralPath "$env:APP\app" -Force | Where-Object Name -ne 'output'
+          if ($left) { throw "uninstall left program files: $($left.Name -join ', ')" }
           if (Test-Path -LiteralPath "$env:APP\python") {
             Get-CimInstance Win32_Process -Filter "Name like 'python%'" | Format-Table ProcessId, ExecutablePath -AutoSize | Out-String -Width 300
             Get-ChildItem -LiteralPath "$env:APP\python" -Recurse -File | Select-Object -First 20 -ExpandProperty FullName
