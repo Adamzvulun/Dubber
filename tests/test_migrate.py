@@ -186,3 +186,8 @@ def test_a_stale_lock_from_a_crash_is_cleared(free):
     old_time = held.stat().st_mtime - migrate.STALE_LOCK - 1
     os.utime(held, (old_time, old_time))
     assert migrate.lock(free / "data") is not None
+
+
+def test_an_unwritable_data_folder_never_stops_the_start(free, monkeypatch):
+    monkeypatch.setattr(migrate, "lock", lambda d: (_ for _ in ()).throw(PermissionError("read-only")))
+    assert app.migrate_old_data(Settings()).env_file == free / "data" / ".env"

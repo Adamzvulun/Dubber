@@ -1036,7 +1036,11 @@ def migrate_old_data(settings: Settings) -> Settings:
     for root in roots:
         _load_dotenv(root / ".env")  # setdefault: the new .env and real variables win
     settings = Settings()
-    held = migrate.lock(settings.env_file.parent)
+    try:
+        held = migrate.lock(settings.env_file.parent)
+    except OSError as err:  # a data folder we can't write: start anyway, the old folder keeps working
+        print(f"Не удалось перенести данные: {err}", flush=True)
+        return settings
     if held is None:
         print("Другой запуск «Дубляжа» переносит данные; этот запуск их не трогает.", flush=True)
         return settings
