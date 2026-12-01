@@ -4,7 +4,7 @@ The orchestrator's short work list. **`docs/process/PLAN.md` stays the source of
 to them. "status" summarizes this file; "next" takes the top item of Next.
 
 ## In progress
-- PLAN 3.2 (#46) app shell — /away 2026-12-01 (3.1 merged: #51).
+- PLAN 3.3 (#47) app home — /away 2026-12-01 (3.1 #51, 3.2 #52 merged).
 
 ## Next
 - PLAN Phase 3 (epic #44): the app in the website's look — 3.1 (#45) → 3.2 (#46) → 3.3 (#47) → 3.4 (#48) → 3.5 (#49) → 3.6 (#50).
