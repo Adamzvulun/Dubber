@@ -595,7 +595,7 @@ Command line instead of the web page:
 .venv/bin/python -m dubber.cli "https://www.youtube.com/watch?v=VIDEO_ID"            # → Russian
 .venv/bin/python -m dubber.cli --lang he --voice female "https://youtu.be/VIDEO_ID"   # → Hebrew, female voice
 ```
-Results go to `output/<video id>--<lang>-<hash>/` (one folder per dub) and appear in the website's library. The
+Results go to `output/<video id>--<lang>-<hash>/` (on Windows `Videos\Dubber\…`; one folder per dub) and appear in the website's library. The
 website also takes several links at once, YouTube playlists, and video files from this computer.
 
 ## Updating
@@ -604,7 +604,7 @@ Automatic since 0.5.0: at start (and with the site's «Установить об
 update the page shows "What's new" once (`dubber/changelog.json`). By hand: extract the `main` ZIP over the folder and
 double-click `Start Dubber.cmd`. The page footer shows the version.
 
-## Settings (optional, in a `.env` file next to this README)
+## Settings (optional, in a `.env` file next to this README; on Windows in `%LocalAppData%\Dubber`)
 The website's **Settings** page (gear icon) manages translation: the Claude API key (checked, then saved to `.env`;
 only its last 4 characters are ever shown), the model, Claude on/off, and a glossary (`glossary.txt`, one
 "term = translation" per line, followed by Claude). Both files are git-ignored.

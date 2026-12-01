@@ -66,8 +66,22 @@ from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from . import __version__, clone, download, eta, gpu, languages, phone, pipeline, sites, translate, update, window
-from .config import Settings, load_settings, save_env
+from . import (
+    __version__,
+    clone,
+    download,
+    eta,
+    gpu,
+    languages,
+    migrate,
+    phone,
+    pipeline,
+    sites,
+    translate,
+    update,
+    window,
+)
+from .config import Settings, _load_dotenv, load_settings, save_env
 from .download import is_url
 
 WEB_DIR = Path(__file__).parent / "web"
@@ -1015,6 +1029,30 @@ def log_to_file(folder: Path) -> None:
     print(f"--- {time.strftime('%Y-%m-%d %H:%M:%S')}  Dubber {__version__} ---")
 
 
+def migrate_old_data(settings: Settings) -> Settings:
+    """Move data from the program folder (and the folder the installer noted) to the Windows data folders (ADR-051).
+    The old `.env` is read first so its keys and DUBBER_*_DIR choices count; then the files move."""
+    roots = migrate.legacy_roots(settings)
+    for root in roots:
+        _load_dotenv(root / ".env")  # setdefault: the new .env and real variables win
+    settings = Settings()
+    try:
+        held = migrate.lock(settings.env_file.parent)
+    except OSError as err:  # a data folder we can't write: start anyway, the old folder keeps working
+        print(f"Не удалось перенести данные: {err}", flush=True)
+        return settings
+    if held is None:
+        print("Другой запуск «Дубляжа» переносит данные; этот запуск их не трогает.", flush=True)
+        return settings
+    try:
+        for root in roots:
+            for message in migrate.migrate(root, settings):
+                print(message, flush=True)
+    finally:
+        held.unlink(missing_ok=True)
+    return settings
+
+
 def main() -> int:
     import uvicorn
 
@@ -1036,6 +1074,8 @@ def main() -> int:
         print(f"«Дубляж» уже запущен ({which}) на {url}.\n"
               "Закройте другое окно «Дубляж» и запустите программу снова.")
         return 1
+    if sys.platform == "win32":  # after the running-copy checks: never move files another Dubber is using
+        settings = migrate_old_data(settings)
     open_browser = os.environ.get("DUBBER_NO_BROWSER") is None
     updater = update.Updater()
     if update_at_start(updater):
@@ -1069,7 +1109,6 @@ def main() -> int:
         if window.wanted():
             thread = threading.Thread(target=server.run)
             try:
-                # shortcut: the window's data sits next to .env, outside the video caches in work/ (PLAN 5.5 moves it)
                 if not window.run(url, host, port, thread.start, lambda: setattr(server, "should_exit", True),
                                   settings.env_file.parent,
                                   busy=lambda: server.config.app.state.busy()):

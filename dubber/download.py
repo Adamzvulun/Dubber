@@ -47,12 +47,12 @@ def find_deno() -> str | None:
 
 
 def cookie_file() -> Path:
-    """The login file (Netscape cookies.txt): DUBBER_COOKIES, else cookies.txt in the program folder, which the
+    """The login file (Netscape cookies.txt): DUBBER_COOKIES, else cookies.txt in the data folder, which the
     Settings page writes (`dubber/sites.py`). Used for login-only videos (Instagram, Facebook, TikTok) and when
     YouTube asks to "confirm you're not a bot"."""
-    from .config import PROJECT_ROOT
+    from .config import Settings
 
-    return Path(os.environ.get("DUBBER_COOKIES") or PROJECT_ROOT / "cookies.txt").expanduser()
+    return Settings().cookies_file
 
 
 def base_opts(cookies: Path | None = None) -> dict:

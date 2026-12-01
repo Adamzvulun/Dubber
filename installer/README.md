@@ -19,8 +19,12 @@ finishes the install.
 Downloads are not checksum-pinned: ffmpeg is a rolling build, and the VC++ runtime and WebView2 come from Microsoft's
 own links, over HTTPS, as with the old launcher.
 
-Uninstall removes `{app}\python` and the files pip created. User data in `{app}\app` stays (output, work, models,
-`.env`) until PLAN 5.5 moves it out.
+Uninstall removes `{app}\python` and the files pip created. The videos in `Videos\Dubber` always stay; an interactive
+uninstall asks whether to also delete the settings and cache in `%LocalAppData%\Dubber` (default: keep).
+
+Before it replaces the old launcher's «Дубляж видео» shortcut, setup notes that shortcut's folder in
+`%LocalAppData%\Dubber\legacy-root.txt`; Dubber moves the videos and settings from there on its first start
+(`dubber/migrate.py`).
 
 ## Build locally (Windows)
 1. Install [Inno Setup 7](https://jrsoftware.org/isdl.php). Chocolatey only has version 6.

@@ -73,6 +73,25 @@ jobs:
           name: DubberSetup
           path: installer/Output/DubberSetup.exe
           if-no-files-found: error
+      - name: An old Start Dubber.cmd copy with a video, a key and its desktop shortcut (PLAN 5.5 migration)
+        run: |
+          $old = Join-Path $env:USERPROFILE 'Старый Дубляж'
+          "OLD=$old" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
+          New-Item -ItemType Directory -Force "$old\dubber", "$old\output\vidX" | Out-Null
+          Set-Content -LiteralPath "$old\dubber\__init__.py" '__version__ = "0.14.1"'
+          Set-Content -LiteralPath "$old\.env" 'ANTHROPIC_API_KEY=sk-ci-old-key'
+          Set-Content -LiteralPath "$old\output\vidX\video.mp4" 'not a real video'
+          $desktop = [Environment]::GetFolderPath('Desktop')
+          $link = (New-Object -ComObject WScript.Shell).CreateShortcut("$desktop\old-dubber.lnk")  # ASCII name, renamed below
+          $link.TargetPath = "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe"
+          $link.Save()
+          # WScript.Shell mangles Cyrillic (ADR-025): set the working folder through Shell.Application
+          $sl = (New-Object -ComObject Shell.Application).Namespace($desktop).ParseName('old-dubber.lnk').GetLink
+          $sl.WorkingDirectory = $old
+          $sl.Save()
+          Rename-Item -LiteralPath "$desktop\old-dubber.lnk" 'Дубляж видео.lnk'
+          $back = (New-Object -ComObject Shell.Application).Namespace($desktop).ParseName('Дубляж видео.lnk').GetLink.WorkingDirectory
+          if ($back -ne $old) { throw "the test shortcut points to '$back', not '$old'" }
       - name: Silent per-user install into a path with spaces and Cyrillic
         run: |
           $app = Join-Path $env:LOCALAPPDATA 'Programs\Дубляж тест\Dubber app'
@@ -112,6 +131,12 @@ jobs:
           }
           Stop-Process -Id $proc.Id -Force -ErrorAction SilentlyContinue  # the uninstall step starts its own
           if ($answer.version -ne $env:VERSION) { throw "no answer with version $env:VERSION (got '$($answer.version)')" }
+          # the first start moved the old copy's data (dubber/migrate.py)
+          $data = Join-Path $env:LOCALAPPDATA 'Dubber'
+          Get-Content -LiteralPath "$data\legacy-root.txt"
+          if (-not (Test-Path -LiteralPath (Join-Path ([Environment]::GetFolderPath('MyVideos')) 'Dubber\vidX\video.mp4'))) { throw "the old video did not move to Videos\Dubber" }
+          if (-not (Select-String -LiteralPath "$data\.env" -Pattern 'sk-ci-old-key' -Quiet)) { throw "the old key did not move" }
+          if (Test-Path -LiteralPath "$env:OLD\output\vidX\video.mp4") { throw "the old video is still in the old folder" }
       - name: Silent uninstall
         run: |
           # Dubber runs during the uninstall, so the uninstaller's own stop (StopDubber in dubber.iss) is tested;
@@ -138,6 +163,6 @@ jobs:
       - name: Logs
         if: failure()
         run: |
-          if (Test-Path "$env:RUNNER_TEMP\setup.log") { Get-Content "$env:RUNNER_TEMP\setup.log" -Tail 80 }
+          if (Test-Path "$env:RUNNER_TEMP\setup.log") { Get-Content "$env:RUNNER_TEMP\setup.log" | Select-String -NotMatch '^\S+ \S+ +(- |Dest filename|Time stamp|Installing the file|Successfully installed|-- File entry|Creating directory)' }
           if (Test-Path "$env:RUNNER_TEMP\uninstall.log") { Get-Content "$env:RUNNER_TEMP\uninstall.log" | Select-String -NotMatch 'Deleting (file|directory)' }
           if ($env:APP -and (Test-Path -LiteralPath "$env:APP\install.log")) { Get-Content -LiteralPath "$env:APP\install.log" -Tail 60 }
