@@ -147,7 +147,7 @@ class Updater:
             setup.unlink(missing_ok=True)
             raise UpdateError(f"could not start the setup: {exc}") from exc
         # shortcut: the detached setup's result isn't seen; if its pip step fails, setup exits with code 10 and
-        # doesn't relaunch (setup.log in %TEMP%), and the user runs DubberSetup.exe again. Add a report if it happens.
+        # doesn't relaunch (its "Setup Log <date>.txt" is in %TEMP%), and the user runs DubberSetup.exe again. Add a report if it happens.
         self.setup_started = True
 
     def _apply(self, files: dict[str, bytes], deps_changed: bool) -> None:

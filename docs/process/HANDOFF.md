@@ -38,6 +38,11 @@ Adam: MIT licence, no code signing, go on Phase 5 (ADR-050 window, ADR-051 insta
 14. **Updates (5.6) read `releases/latest/download/latest.json`** (no GitHub API, no rate limit); the setup for a new
     Python also has a checksum (`setup_sha256`) and restarts Dubber when done (`/LAUNCH=1`). Uninstall removes the
     whole `{app}\app` (program files only since 5.5). Undo: `dubber/update.py`.
+    Reviewer change: uninstall removes the program files in `{app}\app` but keeps the user-data names there.
+
+**Known intermittent (CI):** `windows-install.yml` "phone" step — Cloudflare's free quick tunnel sometimes doesn't
+start on the runner ("the tunnel did not start"; twice on 2026-12-01, passed on the next run). An outside service, not
+our code; if it keeps happening, retry the tunnel start in that step.
 
 ## /away 2026-12-01: PLAN Phase 3, the app in the website's look (epic #44)
 
