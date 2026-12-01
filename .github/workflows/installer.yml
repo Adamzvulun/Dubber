@@ -139,5 +139,5 @@ jobs:
         if: failure()
         run: |
           if (Test-Path "$env:RUNNER_TEMP\setup.log") { Get-Content "$env:RUNNER_TEMP\setup.log" -Tail 80 }
-          if (Test-Path "$env:RUNNER_TEMP\uninstall.log") { Get-Content "$env:RUNNER_TEMP\uninstall.log" -Tail 80 }
+          if (Test-Path "$env:RUNNER_TEMP\uninstall.log") { Get-Content "$env:RUNNER_TEMP\uninstall.log" | Select-String -NotMatch 'Deleting (file|directory)' }
           if ($env:APP -and (Test-Path -LiteralPath "$env:APP\install.log")) { Get-Content -LiteralPath "$env:APP\install.log" -Tail 60 }
