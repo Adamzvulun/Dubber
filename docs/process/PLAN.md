@@ -165,11 +165,13 @@ researched approach (2026-12-01): MIT licence, no code signing.
 - Closing during a dub asks first (RU/EN); closing stops the server and the phone tunnel; an update restarts into the
   window; a second start brings the open window to the front.
 - **Done when:** tests for each path; no python process left after closing (Windows CI).
-### ☐ 5.4 (#86) · Installer: `DubberSetup.exe` with Inno Setup (builder, opus/high — from-scratch design; after 5.1)
+### ☑ 5.4 (#86) · Installer: `DubberSetup.exe` with Inno Setup (builder, opus/high — from-scratch design; after 5.1)
 - Wizard RU/EN/HE; `%LocalAppData%\Programs\Dubber`; bundled Python; a progress page that downloads ffmpeg and the
   components hidden (retry); VC++ runtime; WebView2 if missing; shortcuts with `Dubber.App`; Apps entry; uninstall
   asks about the videos.
 - **Done when:** CI builds it, installs silently (spaces + Cyrillic path), starts Dubber in its window, uninstalls.
+- Done in PR #101 (`installer/`, `installer.yml`). "Uninstall asks about the videos" moves to 5.5, when the videos
+  leave the program folder.
 ### ☐ 5.5 (#91) · User data out of the program folder + migrating existing installs (builder, sonnet/high; after 5.2)
 - Videos → `Videos\Dubber`; settings, cache, models → `%LocalAppData%\Dubber`; a one-time, repeat-safe migration of
   the `Start Dubber.cmd` layout (never lose a video or a setting).

@@ -183,6 +183,8 @@ clip (garbled → up to 3 tries) → align lets different speakers overlap; line
 - Timing (ADR-013), all 12 dub languages (ADR-014/016: 24 real QA dubs), real YouTube runs (session 1).
 
 ## Not verified yet
+- **`DubberSetup.exe` (PLAN 5.4) on a real PC:** only the `installer` CI job has run it (silent, no window). The
+  wizard's look (RU/EN/HE), the progress page, SmartScreen's "unknown publisher" warning (no signing, ADR-051).
 - **0.11.0 by ear on Adam's RTX 5060 Ti:** speakers right? one voice per person? soft edges? overlaps natural? the
   12-lines-per-call speed. (Since 0.10.2 «Оригинал» runs on his card — he saw ~50% GPU load; the voice copy is
   "good".)
