@@ -142,6 +142,78 @@ Adam, 2026-12-01: "You CAN rebuild if needed (I think some is necessary)". Audit
 - **Done when:** wide screens show a sticky index of the panel headings that marks the panel in view; phones keep one
   column; no new labels; axe 0 at 360 and 1280.
 
+## Phase 5 — Dubber as a real desktop app (Adam, 2026-12-01; epic #82, ADR-050, ADR-051)
+
+Research: [desktop-app.md](../research/desktop-app.md), [windows-installer.md](../research/windows-installer.md).
+Dubber installs from a **`DubberSetup.exe` wizard** (Inno Setup, per-user, no admin, no console window ever), opens in
+**its own window** with its own taskbar icon (pywebview + WebView2), keeps its data in normal Windows folders and
+updates from GitHub Releases. The browser stays as the window's fallback; the phone is unchanged. Adam approved the
+researched approach (2026-12-01): MIT licence, no code signing.
+
+### ☑ 5.1 (#83) · Windows spike: window, bundled Python, Inno build (builder, sonnet/medium)
+- A throwaway job on `windows-latest` that runs on its own PR (Claude cannot start `workflow_dispatch` runs), Python
+  3.10 / 3.13 / 3.14: pywebview window (H.264, storage, file input, downloads, clipboard, AppUserModelID);
+  python-build-standalone in a path with spaces and Cyrillic (pip, the native packages import, VC++ DLLs app-local);
+  a minimal Inno Setup script installs silently without admin and shows no console.
+- **Done when:** a pass/fail table in the research docs; ADR-050/051 confirmed or changed. Gates everything below.
+- Delete `tools/spike/` and `desktop-spike.yml` in 5.11 (QA) once the real installer job covers them.
+### ☑ 5.2 (#84) · `dubber/window.py`: the window around the server (builder, sonnet/high; after 5.1)
+- Server thread + window on the main thread; a "Starting…/Updating…" screen; persistent storage; downloads; outside
+  links in the browser; size/position remembered; AppUserModelID + icon; any window error → the browser.
+- **Done when:** unit tests with a fake `webview`; full local checks; the Windows CI job opens the window.
+### ☑ 5.3 (#85) · Lifecycle: close, update, second start (builder, sonnet/high; after 5.2)
+- Closing during a dub asks first (RU/EN); closing stops the server and the phone tunnel; an update restarts into the
+  window; a second start brings the open window to the front.
+- **Done when:** tests for each path; no python process left after closing (Windows CI).
+- Done (tests for each path, fakes for pywebview). "No python left after closing" on real Windows moves to 5.11's QA
+  (closing the real window from CI needs a UI driver); the installer CI already proves the uninstall stops it.
+### ☑ 5.4 (#86) · Installer: `DubberSetup.exe` with Inno Setup (builder, opus/high — from-scratch design; after 5.1)
+- Wizard RU/EN/HE; `%LocalAppData%\Programs\Dubber`; bundled Python; a progress page that downloads ffmpeg and the
+  components hidden (retry); VC++ runtime; WebView2 if missing; shortcuts with `Dubber.App`; Apps entry; uninstall
+  asks about the videos.
+- **Done when:** CI builds it, installs silently (spaces + Cyrillic path), starts Dubber in its window, uninstalls.
+- Done in PR #101 (`installer/`, `installer.yml`). "Uninstall asks about the videos" moves to 5.5, when the videos
+  leave the program folder.
+### ☑ 5.5 (#91) · User data out of the program folder + migrating existing installs (builder, sonnet/high; after 5.2)
+- Videos → `Videos\Dubber`; settings, cache, models → `%LocalAppData%\Dubber`; a one-time, repeat-safe migration of
+  the `Start Dubber.cmd` layout (never lose a video or a setting).
+- **Done when:** tests with fake folders (partial, repeated runs); Windows CI migrates an old-layout install.
+- Done in PR #103 (`dubber/migrate.py`, ADR-051 addendum). Uninstall never deletes videos; it asks about settings and
+  cache (provisional, Adam away).
+### ☑ 5.6 (#92) · Updates from GitHub Releases instead of `main` (builder, sonnet/high; after 5.4, 5.5)
+- The latest Release's app files with a SHA-256; hidden pip only when pins change; a new runtime → the new
+  `DubberSetup.exe` run silently; extras survive.
+- **Done when:** tests with a fake release (newer, same, bad checksum, offline); Windows CI update run.
+- Done: `latest.json` {version, app, sha256, runtime, setup, setup_sha256} is the contract 5.8's `release.yml` must
+  write; the setup runs only with a matching checksum and restarts Dubber (`/LAUNCH=1`).
+### ☑ 5.7 (#87) · The UI inside the window (builder, sonnet/medium; after 5.2, parallel with 5.3–5.6)
+- «Скачать» saves files; outside links open in the browser; «Вставить» works; no "keep the black window open" texts.
+- **Done when:** stub-server browser checks still pass; i18n RU+EN; axe 0.
+### ☑ 5.8 (#93) · Release pipeline + website download (builder, sonnet/medium; after 5.4, 5.6)
+- `release.yml` on `windows-latest` builds `DubberSetup.exe` and `app-X.Y.Z.zip` per version; the site's buttons
+  point at `DubberSetup.exe`; `Dubber.zip` stays one release as a fallback.
+- **Done when:** a test-tag run produces both files; `test_site.py` checks the address.
+- Done: `release.yml` reuses `installer.yml` (build + full Windows test), then publishes `DubberSetup.exe`,
+  `app-X.Y.Z.zip`, `latest.json` and `Dubber.zip`. Not run end to end yet: a manual run is refused in the Claude
+  sandbox (403), so the first real run is the 0.15.0 release — check its assets before announcing it (5.11).
+  The site's button goes live with the merge, the release ~20 min later (Windows test): the button 404s in between.
+### ☑ 5.9 (#88) · Guides and website text (scribe, sonnet/low; after 5.3–5.8)
+- README RU + HE guides, `docs/README.ru.md`, troubleshooting, the site's install steps (EN/RU/HE): run the installer,
+  Dubber opens in its window; STATUS, DESIGN.
+### ☑ 5.10 (#94) · Licence (orchestrator inline)
+- Adam: **MIT**, **no signing** (2026-12-01). `LICENSE` added; signing can be revisited (ADR-051).
+### ◐ 5.11 (#89) · QA and release 0.15.0 (tester, sonnet/medium → reviewer, sonnet/high; Adam tests on his PC)
+- Windows CI end to end; Adam: install from the site, the window, pin to taskbar, a real dub, play, download, the
+  phone connects, an update, uninstall. Changelog RU + EN, version bump, release.
+- Done (Claude): Windows CI green end to end on every Phase 5 PR (installer, install, clean-pc); `tools/spike/` and
+  `desktop-spike.yml` deleted; 0.15.0 bump + RU/EN changelog; release PR `dev` → `main` open. Left for Adam: merge
+  the release PR, check the release's assets, the on-PC checklist (STATUS "Not verified yet").
+
+**Order:** 5.1 → (5.2 ∥ 5.4) → (5.3 ∥ 5.5 ∥ 5.7) → 5.6 → 5.8 → 5.9 → 5.11.
+**Costs, data, lock-in:** free (pywebview BSD, Inno Setup free, python-build-standalone, WebView2 from Microsoft).
+No code signing (Adam); revisit per ADR-051. Data: the installer downloads components from PyPI, ffmpeg's site and
+Microsoft, as today. Lock-in low: plain Python files and web UI; Inno scripts are plain text.
+
 ## Phase 2 — Ideas not yet chosen (offer, don't build unasked)
 
 ### ☐ 2.1 · Voice speed control in the UI (ROADMAP M3)
@@ -150,6 +222,7 @@ Adam, 2026-12-01: "You CAN rebuild if needed (I think some is necessary)". Audit
 ### ☐ 2.4 · Offline TTS fallback (Silero), Telegram bot, ElevenLabs (paid) (ROADMAP M4)
 ### ☐ 2.5 · Slight video slow-down (from the old `voicestudio-omnivoice` card, in git history)
 ### ☐ 2.6 · Hosting on Hugging Face Spaces (ADR-023: researched, not adopted)
+### ☐ 2.7 · Desktop app: keep running in the tray after the window closes (the phone keeps working; after Phase 5)
 A Docker Space would run the app as-is, but YouTube blocks HF servers, PRO ($9/month) + a private Storage Bucket are
 needed, 2 vCPU is slow, and the Claude key needs a login in front. Revisit only if Adam asks.
 

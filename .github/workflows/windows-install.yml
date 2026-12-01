@@ -104,7 +104,7 @@ jobs:
             Start-Sleep 3
           }
           if ($code -ne 401) { throw "through the tunnel without the token: $code (expected 401)" }
-          $token = (Select-String -Path .env -Pattern '^DUBBER_PHONE_TOKEN=(.+)$').Matches[0].Groups[1].Value
+          $token = (Select-String -LiteralPath "$env:LOCALAPPDATA\Dubber\.env" -Pattern '^DUBBER_PHONE_TOKEN=(.+)$').Matches[0].Groups[1].Value
           $v = Invoke-RestMethod "$($s.address)/api/version" -Headers @{ 'X-Dubber-Token' = $token } -TimeoutSec 10
           "through the tunnel with the token: $($v.version)"
           Stop-Process -Id $p.Id -Force

@@ -4,6 +4,55 @@ How to use this file: at the end of a session, add a numbered item at the top of
 
 - **Latest:** 2026-11-30: the factory kit added to Dubber (ADR-046).
 
+## /away 2026-12-01 (2): PLAN Phase 5, Dubber as a real desktop app (epic #82)
+
+Session start: graphify 0.9.108, graph fresh, ponytail on, 12 tasks since retro → retro 2 run (proposals #6–#9).
+Adam: MIT licence, no code signing, go on Phase 5 (ADR-050 window, ADR-051 installer).
+
+### Decisions while Adam was away
+1. **Copyright holder in LICENSE: "Adamzvulun and the Dubber contributors"** (the public handle, no personal name; the
+   repo is public). Undo: edit `LICENSE`.
+2. **pyproject keeps `license = { text = "MIT" }`** instead of the SPDX string: the string needs setuptools ≥ 77 and the
+   self-update reinstalls with each PC's older setuptools (reviewer). Undo: switch once Phase 5's bundled Python ships.
+3. **All work on the session branch `claude/practical-cannon-rtnycf`**, one PR at a time (the environment allows pushes
+   only there). Undo: n/a.
+4. **The spike's Windows CI job is a new workflow (`desktop-spike.yml`)** that runs only on PRs touching `tools/spike/`:
+   PLAN 5.1 names it; it changes no existing CI rule. It goes away with the spike. Undo: delete the file.
+5. **Retro 2:** small proposals #7–#9 applied; #6 (review wording in CLAUDE.md) waits for Adam — the rule itself is
+   already followed from now on.
+6. **Installer (5.4): Inno Setup 7.1.1 from the official GitHub release, SHA-256 pinned** (Chocolatey has only 6.x).
+   Undo: change `INNO_*` in `installer.yml`.
+7. **App name in Settings → Apps "Dubber", shortcut «Дубляж видео»** (provisional: the guides quote the shortcut).
+   Undo: `AppName` / `[Icons]` in `installer/dubber.iss`.
+8. **ffmpeg, VC++ and WebView2 downloads are not checksum-pinned** (ffmpeg is a rolling build; the same trust as the
+   old launcher). Undo: n/a.
+9. **The bundled Python's `EXTERNALLY-MANAGED` marker is removed at build time**, so pip, the self-updater and
+   `dubber.deps` work unchanged (a private Python; PEP 668 allows it). Undo: put back `--break-system-packages`.
+10. **An installed copy no longer runs the old launcher's `-ShortcutOnly`** (it had replaced the installer's shortcut).
+11. **Lifecycle (5.3): a second start brings the open window forward and exits, even if that copy is older**
+    (ADR-050); the close question takes the UI language once, when the page loads. Undo: `app.main()` / `window.run()`.
+12. **Data (5.5): one layout for every Windows copy** (`Videos\Dubber`, `%LocalAppData%\Dubber`), so data moves
+    wherever it is; a folder set by `DUBBER_WORK_DIR`/`DUBBER_OUTPUT_DIR` is not moved. Undo: `config.data_dirs`.
+13. **Provisional: uninstall never deletes the videos, asks only about settings and cache** (ADR-051 had "asks about
+    the videos"). Undo: `CurUninstallStepChanged` in `installer/dubber.iss`.
+14. **Updates (5.6) read `releases/latest/download/latest.json`** (no GitHub API, no rate limit); the setup for a new
+    Python also has a checksum (`setup_sha256`) and restarts Dubber when done (`/LAUNCH=1`). Uninstall removes the
+    whole `{app}\app` (program files only since 5.5). Undo: `dubber/update.py`.
+    Reviewer change: uninstall removes the program files in `{app}\app` but keeps the user-data names there.
+
+15. **Release (5.8):** `release.yml` builds `DubberSetup.exe` through `installer.yml`, so a release is published only
+    after the full Windows install/update/uninstall test passes; `Dubber.zip` stays one more release. The site buttons
+    point at `DubberSetup.exe` (on dev.ledubber.com they 404 until 0.15.0 is released). Undo: `release.yml`, `site/`.
+
+16. **Guides (5.9) quote each language's own setup labels** ("Launch Dubber", «הפעל את Dubber») and say a browser tab
+    is fine when the window can't open. Undo: `README.md`, `site/`.
+17. **QA and release (5.11):** spike deleted; 0.15.0 bumped with RU/EN notes; the release PR into `main` is left open
+    for Adam (/away never merges into `main`). No second retro this run (one per /away). Undo: close the release PR.
+
+**Known intermittent (CI):** `windows-install.yml` "phone" step — Cloudflare's free quick tunnel sometimes doesn't
+start on the runner ("the tunnel did not start"; twice on 2026-12-01, passed on the next run). An outside service, not
+our code; if it keeps happening, retry the tunnel start in that step.
+
 ## /away 2026-12-01: PLAN Phase 3, the app in the website's look (epic #44)
 
 Session start: graphify 0.9.108, graph fresh, ponytail on, 8 tasks since retro (no retro due).

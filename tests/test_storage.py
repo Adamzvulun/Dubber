@@ -61,6 +61,7 @@ def test_clearing_waits_for_running_dubs(tmp_path):
         r = c.delete("/api/storage/cache/vidA")
         assert r.status_code == 409 and "озвучк" in r.json()["detail"]["ru"]
         assert c.delete("/api/storage/cache").status_code == 409
+        assert c.app.state.busy()  # the window asks before closing
     finally:
         release.set()
 

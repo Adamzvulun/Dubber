@@ -15,11 +15,12 @@ API
 - DELETE /api/videos/{id}                                           → remove from the library
 - GET  /files/{id}/{name}[?download=1]                               → video, subtitles, transcripts, thumbnail
 - GET  /api/settings, PUT /api/settings {use_claude, model, glossary} → translation settings (saved in .env)
+- POST /api/log/open → opens dubber.log with the OS (404 without a log; never for the phone)
 - POST /api/settings/claude-key {key}, DELETE /api/settings/claude-key → check + save / remove the Claude API key
 - GET  /api/storage, DELETE /api/storage/cache[/{video_id}]        → disk space; clear a video's (or all) cache
 - GET  /api/changelog                                               → [{version, ru, en}] newest first ("What's new")
 - GET  /api/update                                                  → {current, latest, available, enabled}
-- POST /api/update                                                  → install the newest `main` and restart (update.py)
+- POST /api/update                                                  → install the newest release and restart (update.py)
 - GET  /api/cookies, POST /api/cookies (body: a cookies.txt), DELETE /api/cookies → logins for YouTube, TikTok,
   Instagram, Facebook (sites.py): per site logged in or not; add (merged per site) / remove the login file
 - GET  /api/clone, POST /api/clone/install                          → the original voice (clone.py): graphics card,
@@ -65,8 +66,22 @@ from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from . import __version__, clone, download, eta, gpu, languages, phone, pipeline, sites, translate, update
-from .config import Settings, load_settings, save_env
+from . import (
+    __version__,
+    clone,
+    download,
+    eta,
+    gpu,
+    languages,
+    migrate,
+    phone,
+    pipeline,
+    sites,
+    translate,
+    update,
+    window,
+)
+from .config import Settings, _load_dotenv, load_settings, save_env
 from .download import is_url
 
 WEB_DIR = Path(__file__).parent / "web"
@@ -711,10 +726,24 @@ def create_app(
             "use_claude": settings.translator in ("auto", "claude"),
             "active": translate.uses_claude(settings.translator, settings.claude_key),
             "glossary": settings.glossary(),
+            "log": (settings.env_file.parent / LOG_NAME).is_file(),
         }
 
-    def busy_jobs() -> bool:
-        return any(j.status in ("queued", "running") for j in jobs.jobs.values())
+    @app.post("/api/log/open")  # not in PHONE_ROUTES: the phone must never reach it
+    def open_log() -> dict:
+        log = settings.env_file.parent / LOG_NAME
+        if not log.is_file():
+            raise HTTPException(404, _detail("Журнала нет", "There is no log"))
+        if sys.platform == "win32":
+            os.startfile(log)  # noqa: S606
+        else:
+            subprocess.Popen(["open" if sys.platform == "darwin" else "xdg-open", str(log)])
+        return {"ok": True}
+
+    def busy_jobs() -> bool:  # a copy of the jobs: the window asks from another thread while jobs start
+        return any(j.status in ("queued", "running") for j in list(jobs.jobs.values()))
+
+    app.state.busy = busy_jobs  # the window asks before closing during a dub
 
     def refuse_while_dubbing() -> None:
         if busy_jobs():  # a running dub reads and writes its cache
@@ -953,11 +982,13 @@ def _start_new_version(open_browser: bool) -> int:
             continue
 
 
-def shortcut_command(environ=os.environ, platform: str = sys.platform) -> list[str] | None:
+def shortcut_command(environ=os.environ, platform: str = sys.platform, root: Path | None = None) -> list[str] | None:
     """On Windows, when the program was started without the launcher (an old start file, or the restart after a
     self-update), the command that makes the desktop shortcut the launcher would have made; else None."""
-    script = Path(__file__).resolve().parent.parent / "scripts" / "windows" / "dubber.ps1"
-    if platform != "win32" or environ.get("DUBBER_LAUNCHER") or not script.is_file():
+    root = root or Path(__file__).resolve().parent.parent
+    script = root / "scripts" / "windows" / "dubber.ps1"
+    installed = (root.parent / "unins000.exe").is_file()  # DubberSetup.exe made the shortcuts and removes them
+    if platform != "win32" or environ.get("DUBBER_LAUNCHER") or installed or not script.is_file():
         return None
     return ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(script), "-ShortcutOnly"]
 
@@ -969,7 +1000,7 @@ def _make_shortcut(command: list[str]) -> None:
 
 
 def update_at_start(updater: update.Updater) -> bool:
-    """Install a newer `main` before starting; True if the new version must be started. Never stops the start."""
+    """Install a newer release before starting; True if the new version must be started. Never stops the start."""
     if os.environ.get("DUBBER_JUST_UPDATED") or not updater.enabled():
         return False
     latest = updater.latest()
@@ -984,29 +1015,76 @@ def update_at_start(updater: update.Updater) -> bool:
     return True
 
 
+LOG_NAME = "dubber.log"
+
+
+def log_to_file(folder: Path) -> None:
+    """No console (pythonw): send print() and errors to a UTF-8 log next to .env; over 5 MB → dubber.log.1."""
+    folder.mkdir(parents=True, exist_ok=True)
+    log = folder / LOG_NAME
+    if log.exists() and log.stat().st_size > 5_000_000:
+        with contextlib.suppress(OSError):  # another Dubber (the old version during an update restart) holds it open
+            log.replace(folder / f"{LOG_NAME}.1")
+    sys.stdout = sys.stderr = open(log, "a", encoding="utf-8", errors="backslashreplace", buffering=1)  # noqa: SIM115 - lives as long as the program
+    print(f"--- {time.strftime('%Y-%m-%d %H:%M:%S')}  Dubber {__version__} ---")
+
+
+def migrate_old_data(settings: Settings) -> Settings:
+    """Move data from the program folder (and the folder the installer noted) to the Windows data folders (ADR-051).
+    The old `.env` is read first so its keys and DUBBER_*_DIR choices count; then the files move."""
+    roots = migrate.legacy_roots(settings)
+    for root in roots:
+        _load_dotenv(root / ".env")  # setdefault: the new .env and real variables win
+    settings = Settings()
+    try:
+        held = migrate.lock(settings.env_file.parent)
+    except OSError as err:  # a data folder we can't write: start anyway, the old folder keeps working
+        print(f"Не удалось перенести данные: {err}", flush=True)
+        return settings
+    if held is None:
+        print("Другой запуск «Дубляжа» переносит данные; этот запуск их не трогает.", flush=True)
+        return settings
+    try:
+        for root in roots:
+            for message in migrate.migrate(root, settings):
+                print(message, flush=True)
+    finally:
+        held.unlink(missing_ok=True)
+    return settings
+
+
 def main() -> int:
     import uvicorn
 
     settings = load_settings()  # also reads .env (e.g. DUBBER_AUTO_UPDATE=0)
+    has_console = sys.stdout is not None and sys.stderr is not None
+    if not has_console:
+        log_to_file(settings.env_file.parent)
     host = os.environ.get("DUBBER_HOST", "127.0.0.1")
     port = int(os.environ.get("DUBBER_PORT", "7860"))
     url = f"http://{host}:{port}"
     other = running_version(host, port)
+    if other is not None and window.wanted():  # a second start: bring the open window forward, no message
+        if not window.focus_existing():  # that Dubber runs in a browser
+            webbrowser.open(url)
+        return 0
     if other is not None:
         # Starting a new version while the old window is still open used to show the OLD page.
         which = f"версия {other}" if other else "старая версия"
         print(f"«Дубляж» уже запущен ({which}) на {url}.\n"
-              "Закройте другое чёрное окно «Дубляж» и запустите программу снова.")
+              "Закройте другое окно «Дубляж» и запустите программу снова.")
         return 1
+    if sys.platform == "win32":  # after the running-copy checks: never move files another Dubber is using
+        settings = migrate_old_data(settings)
     open_browser = os.environ.get("DUBBER_NO_BROWSER") is None
     updater = update.Updater()
     if update_at_start(updater):
-        return _start_new_version(open_browser)
+        return 0 if updater.setup_started else _start_new_version(open_browser)  # the setup starts nothing itself
     if command := shortcut_command():
         threading.Thread(target=_make_shortcut, args=(command,), daemon=True).start()
-    if open_browser:
+    if open_browser and not window.wanted():  # in the window, `window.run` opens the page itself
         threading.Thread(target=_open_browser_when_ready, args=(url, host, port), daemon=True).start()
-    print(f"«Дубляж» {__version__} работает: {url}  (не закрывайте это окно)")
+    print(f"«Дубляж» {__version__} работает: {url}" + ("  (не закрывайте это окно)" if has_console else ""))
     restarting = threading.Event()
     # A restart must not wait for a paused video another tab is still streaming.
     server = uvicorn.Server(uvicorn.Config(None, host=host, port=port, log_level="warning",
@@ -1015,6 +1093,7 @@ def main() -> int:
     def restart() -> None:
         restarting.set()
         server.should_exit = True
+        window.close()  # the new version opens its own window
 
     if gpu.wanted():  # an NVIDIA card without its libraries: fetch them in the background (ADR-034, ADR-045)
         print("Готовлю видеокарту NVIDIA для быстрого распознавания речи и отделения голоса (один раз, около 3 ГБ, "
@@ -1027,13 +1106,28 @@ def main() -> int:
     server.config.app = create_app(settings, updater=updater, restart=restart,
                                    phone_bridge=phone_bridge if phone.enabled() else None)
     try:
-        server.run()
+        if window.wanted():
+            thread = threading.Thread(target=server.run)
+            try:
+                if not window.run(url, host, port, thread.start, lambda: setattr(server, "should_exit", True),
+                                  settings.env_file.parent,
+                                  busy=lambda: server.config.app.state.busy()):
+                    _open_browser_when_ready(url, host, port)
+                    while thread.is_alive():  # the browser path: serve until stopped; a timed join lets Ctrl+C in
+                        thread.join(0.5)
+            finally:  # Ctrl+C or any error must not leave the server running
+                server.should_exit = True
+                thread.join()
+        else:
+            server.run()
     finally:
         if server.config.app.state.phone is not None:
             server.config.app.state.phone.stop()  # closes the tunnel (cloudflared) with the program
+    if restarting.is_set() and updater.setup_started:
+        return 0  # the silent setup is replacing the program: the user starts it again from the shortcut
     if restarting.is_set():
         print("Запускаю новую версию…", flush=True)
-        return _start_new_version(open_browser=False)
+        return _start_new_version(open_browser=window.wanted())  # a window needs the new version to open one
     return 0
 
 

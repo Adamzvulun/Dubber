@@ -32,12 +32,24 @@ def requirements(pyproject: Path = PROJECT_ROOT / "pyproject.toml") -> list[tupl
     return [(name, minimum) for name, _extras, minimum in _entries(pyproject)]
 
 
+def _marker_true(marker: str) -> bool:
+    from packaging.markers import InvalidMarker, Marker  # always installed (huggingface_hub needs it)
+
+    try:
+        return Marker(marker).evaluate()
+    except InvalidMarker:
+        return True
+
+
 def _entries(pyproject: Path = PROJECT_ROOT / "pyproject.toml") -> list[tuple[str, list[str], str | None]]:
     block = _DEPENDENCIES.search(pyproject.read_text(encoding="utf-8"))
     out = []
     for line in (block.group(1) if block else "").splitlines():
         line = line.split("#", 1)[0]  # comments may quote words
         for entry in re.findall(r'"([^"]+)"', line):
+            entry, _, marker = entry.partition(";")
+            if marker.strip() and not _marker_true(marker.strip()):
+                continue  # e.g. pywebview is Windows-only
             match = _REQUIREMENT.match(entry)
             if match:
                 extras = [e.strip() for e in (match.group(2) or "").split(",") if e.strip()]

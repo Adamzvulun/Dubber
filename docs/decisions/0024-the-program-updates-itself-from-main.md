@@ -23,3 +23,4 @@
 - **Follow-up (v0.5.1, QA):** `dubber/__init__.py` is written last, after `pip`; a `.dubber-deps` stamp (sha1 of
   the installed `pyproject.toml`, "pending" while installing) reruns pip until it succeeded — so any failed update
   leaves the old version and is retried on the next start.
+- **Superseded for the source by ADR-051 (Releases):** PCs now follow the latest GitHub Release, not `main`.

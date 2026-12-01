@@ -2,6 +2,12 @@
 
 Newest entries at the top. One entry per working session / milestone.
 
+## 2026-12-01 — Dubber as a real desktop app (0.15.0, PLAN Phase 5)
+- Built on `dev` while Adam was away (PRs #101–#106 and earlier Phase 5 PRs): its own window (pywebview + WebView2,
+  ADR-050), `DubberSetup.exe` (Inno Setup 7, per user, bundled Python 3.13, no console, ADR-051), data out of the
+  program folder with a safe migration, updates from GitHub Releases with checksums, `release.yml`, the guides and the
+  site's install steps, MIT licence. 0.15.0 bumped; the release PR into `main` waits for Adam.
+
 ## 2026-12-01 — The app in the website's look (0.14.0, 0.14.1) and site fixes
 - PLAN Phase 3 (ADR-048): the app restyled to the website (dark, Inter Tight + JetBrains Mono self-hosted, floating
   header, pill buttons, hairlines); released as 0.14.0 with Adam's OK. Phase 4: phone header fits in Russian, What's
@@ -9,6 +15,14 @@ Newest entries at the top. One entry per working session / milestone.
 - Website, Adam's notes: the closing download block removed (it repeated the hero), one 120/88 px section rhythm, the
   doubled "once" fixed, a "Works with" strip of the supported sites under the hero (names as text; logos need each
   company's approval, `docs/research/landing-design.md`).
+- Website: FAQ/Requirements headings, no GitHub links, real logos (Simple Icons, CC0); moved to Vercel at
+  www.ledubber.com (ADR-049), `dev` previews at dev.ledubber.com, the old Pages address redirects.
+- Planned PLAN Phase 5 (epic #82): Dubber as a real desktop app — its own window (ADR-050, pywebview + WebView2) and a
+  `DubberSetup.exe` installer (ADR-051, Inno Setup, bundled Python, updates from Releases). Adam: MIT licence
+  (`LICENSE`), no code signing.
+- Phase 5 built so far: the Windows spike (5.1), the window (5.2), the UI in it and `dubber.log` (5.7), the MIT
+  licence (5.10), and `DubberSetup.exe` (5.4, Inno Setup 7, per user, bundled Python 3.13; the `installer` CI job
+  builds, installs into a Cyrillic path, starts and uninstalls it).
 
 ## 2026-11-30 — The website (ADR-047)
 - Adam asked for a website to download Dubber from. Research (two researcher passes), three designs and a pre-mortem

@@ -4,10 +4,12 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "dubber"
-version = "0.14.1"
+version = "0.15.0"
 description = "Paste a YouTube link, get the video dubbed into Russian (plus subtitles and transcript)."
 readme = "README.md"
 requires-python = ">=3.10"
+# The table form, not an SPDX string: that needs setuptools >= 77, and installed PCs update with their own older one
+license = { text = "MIT" }
 dependencies = [
     # curl-cffi: requests that look like a real browser's. Without it TikTok and Instagram refuse every download
     # that has no login (yt-dlp issue 17074; ADR-032)
@@ -24,6 +26,7 @@ dependencies = [
     "uvicorn>=0.29",
     "anthropic>=1.0",  # Claude translation (paid, opt-in: used only when a key is entered in the settings)
     "segno>=1.6",  # the QR code that connects a phone (Settings → «Телефон»; pure Python)
+    "pywebview>=6.2; sys_platform == 'win32'",  # the desktop window around the website (window.py, ADR-050)
     "sherpa-onnx>=1.12",  # who says each line: voice prints for the original voice (speakers.py, ADR-038)
 ]
 

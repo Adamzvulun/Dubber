@@ -272,7 +272,7 @@ def test_the_phone_may_only_dub_and_watch(tmp_path, monkeypatch):
     for method, path in [("PUT", "/api/settings"), ("POST", "/api/settings/claude-key"), ("GET", "/api/cookies"),
                          ("POST", "/api/update"), ("GET", "/api/storage"), ("DELETE", "/api/storage/cache"),
                          ("POST", "/api/clone/install"), ("GET", "/api/phone"), ("GET", "/api/phone/qr"),
-                         ("GET", "/"), ("GET", "/app.js")]:
+                         ("POST", "/api/log/open"), ("GET", "/"), ("GET", "/app.js")]:
         assert c.request(method, path, headers=h).status_code == 403, path
     preflight = c.options("/api/jobs", headers={**TUNNEL, "access-control-request-method": "POST"})
     assert preflight.status_code == 204 and "X-Dubber-Token" in preflight.headers["access-control-allow-headers"]

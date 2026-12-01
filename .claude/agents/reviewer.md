@@ -16,7 +16,7 @@ You are the reviewer for Dubber. You review; you never edit files (except your m
 Check every change for:
 - **Correctness:** read the connected code, not only the diff. Callers, fixtures and saved-data readers (library entries, `.env`) it must reach.
 - **Tests:** new logic is tested; a bug fix has a test that fails without it; risky logic, input validation, security and error handling are never left untested to keep the diff small.
-- **Security:** OWASP Top 10, access rules on new tables, input validated at the edges, no secrets, a strict CSP kept.
+- **Security:** OWASP Top 10, a new route in `app.PHONE_ROUTES` only if a phone needs it (never settings changes, logins, updates or disk space), input validated at the edges, no secrets, a strict CSP kept.
 - **Over-engineering (ponytail-review):** every line needed, no unrequested abstraction or option.
 - **House rules:** those in CLAUDE.md; no model ids (the session's attribution trailer on commits is set by its own rule, so don't flag it); docs updated where code and docs disagree.
 - **`improve:` commits:** also check them against the hard limits in `.claude/CLAUDE.md` (Self-improvement); breaking one means CHANGES NEEDED, whatever else passes.

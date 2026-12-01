@@ -1,8 +1,9 @@
-"""Settings, read from environment variables (or a `.env` file in the project root)."""
+"""Settings, from environment variables or a `.env` file (Windows: `%LocalAppData%\\Dubber`, else the project root)."""
 
 from __future__ import annotations
 
 import os
+import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -72,11 +73,39 @@ def _env(name: str, default: str) -> str:
     return os.environ.get(name, default) or default
 
 
+def _videos_folder() -> Path:
+    """The Windows Videos known folder (it can be moved by the user); `~/Videos` if the lookup fails."""
+    try:
+        import ctypes
+        import uuid
+        from ctypes import wintypes
+
+        guid = (ctypes.c_byte * 16)(*uuid.UUID("{18989B1D-99B5-455B-841C-AB7C74E4DDFC}").bytes_le)
+        out = ctypes.c_wchar_p()
+        if ctypes.windll.shell32.SHGetKnownFolderPath(guid, 0, wintypes.HANDLE(0), ctypes.byref(out)) == 0:
+            try:
+                return Path(out.value)
+            finally:
+                ctypes.windll.ole32.CoTaskMemFree(out)
+    except Exception:  # noqa: S110 - any failure means "use the fallback"
+        pass
+    return Path.home() / "Videos"
+
+
+def data_dirs(platform: str = sys.platform) -> tuple[Path, Path]:
+    """(folder for settings, caches and logs, folder for finished videos). Windows: `%LocalAppData%\\Dubber` and
+    `<Videos>\\Dubber` (ADR-051); elsewhere the project folder."""
+    if platform != "win32":
+        return PROJECT_ROOT, PROJECT_ROOT / "output"
+    local = Path(os.environ.get("LOCALAPPDATA") or Path.home() / "AppData" / "Local")
+    return local / "Dubber", _videos_folder() / "Dubber"
+
+
 @dataclass
 class Settings:
-    work_dir: Path = field(default_factory=lambda: Path(_env("DUBBER_WORK_DIR", str(PROJECT_ROOT / "work"))))
+    work_dir: Path = field(default_factory=lambda: Path(_env("DUBBER_WORK_DIR", str(data_dirs()[0] / "work"))))
     output_dir: Path = field(
-        default_factory=lambda: Path(_env("DUBBER_OUTPUT_DIR", str(PROJECT_ROOT / "output")))
+        default_factory=lambda: Path(_env("DUBBER_OUTPUT_DIR", str(data_dirs()[1])))
     )
     # faster-whisper model: tiny / base / small / medium / large-v3
     whisper_model: str = field(default_factory=lambda: _env("DUBBER_WHISPER_MODEL", "small"))
@@ -87,13 +116,13 @@ class Settings:
     # Anthropic API key (paid, opt-in; entered in the website's settings and saved in .env). Never printed.
     claude_key: str = field(default_factory=lambda: os.environ.get("ANTHROPIC_API_KEY", ""), repr=False)
     # Where the website saves settings, and the user's glossary ("term = translation" per line, used by Claude)
-    env_file: Path = field(default_factory=lambda: Path(_env("DUBBER_ENV_FILE", str(PROJECT_ROOT / ".env"))))
+    env_file: Path = field(default_factory=lambda: Path(_env("DUBBER_ENV_FILE", str(data_dirs()[0] / ".env"))))
     glossary_file: Path = field(
-        default_factory=lambda: Path(_env("DUBBER_GLOSSARY_FILE", str(PROJECT_ROOT / "glossary.txt")))
+        default_factory=lambda: Path(_env("DUBBER_GLOSSARY_FILE", str(data_dirs()[0] / "glossary.txt")))
     )
     # The login file for YouTube/TikTok/Instagram/Facebook (Netscape cookies.txt), written by the Settings page
     cookies_file: Path = field(
-        default_factory=lambda: Path(_env("DUBBER_COOKIES", str(PROJECT_ROOT / "cookies.txt"))).expanduser()
+        default_factory=lambda: Path(_env("DUBBER_COOKIES", str(data_dirs()[0] / "cookies.txt"))).expanduser()
     )
     # Language of the dub (code from dubber/languages.py: ru, en, he, uk, es, fr, de, it, pt, ar, zh, ja)
     target_lang: str = field(default_factory=lambda: _env("DUBBER_LANG", "ru"))
@@ -125,5 +154,5 @@ class Settings:
 
 
 def load_settings() -> Settings:
-    _load_dotenv(PROJECT_ROOT / ".env")
+    _load_dotenv(Settings().env_file)
     return Settings()

@@ -34,7 +34,8 @@ def stub_transcriber(audio):
 
 
 def test_end_to_end_with_local_file(tmp_path, sample_video):
-    settings = Settings(work_dir=tmp_path / "work", output_dir=tmp_path / "out")
+    # no key: the cached second run must not pick Claude (a new translation would need new clips from Edge)
+    settings = Settings(work_dir=tmp_path / "work", output_dir=tmp_path / "out", claude_key="")
     seen = []
     result = pipeline.run(
         str(sample_video), settings, progress=lambda label, f: seen.append(f),

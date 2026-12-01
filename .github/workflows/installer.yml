@@ -1,0 +1,198 @@
+name: Windows installer
+
+# DubberSetup.exe (PLAN 5.4, ADR-051): built with Inno Setup 7, then installed silently per-user into a path with
+# spaces and Cyrillic, started, and uninstalled on a real Windows. release.yml reuses it (PLAN 5.8).
+on:
+  pull_request:
+    paths:
+      - "installer/**"
+      - "dubber/**"
+      - "pyproject.toml"
+      - ".github/workflows/installer.yml"
+  workflow_call:
+
+permissions:
+  contents: read
+
+env:
+  PYTHON_VERSION: "3.13.18"  # python-build-standalone via uv; exact patch (the spike ran 3.13.18), bumped on purpose
+  INNO_VERSION: "7.1.1"      # Chocolatey only has Inno Setup 6: the official installer, checksum pinned
+  INNO_SHA256: "8a5a6711c3766a6e5fb74f280ba0e3551e719ce94538d901fdbd1f8f9920b3f0"
+
+jobs:
+  installer:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      PYTHONUTF8: "1"  # the runner's console is cp1252; the install path has Cyrillic
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"  # only runs uv
+      - name: Inno Setup 7
+        run: |
+          $exe = "$env:RUNNER_TEMP\innosetup.exe"
+          $tag = $env:INNO_VERSION -replace '\.', '_'
+          Invoke-WebRequest "https://github.com/jrsoftware/issrc/releases/download/is-$tag/innosetup-$env:INNO_VERSION-x64.exe" -OutFile $exe
+          if ((Get-FileHash $exe -Algorithm SHA256).Hash -ne $env:INNO_SHA256) { throw "Inno Setup checksum mismatch" }
+          $dir = "$env:RUNNER_TEMP\inno"
+          $p = Start-Process $exe -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/SP-', '/CURRENTUSER', "/DIR=`"$dir`"" -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "Inno Setup install exit $($p.ExitCode)" }
+          if (-not (Test-Path "$dir\ISCC.exe")) { throw "ISCC.exe not found in $dir" }
+          "ISCC=$dir\ISCC.exe" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
+      - name: Bundled Python (python-build-standalone via uv)
+        run: |
+          python -m pip install -q uv
+          uv python install $env:PYTHON_VERSION --install-dir "$env:RUNNER_TEMP\pbs"
+          $src = Get-ChildItem "$env:RUNNER_TEMP\pbs" -Directory | Where-Object Name -like "cpython-$env:PYTHON_VERSION-*" | Select-Object -First 1
+          if (-not $src) { Get-ChildItem "$env:RUNNER_TEMP\pbs"; throw "no cpython-$env:PYTHON_VERSION folder" }
+          New-Item -ItemType Directory -Force installer\build | Out-Null
+          Copy-Item $src.FullName installer\build\python -Recurse
+          if (-not (Test-Path installer\build\python\pythonw.exe)) { throw "no pythonw.exe in the runtime" }
+          # Dubber's own private Python (PEP 668 lets a distributor drop the marker): pip, the updater and dubber.deps work as is
+          Remove-Item installer\build\python\Lib\EXTERNALLY-MANAGED -ErrorAction SilentlyContinue
+      - name: Program files (git archive, export-ignore respected)
+        run: |
+          git archive --format=zip -o "$env:RUNNER_TEMP\app.zip" HEAD
+          Expand-Archive "$env:RUNNER_TEMP\app.zip" installer\build\app
+          if (-not (Test-Path installer\build\app\dubber\app.py)) { throw "dubber/ missing from the archive" }
+          if (Test-Path installer\build\app\installer) { throw "export-ignore not applied (installer/ is in the archive)" }
+      - name: Compile DubberSetup.exe
+        run: |
+          $v = (Select-String -Path dubber\__init__.py -Pattern '__version__ = "([^"]+)"').Matches[0].Groups[1].Value
+          "VERSION=$v" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
+          & $env:ISCC /Q "/DAppVersion=$v" installer\dubber.iss
+          if ($LASTEXITCODE -ne 0) { throw "ISCC failed" }
+          "DubberSetup.exe: $([math]::Round((Get-Item installer\Output\DubberSetup.exe).Length / 1MB)) MB"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DubberSetup
+          path: installer/Output/DubberSetup.exe
+          if-no-files-found: error
+      - name: An old Start Dubber.cmd copy with a video, a key and its desktop shortcut (PLAN 5.5 migration)
+        run: |
+          $old = Join-Path $env:USERPROFILE 'Старый Дубляж'
+          "OLD=$old" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
+          New-Item -ItemType Directory -Force "$old\dubber", "$old\output\vidX" | Out-Null
+          Set-Content -LiteralPath "$old\dubber\__init__.py" '__version__ = "0.14.1"'
+          Set-Content -LiteralPath "$old\.env" 'ANTHROPIC_API_KEY=sk-ci-old-key'
+          Set-Content -LiteralPath "$old\output\vidX\video.mp4" 'not a real video'
+          $desktop = [Environment]::GetFolderPath('Desktop')
+          $link = (New-Object -ComObject WScript.Shell).CreateShortcut("$desktop\old-dubber.lnk")  # ASCII name, renamed below
+          $link.TargetPath = "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe"
+          $link.Save()
+          # WScript.Shell mangles Cyrillic (ADR-025): set the working folder through Shell.Application
+          $sl = (New-Object -ComObject Shell.Application).Namespace($desktop).ParseName('old-dubber.lnk').GetLink
+          $sl.WorkingDirectory = $old
+          $sl.Save()
+          Rename-Item -LiteralPath "$desktop\old-dubber.lnk" 'Дубляж видео.lnk'
+          $back = (New-Object -ComObject Shell.Application).Namespace($desktop).ParseName('Дубляж видео.lnk').GetLink.WorkingDirectory
+          if ($back -ne $old) { throw "the test shortcut points to '$back', not '$old'" }
+      - name: Silent per-user install into a path with spaces and Cyrillic
+        run: |
+          $app = Join-Path $env:LOCALAPPDATA 'Programs\Дубляж тест\Dubber app'
+          "APP=$app" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
+          $p = Start-Process installer\Output\DubberSetup.exe -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/CURRENTUSER', "/DIR=`"$app`"", "/LOG=`"$env:RUNNER_TEMP\setup.log`"" -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "setup exit $($p.ExitCode) (10 = components failed)" }
+      - name: Installed program, ffmpeg, shortcuts, Apps entry
+        run: |
+          Push-Location -LiteralPath "$env:APP\app"
+          & "$env:APP\python\python.exe" -m dubber.deps
+          if ($LASTEXITCODE -ne 0) { throw "dubber.deps failed" }
+          # latest.json's "runtime" is PYTHON_VERSION; it must be exactly what the bundled Python reports, or every
+          # installed PC would run the setup again on each start (dubber/update.py)
+          $reported = & "$env:APP\python\python.exe" -c "import platform; print(platform.python_version())"
+          if ($reported -ne $env:PYTHON_VERSION) { throw "the bundled Python says $reported, PYTHON_VERSION is $env:PYTHON_VERSION" }
+          # a self-update with new components runs this (dubber/update.py): setuptools must be there
+          & "$env:APP\python\python.exe" -m pip install -q --no-build-isolation --no-deps -e "$env:APP\app"
+          if ($LASTEXITCODE -ne 0) { throw "pip --no-build-isolation failed" }
+          Pop-Location
+          foreach ($f in 'ffmpeg.exe', 'ffprobe.exe') {
+            if (-not (Test-Path -LiteralPath "$env:APP\app\ffmpeg\bin\$f")) { throw "$f missing" }
+          }
+          $name = 'Дубляж видео.lnk'
+          $programs = [Environment]::GetFolderPath('Programs')
+          if (-not (Test-Path -LiteralPath (Join-Path $programs $name))) { throw "no Start-menu shortcut" }
+          if (-not (Test-Path -LiteralPath (Join-Path ([Environment]::GetFolderPath('Desktop')) $name))) { throw "no desktop shortcut" }
+          $aumid = (New-Object -ComObject Shell.Application).Namespace($programs).ParseName($name).ExtendedProperty('System.AppUserModel.ID')
+          if ($aumid -ne 'Dubber.App') { throw "AppUserModelID is '$aumid'" }
+          $key = Get-ChildItem 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall' | Where-Object { $_.GetValue('DisplayName') -like 'Dubber*' }
+          if (-not $key) { throw "no uninstall entry in HKCU" }
+          if ($key.GetValue('DisplayVersion') -ne $env:VERSION) { throw "DisplayVersion $($key.GetValue('DisplayVersion')) <> $env:VERSION" }
+      - name: The program answers
+        run: |
+          $env:DUBBER_NO_BROWSER = '1'  # also no desktop window (dubber/window.py wanted())
+          $env:DUBBER_AUTO_UPDATE = '0'
+          $proc = Start-Process "$env:APP\python\pythonw.exe" -ArgumentList '-m', 'dubber.app' -WorkingDirectory "$env:APP\app" -WindowStyle Hidden -PassThru
+          $answer = $null
+          for ($i = 0; $i -lt 90 -and -not $answer; $i++) {
+            Start-Sleep -Seconds 2
+            try { $answer = Invoke-RestMethod http://127.0.0.1:7860/api/version -TimeoutSec 5 } catch {}
+          }
+          Stop-Process -Id $proc.Id -Force -ErrorAction SilentlyContinue  # the uninstall step starts its own
+          if ($answer.version -ne $env:VERSION) { throw "no answer with version $env:VERSION (got '$($answer.version)')" }
+          # the first start moved the old copy's data (dubber/migrate.py)
+          $data = Join-Path $env:LOCALAPPDATA 'Dubber'
+          Get-Content -LiteralPath "$data\legacy-root.txt"
+          if (-not (Test-Path -LiteralPath (Join-Path ([Environment]::GetFolderPath('MyVideos')) 'Dubber\vidX\video.mp4'))) { throw "the old video did not move to Videos\Dubber" }
+          if (-not (Select-String -LiteralPath "$data\.env" -Pattern 'sk-ci-old-key' -Quiet)) { throw "the old key did not move" }
+          if (Test-Path -LiteralPath "$env:OLD\output\vidX\video.mp4") { throw "the old video is still in the old folder" }
+      - name: Update from a release (a fake newer one served locally; dubber/update.py, PLAN 5.6)
+        run: |
+          $rel = Join-Path $env:RUNNER_TEMP 'release'
+          Expand-Archive "$env:RUNNER_TEMP\app.zip" "$rel\src\Dubber"
+          $init = "$rel\src\Dubber\dubber\__init__.py"
+          (Get-Content -LiteralPath $init) -replace '^__version__ = ".*"$', '__version__ = "99.0.0"' | Set-Content -LiteralPath $init
+          python -c "import shutil, sys; shutil.make_archive(sys.argv[1], 'zip', sys.argv[2], 'Dubber')" "$rel\app-99.0.0" "$rel\src"
+          $runtime = & "$env:APP\python\python.exe" -c "import platform; print(platform.python_version())"
+          @{ version = '99.0.0'; app = 'app-99.0.0.zip'; sha256 = (Get-FileHash "$rel\app-99.0.0.zip" -Algorithm SHA256).Hash.ToLower();
+             runtime = "$runtime"; setup = 'DubberSetup.exe'; setup_sha256 = '' } | ConvertTo-Json | Set-Content "$rel\latest.json"
+          $server = Start-Process python -ArgumentList '-m', 'http.server', '8799', '--bind', '127.0.0.1', '--directory', $rel -PassThru -WindowStyle Hidden
+          Start-Sleep -Seconds 3
+          $env:DUBBER_UPDATE_SOURCE = 'http://127.0.0.1:8799'
+          Push-Location -LiteralPath "$env:APP\app"
+          & "$env:APP\python\python.exe" -c "from dubber import update; u = update.Updater(); print('latest', u.latest()); print('installed', u.install())"
+          $code = $LASTEXITCODE
+          Pop-Location
+          Stop-Process -Id $server.Id -Force -ErrorAction SilentlyContinue
+          if ($code -ne 0) { throw "the update failed" }
+          if (-not (Select-String -LiteralPath "$env:APP\app\dubber\__init__.py" -Pattern '99.0.0' -Quiet)) { throw "the installed copy is not 99.0.0" }
+      - name: Silent uninstall
+        run: |
+          # Dubber runs during the uninstall, so the uninstaller's own stop (StopDubber in dubber.iss) is tested;
+          # started here because the runner may end a previous step's processes
+          $env:DUBBER_NO_BROWSER = '1'
+          $env:DUBBER_AUTO_UPDATE = '0'
+          Start-Process "$env:APP\python\pythonw.exe" -ArgumentList '-m', 'dubber.app' -WorkingDirectory "$env:APP\app" -WindowStyle Hidden
+          $up = $false
+          for ($i = 0; $i -lt 90 -and -not $up; $i++) {
+            Start-Sleep -Seconds 2
+            try { $up = [bool](Invoke-RestMethod http://127.0.0.1:7860/api/version -TimeoutSec 5) } catch {}
+          }
+          if (-not $up) { throw "Dubber did not start before the uninstall" }
+          New-Item -ItemType Directory -Force "$env:APP\app\output" | Out-Null
+          Set-Content -LiteralPath "$env:APP\app\output\mine.mp4" 'a video the user keeps here'
+          $u = Start-Process "$env:APP\unins000.exe" -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', "/LOG=`"$env:RUNNER_TEMP\uninstall.log`"" -Wait -PassThru
+          if ($u.ExitCode -ne 0) { throw "uninstall exit $($u.ExitCode)" }
+          # the uninstaller finishes in a copy of itself: wait for the folder to go
+          for ($i = 0; $i -lt 30 -and (Test-Path -LiteralPath "$env:APP\python"); $i++) { Start-Sleep -Seconds 2 }
+          # program files go, user data in the program folder stays (a folder the user chose, what couldn't move)
+          if (-not (Test-Path -LiteralPath "$env:APP\app\output\mine.mp4")) { throw "uninstall deleted user data in $env:APP\app\output" }
+          $left = Get-ChildItem -LiteralPath "$env:APP\app" -Force | Where-Object Name -ne 'output'
+          if ($left) { throw "uninstall left program files: $($left.Name -join ', ')" }
+          if (Test-Path -LiteralPath "$env:APP\python") {
+            Get-CimInstance Win32_Process -Filter "Name like 'python%'" | Format-Table ProcessId, ExecutablePath -AutoSize | Out-String -Width 300
+            Get-ChildItem -LiteralPath "$env:APP\python" -Recurse -File | Select-Object -First 20 -ExpandProperty FullName
+            throw "uninstall left $env:APP\python"
+          }
+          if (Test-Path -LiteralPath (Join-Path ([Environment]::GetFolderPath('Programs')) 'Дубляж видео.lnk')) { throw "uninstall left the shortcut" }
+      - name: Logs
+        if: failure()
+        run: |
+          if (Test-Path "$env:RUNNER_TEMP\setup.log") { Get-Content "$env:RUNNER_TEMP\setup.log" | Select-String -NotMatch '^\S+ \S+ +(- |Dest filename|Time stamp|Installing the file|Successfully installed|-- File entry|Creating directory)' }
+          if (Test-Path "$env:RUNNER_TEMP\uninstall.log") { Get-Content "$env:RUNNER_TEMP\uninstall.log" | Select-String -NotMatch 'Deleting (file|directory)' }
+          if ($env:APP -and (Test-Path -LiteralPath "$env:APP\install.log")) { Get-Content -LiteralPath "$env:APP\install.log" -Tail 60 }
