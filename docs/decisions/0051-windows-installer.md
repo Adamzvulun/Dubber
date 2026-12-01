@@ -1,7 +1,6 @@
 # ADR-051 — A real Windows installer: Inno Setup, a bundled Python, updates from GitHub Releases
 
-- **Status:** Accepted (Adam, 2026-12-01, approved the researched best approach); the Windows spike (PLAN 5.1) can
-  still change it
+- **Status:** Accepted (Adam, 2026-12-01, approved the researched best approach); confirmed by the Windows spike (PLAN 5.1, PR #98)
 - **Date:** 2026-12-01
 
 ## Context

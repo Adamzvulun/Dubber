@@ -62,3 +62,9 @@ Silent install/uninstall without admin in a path with spaces and Cyrillic; no vi
 python-build-standalone relocated; faster-whisper, ctranslate2, onnxruntime, sherpa-onnx import; the VC++ runtime
 (app-local DLLs vs the redistributable, which asks for admin); the pywebview window; an update replacing app files
 while extras survive; shortcuts with the AppUserModelID; the Apps entry; what uninstall keeps (models, videos).
+
+## Spike result (PLAN 5.1, PR #98)
+Inno Setup (Chocolatey) compiled a script with RU/EN/HE wizard languages; `/VERYSILENT /CURRENTUSER` installed to
+`%LocalAppData%\Programs\…` without admin, ran a `runhidden` step, registered the HKCU uninstall entry (its
+DisplayName is "<AppName> version <x>") and the uninstall removed the installed files (files a `[Run]` step creates are not tracked; poll for the folder
+instead of sleeping in the real installer's test). ADR-051 confirmed.
