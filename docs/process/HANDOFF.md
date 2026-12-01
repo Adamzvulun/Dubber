@@ -4,6 +4,23 @@ How to use this file: at the end of a session, add a numbered item at the top of
 
 - **Latest:** 2026-11-30: the factory kit added to Dubber (ADR-046).
 
+## /away 2026-12-01 (2): PLAN Phase 5, Dubber as a real desktop app (epic #82)
+
+Session start: graphify 0.9.108, graph fresh, ponytail on, 12 tasks since retro → retro 2 run (proposals #6–#9).
+Adam: MIT licence, no code signing, go on Phase 5 (ADR-050 window, ADR-051 installer).
+
+### Decisions while Adam was away
+1. **Copyright holder in LICENSE: "Adamzvulun and the Dubber contributors"** (the public handle, no personal name; the
+   repo is public). Undo: edit `LICENSE`.
+2. **pyproject keeps `license = { text = "MIT" }`** instead of the SPDX string: the string needs setuptools ≥ 77 and the
+   self-update reinstalls with each PC's older setuptools (reviewer). Undo: switch once Phase 5's bundled Python ships.
+3. **All work on the session branch `claude/practical-cannon-rtnycf`**, one PR at a time (the environment allows pushes
+   only there). Undo: n/a.
+4. **The spike's Windows CI job is a new workflow (`desktop-spike.yml`)** that runs only on PRs touching `tools/spike/`:
+   PLAN 5.1 names it; it changes no existing CI rule. It goes away with the spike. Undo: delete the file.
+5. **Retro 2:** small proposals #7–#9 applied; #6 (review wording in CLAUDE.md) waits for Adam — the rule itself is
+   already followed from now on.
+
 ## /away 2026-12-01: PLAN Phase 3, the app in the website's look (epic #44)
 
 Session start: graphify 0.9.108, graph fresh, ponytail on, 8 tasks since retro (no retro due).
