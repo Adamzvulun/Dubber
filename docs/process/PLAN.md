@@ -174,10 +174,12 @@ researched approach (2026-12-01): MIT licence, no code signing.
 - **Done when:** CI builds it, installs silently (spaces + Cyrillic path), starts Dubber in its window, uninstalls.
 - Done in PR #101 (`installer/`, `installer.yml`). "Uninstall asks about the videos" moves to 5.5, when the videos
   leave the program folder.
-### ☐ 5.5 (#91) · User data out of the program folder + migrating existing installs (builder, sonnet/high; after 5.2)
+### ☑ 5.5 (#91) · User data out of the program folder + migrating existing installs (builder, sonnet/high; after 5.2)
 - Videos → `Videos\Dubber`; settings, cache, models → `%LocalAppData%\Dubber`; a one-time, repeat-safe migration of
   the `Start Dubber.cmd` layout (never lose a video or a setting).
 - **Done when:** tests with fake folders (partial, repeated runs); Windows CI migrates an old-layout install.
+- Done in PR #103 (`dubber/migrate.py`, ADR-051 addendum). Uninstall never deletes videos; it asks about settings and
+  cache (provisional, Adam away).
 ### ☐ 5.6 (#92) · Updates from GitHub Releases instead of `main` (builder, sonnet/high; after 5.4, 5.5)
 - The latest Release's app files with a SHA-256; hidden pip only when pins change; a new runtime → the new
   `DubberSetup.exe` run silently; extras survive.

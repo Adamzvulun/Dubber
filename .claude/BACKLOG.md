@@ -6,11 +6,12 @@ to them. "status" summarizes this file; "next" takes the top item of Next.
 ## In progress
 
 ## Next
-- PLAN Phase 5 (epic #82) Dubber as a real desktop app (ADR-050, ADR-051). Done: 5.1, 5.2, 5.3, 5.4 (#101), 5.7, 5.10.
-  Next: 5.5, 5.6, 5.8, 5.9, 5.11.
+- PLAN Phase 5 (epic #82) Dubber as a real desktop app (ADR-050, ADR-051). Done: 5.1, 5.2, 5.3, 5.4 (#101), 5.5 (#103), 5.7, 5.10.
+  Next: 5.6, 5.8, 5.9, 5.11.
 - PLAN 1.2 (#25) «Оригинал»: one-word lines, the American accent (after Adam's re-dub report).
 
 ## Waiting for Adam
+- Phase 5 provisional: uninstall keeps the videos and asks only about settings/cache (ADR-051 addendum).
 - Vercel: add dev.ledubber.com as a branch domain for `dev` (ADR-049).
 - PLAN 1.1 (#24): try 0.13.0's voice removal on the RTX 5060 Ti and report the step time.
 - PLAN 1.2 (#25): the re-dub report (`timing.json`, `check.json`, the window lines).
