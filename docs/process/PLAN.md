@@ -136,7 +136,7 @@ Adam, 2026-12-01: "You CAN rebuild if needed (I think some is necessary)". Audit
 
 ### ☑ 4.1 (#62) · Phone header fits in Russian (orchestrator inline)
 - **Done when:** no header overflow 320–414 px RU + EN; every page's scrollWidth = viewport; axe 0.
-### ☐ 4.2 (#63) · What's new: the new version, earlier ones folded (orchestrator inline)
+### ☑ 4.2 (#63) · What's new: the new version, earlier ones folded (orchestrator inline)
 - **Done when:** only the newest unseen version is open; skipped versions behind a disclosure; RU + EN strings; axe 0.
 ### ☐ 4.3 (#64) · Settings: section index beside the panels (builder, sonnet)
 - **Done when:** wide screens show a sticky index of the panel headings that marks the panel in view; phones keep one

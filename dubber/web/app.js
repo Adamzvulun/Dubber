@@ -1157,10 +1157,12 @@ function renderNews() {
   box.hidden = !news.length;
   if (!news.length) return;
   $("#news-title").textContent = t("news.title", news[0].version);
-  $("#news-list").replaceChildren(...news.flatMap((entry, i) => [
-    i ? el("h3", { text: t("news.version", entry.version) }) : null,
-    el("ul", {}, ...(entry[uiLang] || entry.ru).map((line) => el("li", { text: line }))),
-  ].filter(Boolean)));
+  const list = (entry) => el("ul", {}, ...(entry[uiLang] || entry.ru).map((line) => el("li", { text: line })));
+  const [latest, ...earlier] = news;
+  // Only the newest version is open; versions skipped in between fold away, so the card stays short.
+  $("#news-list").replaceChildren(list(latest), ...(earlier.length ? [el("details", { class: "news__more" },
+    el("summary", { text: t("news.earlier", earlier.length) }),
+    ...earlier.flatMap((entry) => [el("h3", { text: t("news.version", entry.version) }), list(entry)]))] : []));
 }
 
 /* ---------- new version (the program also updates itself at start, see dubber/update.py) ---------- */
