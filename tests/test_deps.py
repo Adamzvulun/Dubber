@@ -1,3 +1,5 @@
+import sys
+
 from dubber import deps
 
 
@@ -60,3 +62,16 @@ def test_browser_impersonation_is_available():
         from yt_dlp.networking.impersonate import ImpersonateTarget
 
         assert ydl._impersonate_target_available(ImpersonateTarget("chrome"))
+
+
+def test_entries_with_a_false_environment_marker_are_skipped(tmp_path):
+    pyproject = tmp_path / "pyproject.toml"
+    pyproject.write_text('[project]\ndependencies = [\n    "numpy>=1.24",\n'
+                         '    "winonly>=1; sys_platform == \'win32\'",\n'
+                         '    "linuxonly>=1; sys_platform == \'linux\'",\n]\n',
+                         encoding="utf-8")
+    names = [n for n, _ in deps.requirements(pyproject)]
+    assert "numpy" in names
+    assert ("winonly" in names) == (sys.platform == "win32")
+    assert ("linuxonly" in names) == (sys.platform == "linux")
+

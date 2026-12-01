@@ -26,6 +26,7 @@ dependencies = [
     "uvicorn>=0.29",
     "anthropic>=1.0",  # Claude translation (paid, opt-in: used only when a key is entered in the settings)
     "segno>=1.6",  # the QR code that connects a phone (Settings → «Телефон»; pure Python)
+    "pywebview>=6.2; sys_platform == 'win32'",  # the desktop window around the website (window.py, ADR-050)
     "sherpa-onnx>=1.12",  # who says each line: voice prints for the original voice (speakers.py, ADR-038)
 ]
 

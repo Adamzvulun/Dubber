@@ -65,7 +65,7 @@ from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from . import __version__, clone, download, eta, gpu, languages, phone, pipeline, sites, translate, update
+from . import __version__, clone, download, eta, gpu, languages, phone, pipeline, sites, translate, update, window
 from .config import Settings, load_settings, save_env
 from .download import is_url
 
@@ -1004,7 +1004,7 @@ def main() -> int:
         return _start_new_version(open_browser)
     if command := shortcut_command():
         threading.Thread(target=_make_shortcut, args=(command,), daemon=True).start()
-    if open_browser:
+    if open_browser and not window.wanted():  # in the window, `window.run` opens the page itself
         threading.Thread(target=_open_browser_when_ready, args=(url, host, port), daemon=True).start()
     print(f"«Дубляж» {__version__} работает: {url}  (не закрывайте это окно)")
     restarting = threading.Event()
@@ -1015,6 +1015,7 @@ def main() -> int:
     def restart() -> None:
         restarting.set()
         server.should_exit = True
+        window.close()  # the new version opens its own window
 
     if gpu.wanted():  # an NVIDIA card without its libraries: fetch them in the background (ADR-034, ADR-045)
         print("Готовлю видеокарту NVIDIA для быстрого распознавания речи и отделения голоса (один раз, около 3 ГБ, "
@@ -1027,13 +1028,26 @@ def main() -> int:
     server.config.app = create_app(settings, updater=updater, restart=restart,
                                    phone_bridge=phone_bridge if phone.enabled() else None)
     try:
-        server.run()
+        if window.wanted():
+            thread = threading.Thread(target=server.run)
+            try:
+                # shortcut: the window's data sits next to .env, outside the video caches in work/ (PLAN 5.5 moves it)
+                if not window.run(url, host, port, thread.start, lambda: setattr(server, "should_exit", True),
+                                  settings.env_file.parent):
+                    _open_browser_when_ready(url, host, port)
+                    while thread.is_alive():  # the browser path: serve until stopped; a timed join lets Ctrl+C in
+                        thread.join(0.5)
+            finally:  # Ctrl+C or any error must not leave the server running
+                server.should_exit = True
+                thread.join()
+        else:
+            server.run()
     finally:
         if server.config.app.state.phone is not None:
             server.config.app.state.phone.stop()  # closes the tunnel (cloudflared) with the program
     if restarting.is_set():
         print("Запускаю новую версию…", flush=True)
-        return _start_new_version(open_browser=False)
+        return _start_new_version(open_browser=window.wanted())  # a window needs the new version to open one
     return 0
 
 
