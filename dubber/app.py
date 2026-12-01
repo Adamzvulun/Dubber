@@ -729,6 +729,8 @@ def create_app(
     def busy_jobs() -> bool:
         return any(j.status in ("queued", "running") for j in jobs.jobs.values())
 
+    app.state.busy = busy_jobs  # the window asks before closing during a dub
+
     def refuse_while_dubbing() -> None:
         if busy_jobs():  # a running dub reads and writes its cache
             raise HTTPException(409, _detail("Дождитесь окончания озвучки, потом очистите кэш.",
@@ -1024,6 +1026,10 @@ def main() -> int:
     port = int(os.environ.get("DUBBER_PORT", "7860"))
     url = f"http://{host}:{port}"
     other = running_version(host, port)
+    if other is not None and window.wanted():  # a second start: bring the open window forward, no message
+        if not window.focus_existing():  # that Dubber runs in a browser
+            webbrowser.open(url)
+        return 0
     if other is not None:
         # Starting a new version while the old window is still open used to show the OLD page.
         which = f"версия {other}" if other else "старая версия"
@@ -1065,7 +1071,8 @@ def main() -> int:
             try:
                 # shortcut: the window's data sits next to .env, outside the video caches in work/ (PLAN 5.5 moves it)
                 if not window.run(url, host, port, thread.start, lambda: setattr(server, "should_exit", True),
-                                  settings.env_file.parent):
+                                  settings.env_file.parent,
+                                  busy=lambda: server.config.app.state.busy()):
                     _open_browser_when_ready(url, host, port)
                     while thread.is_alive():  # the browser path: serve until stopped; a timed join lets Ctrl+C in
                         thread.join(0.5)

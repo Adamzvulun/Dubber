@@ -73,7 +73,27 @@ def close() -> None:
             window.destroy()
 
 
-def run(url: str, host: str, port: int, serve, stop, data_dir: Path) -> bool:
+def focus_existing() -> bool:
+    """Bring the open Dubber window to the front (Windows). False if there is none or anything fails."""
+    try:
+        import ctypes
+
+        user32 = ctypes.windll.user32
+        hwnd = user32.FindWindowW(None, TITLE)
+        if not hwnd:
+            return False
+        user32.ShowWindow(hwnd, 9)  # SW_RESTORE
+        user32.SetForegroundWindow(hwnd)
+        return True
+    except Exception:
+        return False
+
+
+CLOSE_ASK = {"ru": "Идёт озвучка. Закрыть программу? Озвучка остановится.",
+             "en": "A dub is in progress. Close Dubber? The dub will stop."}
+
+
+def run(url: str, host: str, port: int, serve, stop, data_dir: Path, busy=lambda: False) -> bool:
     """Show Dubber in a window until it is closed, then call `stop`. `serve` starts the server (it must return at
     once). True if the window ran; False if it could not open (the server is still started)."""
     from .app import running_version
@@ -97,6 +117,15 @@ def run(url: str, host: str, port: int, serve, stop, data_dir: Path) -> bool:
                 _set_icon(window)
 
         def on_closing():
+            if busy():
+                lang = "ru"
+                with contextlib.suppress(Exception):  # the UI language lives in the page's localStorage
+                    lang = "en" if window.evaluate_js("localStorage.getItem('dubber.uiLang')") == "en" else "ru"
+                try:
+                    if not window.create_confirmation_dialog(TITLE, CLOSE_ASK[lang]):
+                        return False  # cancels the close
+                except Exception:  # a broken dialog must never trap the user in the window: close
+                    pass
             with contextlib.suppress(Exception):
                 data = {"width": window.width, "height": window.height}
                 geometry_file.write_text(json.dumps(data), encoding="utf-8")
