@@ -117,3 +117,7 @@ tools (price, privacy, local). **Never:** fake testimonials, invented user count
   text: cobalt as a table in its README ([cobalt](https://github.com/imputnet/cobalt)), Downie in the app
   ([Downie blog](https://blog.charliemonroe.net/downie-and-supported-sites/)). Real logos would need those approvals
   (Adam's call).
+
+### Logos in "Works with" (2026-12-01)
+
+Adam chose real logos over names alone. The glyphs come from [Simple Icons](https://simpleicons.org) 16.39.0 (CC0), drawn in one color and inlined as SVG symbols, so the page still makes no third-party requests. Each brand's guidelines (linked in Simple Icons' data) allow its plain one-color icon. The footer says the names and logos are their owners' trademarks and that Dubber is not affiliated. The brand names stay as text next to each glyph, for screen readers and recognition.

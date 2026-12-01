@@ -77,9 +77,11 @@ h1 { font-weight:600; font-size:clamp(40px, 7vw, 68px); line-height:1.02; letter
 /* the sites it downloads from, as plain names (their logos need each company's approval) */
 .works { margin-top:72px; }
 .works p { color:var(--mute); font-size:14px; }
-.works ul { list-style:none; margin:14px 0 0; padding:0; display:flex; flex-wrap:wrap; justify-content:center; align-items:baseline; gap:10px 36px; }
-.works li { font-weight:600; font-size:22px; letter-spacing:-.02em; color:var(--lead); }
+.works ul { list-style:none; margin:20px 0 0; padding:0; display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:16px 44px; }
+.works li { display:flex; align-items:center; gap:10px; font-weight:600; font-size:20px; letter-spacing:-.02em; color:var(--lead); }
+.works li svg { width:28px; height:28px; flex:none; fill:currentColor; color:var(--fg); }
 .works .works__file { font-weight:400; font-size:16px; letter-spacing:0; color:var(--mute); }
+.works .works__file svg { width:24px; height:24px; color:var(--mute); }
 main { padding-bottom:120px; }
 
 /* sections */
@@ -214,8 +216,9 @@ footer .brand { color:var(--fg); }
   .art svg { width:1300px; height:900px; }
   .hero { padding:110px 0 0; }
   .works { margin-top:56px; }
-  .works ul { gap:8px 24px; }
-  .works li { font-size:19px; }
+  .works ul { gap:14px 28px; }
+  .works li { font-size:17px; gap:8px; }
+  .works li svg { width:24px; height:24px; }
   main { padding-bottom:88px; }
   .tip { grid-template-columns:1fr; padding:20px; }
   footer .row { flex-direction:column; align-items:flex-start; }
