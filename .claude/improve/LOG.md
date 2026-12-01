@@ -2,7 +2,7 @@
 
 The orchestrator adds one row after every task (`.claude/CLAUDE.md`, Self-improvement). `retro` reads it, rolls the oldest rows into a summary past ~150, and adds a `**— retro N —**` row after each retro; the session-start line counts the task rows since the last one.
 
-**Result:** `first-pass` (reviewer passed first time) · `rework` (needed fixes after review or verification) · `failed` (abandoned or escalated) · `unreviewed` (no reviewer ran: CLAUDE.md step 5 was skipped, and the retro lists each one). **Cost:** subagent tokens / tool calls, as the Agent tool reports them; `inline` when the orchestrator did it alone.
+**Result:** `first-pass` (the reviewer passed it and no fix followed) · `rework` (any fix after review, a PASS with findings you then fixed included, or after verification) · `failed` (abandoned or escalated) · `unreviewed` (code or a workflow changed and no reviewer ran: CLAUDE.md step 5 was skipped, and the retro lists each one). **Cost:** tokens / tool calls of every subagent call, the reviewer's included, as the Agent tool reports them; `inline` only for the orchestrator's own share. A log row goes in its task's commit; the `improve:` prefix is only for applied proposals.
 
 | Date | Task | Agents (model/effort) | Result | Cost | Lesson |
 |------|------|-----------------------|--------|------|--------|

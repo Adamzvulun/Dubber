@@ -14,3 +14,8 @@ One entry per applied proposal, newest first. Each is its own commit `improve: <
 
 | Date | Proposal | Change | Commit | Metric expected to move | Verdict |
 |------|----------|--------|--------|-------------------------|---------|
+| 2026-12-01 | #5 | builder on opus only for a from-scratch design, with the reason logged | 256da37 | tokens per task down; first-time pass not lower; every builder-on-opus row gives a reason | pending |
+| 2026-12-01 | #4 | saved-data rule instead of the template's database/migration lines (architect rule reworded, not deleted) | 05238cf | prompt lines 0 net; no rework from an old library entry or setting failing to load | pending |
+| 2026-12-01 | #3 | builder screenshots at 390 and 1280 px with banners and bars showing | 244710b | no later fix of a layout bug the builder's screenshots should have shown | pending |
+| 2026-12-01 | #2 | drop the dead `npx vitest run` from reviewer, cleanup, ROSTER | aa3cf2b | prompt lines; no reviewer Lessons line about a blocked test command | pending |
+| 2026-12-01 | #1 | LOG result and cost columns defined to match git | 91d2e9e | logged first-time pass agrees with git; reviewer tokens on every reviewed row | pending |

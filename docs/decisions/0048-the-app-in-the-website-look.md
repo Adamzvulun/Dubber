@@ -1,6 +1,6 @@
 # ADR-048 — The app in the website's look
 
-- **Status:** Accepted (Adam asked for it, 2026-12-01; details decided while Adam was away, see HANDOFF)
+- **Status:** Accepted (Adam asked for it and confirmed the details, 2026-12-01)
 - **Date:** 2026-12-01
 
 ## Context
