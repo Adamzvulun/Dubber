@@ -80,7 +80,7 @@ def test_languages_point_at_each_other(lang):
     page = PAGES[lang]
     alternates = parse(page).alternates
     assert set(alternates) == {"en", "ru", "he", "x-default"}
-    base = "https://adamzvulun.github.io/Dubber/"
+    base = "https://ledubber.com/"
     for other, href in alternates.items():
         assert href.startswith(base), href  # search engines want hreflang URLs fully qualified
         target = (SITE / href.removeprefix(base) / "index.html").resolve()
@@ -91,7 +91,7 @@ def test_languages_point_at_each_other(lang):
 def test_download_button_and_version_slot(lang):
     text = PAGES[lang].read_text(encoding="utf-8")
     assert DOWNLOAD in text
-    assert "__VERSION__" in text  # filled in by .github/workflows/pages.yml at deploy
+    assert "__VERSION__" in text  # filled in by the build in vercel.json at deploy
 
 
 def test_fonts_in_the_stylesheet_exist():
@@ -103,7 +103,7 @@ def test_fonts_in_the_stylesheet_exist():
 
 
 def test_workflows_can_read_the_version():
-    """release.yml and pages.yml read the version with this pattern (grep -oP '__version__ = "\\K[^"]+')."""
+    """release.yml and vercel.json's build read the version with this pattern."""
     init = (SITE.parent / "dubber" / "__init__.py").read_text(encoding="utf-8")
     assert re.search(r'__version__ = "([^"]+)"', init)
 
@@ -140,7 +140,7 @@ def test_images_have_size_and_alt_and_one_h1(lang):
 @pytest.mark.parametrize("lang", PAGES)
 def test_social_preview(lang):
     meta = parse(PAGES[lang]).meta
-    assert meta["og:image"] == "https://adamzvulun.github.io/Dubber/og.png"
+    assert meta["og:image"] == "https://ledubber.com/og.png"
     assert (SITE / "og.png").is_file()
     assert meta["og:title"] and meta["og:description"] and meta["og:type"] == "website"
     assert meta["twitter:card"] == "summary_large_image"
@@ -149,6 +149,6 @@ def test_social_preview(lang):
 
 def test_sitemap_lists_the_three_pages():
     sitemap = (SITE / "sitemap.xml").read_text(encoding="utf-8")
-    base = "https://adamzvulun.github.io/Dubber/"
+    base = "https://ledubber.com/"
     assert all(f"<loc>{base}{path}</loc>" in sitemap for path in ("", "ru/", "he/"))
     assert f"Sitemap: {base}sitemap.xml" in (SITE / "robots.txt").read_text(encoding="utf-8")

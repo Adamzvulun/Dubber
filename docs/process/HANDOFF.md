@@ -49,7 +49,7 @@ Session start: graphify 0.9.108, graph fresh, ponytail on, 8 tasks since retro (
   #31 (`main`); Adam allowed Claude to merge both (2026-11-30).
 - Labels created (`type:*`, `prio:*`, `track:*`, `waiting:adam`); issues #24–#29 = PLAN tasks 1.1–1.6. Stale PR #12 closed.
 
-- The website is live at https://adamzvulun.github.io/Dubber/ (EN, `ru/`, `he/`); release v0.13.0 carries
+- The website is live at https://ledubber.com/ (Vercel, ADR-049; it was https://adamzvulun.github.io/Dubber/) (EN, `ru/`, `he/`); release v0.13.0 carries
   `Dubber.zip` (`release.yml`). `pages.yml` deploys via `workflow_run` after CI/Release on `main`, because the
   `github-pages` environment only allows the default branch (`dev`); Actions re-run/dispatch return 403 to Claude.
 
