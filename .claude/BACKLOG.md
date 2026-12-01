@@ -4,12 +4,13 @@ The orchestrator's short work list. **`docs/process/PLAN.md` stays the source of
 to them. "status" summarizes this file; "next" takes the top item of Next.
 
 ## In progress
-- Release 0.14.1 (PLAN Phase 4) — Adam approved merging releases (2026-12-01).
+- Website on Vercel with a custom domain (ADR-049): `vercel.json` done; then the domain's URLs in `site/`, retire `pages.yml`.
 
 ## Next
 - PLAN 1.2 (#25) «Оригинал»: one-word lines, the American accent (after Adam's re-dub report).
 
 ## Waiting for Adam
+- Vercel: import the repo, check the production branch is `main`, add the domain + DNS; tell Claude the domain.
 - PLAN 1.1 (#24): try 0.13.0's voice removal on the RTX 5060 Ti and report the step time.
 - PLAN 1.2 (#25): the re-dub report (`timing.json`, `check.json`, the window lines).
 - PLAN 1.3 (#26): Cloudflare account + 2 GitHub secrets + the workers.dev address (phone version).

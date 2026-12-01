@@ -4,7 +4,8 @@
 *.ps1 text eol=crlf
 *.ico binary
 graphify-out/graph.json merge=graphify
-# Design mockups (docs/design/) and the website (site/) are not part of the program: left out of Dubber.zip and of the
+# Design mockups (docs/design/) and the website (site/, vercel.json) are not part of the program: left out of Dubber.zip and of the
 # self-update download.
 docs/design/** export-ignore
 site/** export-ignore
+vercel.json export-ignore
