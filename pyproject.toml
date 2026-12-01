@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -8,6 +8,8 @@ version = "0.14.1"
 description = "Paste a YouTube link, get the video dubbed into Russian (plus subtitles and transcript)."
 readme = "README.md"
 requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
 dependencies = [
     # curl-cffi: requests that look like a real browser's. Without it TikTok and Instagram refuse every download
     # that has no login (yt-dlp issue 17074; ADR-032)

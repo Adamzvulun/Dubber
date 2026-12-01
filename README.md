@@ -640,3 +640,6 @@ with [`docs/process/STATUS.md`](docs/process/STATUS.md). Project docs: [`docs/pr
 
 ## Note
 For personal, educational use. Respect YouTube's terms and creators' rights; don't redistribute dubbed copies.
+
+## License
+[MIT](LICENSE). Optional parts Dubber downloads keep their own licences — notably the «Оригинал» voice model (OmniVoice), which is for non-commercial use only.
