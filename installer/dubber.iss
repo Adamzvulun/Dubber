@@ -369,7 +369,7 @@ var
   I: Integer;
   Prefix, Path: String;
 begin
-  Prefix := Lowercase(ExpandConstant('{app}\python\'));
+  Prefix := ExpandConstant('{app}\python\');
   Log('Stopping the pythons under ' + Prefix);
   try
     Locator := CreateOleObject('WbemScripting.SWbemLocator');
@@ -382,11 +382,14 @@ begin
       begin
         Path := P.ExecutablePath;
         Log('Found ' + Path);
-        if Pos(Prefix, Lowercase(Path)) = 1 then
+        // the exact path first: Lowercase alone did not match a Cyrillic folder in CI
+        if (Pos(Prefix, Path) = 1) or (Pos(Lowercase(Prefix), Lowercase(Path)) = 1) then
         begin
           Log('Stopping ' + Path);
           P.Terminate(0);
-        end;
+        end
+        else
+          Log(Format('Not ours (%d vs %d chars)', [Length(Path), Length(Prefix)]));
       end;
     end;
     Sleep(1000);  // let Windows release the files
