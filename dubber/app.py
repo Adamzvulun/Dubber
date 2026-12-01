@@ -1036,9 +1036,16 @@ def migrate_old_data(settings: Settings) -> Settings:
     for root in roots:
         _load_dotenv(root / ".env")  # setdefault: the new .env and real variables win
     settings = Settings()
-    for root in roots:
-        for message in migrate.migrate(root, settings):
-            print(message)
+    held = migrate.lock(settings.env_file.parent)
+    if held is None:
+        print("Другой запуск «Дубляжа» переносит данные; этот запуск их не трогает.", flush=True)
+        return settings
+    try:
+        for root in roots:
+            for message in migrate.migrate(root, settings):
+                print(message, flush=True)
+    finally:
+        held.unlink(missing_ok=True)
     return settings
 
 

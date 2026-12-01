@@ -84,9 +84,14 @@ jobs:
           $desktop = [Environment]::GetFolderPath('Desktop')
           $link = (New-Object -ComObject WScript.Shell).CreateShortcut("$desktop\old-dubber.lnk")  # ASCII name, renamed below
           $link.TargetPath = "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe"
-          $link.WorkingDirectory = $old
           $link.Save()
+          # WScript.Shell mangles Cyrillic (ADR-025): set the working folder through Shell.Application
+          $sl = (New-Object -ComObject Shell.Application).Namespace($desktop).ParseName('old-dubber.lnk').GetLink
+          $sl.WorkingDirectory = $old
+          $sl.Save()
           Rename-Item -LiteralPath "$desktop\old-dubber.lnk" 'Дубляж видео.lnk'
+          $back = (New-Object -ComObject Shell.Application).Namespace($desktop).ParseName('Дубляж видео.lnk').GetLink.WorkingDirectory
+          if ($back -ne $old) { throw "the test shortcut points to '$back', not '$old'" }
       - name: Silent per-user install into a path with spaces and Cyrillic
         run: |
           $app = Join-Path $env:LOCALAPPDATA 'Programs\Дубляж тест\Dubber app'
@@ -158,6 +163,6 @@ jobs:
       - name: Logs
         if: failure()
         run: |
-          if (Test-Path "$env:RUNNER_TEMP\setup.log") { Get-Content "$env:RUNNER_TEMP\setup.log" -Tail 80 }
+          if (Test-Path "$env:RUNNER_TEMP\setup.log") { Get-Content "$env:RUNNER_TEMP\setup.log" | Select-String -NotMatch '^\S+ \S+ +(- |Dest filename|Time stamp|Installing the file|Successfully installed|-- File entry|Creating directory)' }
           if (Test-Path "$env:RUNNER_TEMP\uninstall.log") { Get-Content "$env:RUNNER_TEMP\uninstall.log" | Select-String -NotMatch 'Deleting (file|directory)' }
           if ($env:APP -and (Test-Path -LiteralPath "$env:APP\install.log")) { Get-Content -LiteralPath "$env:APP\install.log" -Tail 60 }

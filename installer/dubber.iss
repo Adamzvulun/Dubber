@@ -358,6 +358,7 @@ begin
       Shell := CreateOleObject('Shell.Application');
       Item := Shell.Namespace(Places[I]).ParseName('{#ShortcutName}.lnk');
       Dir := RemoveBackslashUnlessRoot(Item.GetLink.WorkingDirectory);
+      Log('The old shortcut in ' + Places[I] + ' starts in ' + Dir);
       if FileExists(Dir + '\dubber\__init__.py') and (CompareText(Dir, ExpandConstant('{app}\app')) <> 0) then
       begin
         ForceDirectories(ExtractFileDir(Note));

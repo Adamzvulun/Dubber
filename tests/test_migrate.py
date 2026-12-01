@@ -1,3 +1,4 @@
+import os
 from pathlib import Path
 
 import pytest
@@ -137,7 +138,7 @@ def test_legacy_roots(env, monkeypatch):
     other.mkdir()
     (s.env_file.parent).mkdir()
     note = s.env_file.parent / "legacy-root.txt"
-    note.write_text(str(other), encoding="utf-8")
+    note.write_text("\ufeff" + str(other), encoding="utf-8")  # with the BOM Inno writes
     assert migrate.legacy_roots(s) == [config.PROJECT_ROOT]  # not a Dubber folder
     (other / "dubber").mkdir()
     (other / "dubber" / "__init__.py").write_text("")
@@ -154,6 +155,9 @@ def test_data_dirs(tmp_path, monkeypatch):
 
 
 def test_claude_key_in_old_env_survives_first_start(free, monkeypatch):
+    for name in ("ANTHROPIC_API_KEY", "DUBBER_WORK_DIR"):  # recorded, so monkeypatch removes what the old .env sets
+        monkeypatch.setenv(name, "x")
+        monkeypatch.delenv(name)
     old = free / "old"
     old.mkdir()
     (old / ".env").write_text("ANTHROPIC_API_KEY=sk-old\nDUBBER_WORK_DIR=" + str(free / "mine") + "\n")
@@ -162,4 +166,23 @@ def test_claude_key_in_old_env_survives_first_start(free, monkeypatch):
     assert settings.claude_key == "sk-old"
     assert settings.work_dir == free / "mine"
     assert (free / "data" / ".env").is_file() and not (old / ".env").exists()
-    monkeypatch.delenv("DUBBER_WORK_DIR")  # cleanup of what the old .env set
+
+
+def test_only_one_start_migrates_at_a_time(free, monkeypatch):
+    old = free / "old"
+    old.mkdir()
+    old_layout(old)
+    monkeypatch.setattr(migrate, "legacy_roots", lambda s: [old])
+    held = migrate.lock(free / "data")  # another start is moving files
+    app.migrate_old_data(Settings())
+    assert (old / "output" / "v1" / "video.mp4").is_file()  # untouched
+    held.unlink()
+    app.migrate_old_data(Settings())
+    assert (free / "videos" / "v1" / "video.mp4").is_file() and not (free / "data" / migrate.LOCK_NAME).exists()
+
+
+def test_a_stale_lock_from_a_crash_is_cleared(free):
+    held = migrate.lock(free / "data")
+    old_time = held.stat().st_mtime - migrate.STALE_LOCK - 1
+    os.utime(held, (old_time, old_time))
+    assert migrate.lock(free / "data") is not None

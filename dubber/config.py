@@ -1,4 +1,4 @@
-"""Settings, read from environment variables (or a `.env` file in the project root)."""
+"""Settings, from environment variables or a `.env` file (Windows: `%LocalAppData%\\Dubber`, else the project root)."""
 
 from __future__ import annotations
 

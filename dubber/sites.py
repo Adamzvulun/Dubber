@@ -3,7 +3,7 @@
 Instagram, and many Facebook and some TikTok videos, are shown only to a logged-in user. The user saves their
 browser's login for these sites as a cookies.txt file (Netscape format, e.g. with the "Get cookies.txt LOCALLY"
 extension in Chrome or Edge) and adds it on the Settings page. Only cookies of the supported sites are kept; the file
-stays on this computer (cookies.txt in the program folder, git-ignored) and is passed to yt-dlp (`download.base_opts`).
+stays on this computer (cookies.txt next to `.env`, `config.data_dirs`) and is passed to yt-dlp (`download.base_opts`).
 """
 
 from __future__ import annotations

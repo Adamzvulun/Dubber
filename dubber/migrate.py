@@ -6,8 +6,10 @@ nothing is overwritten, and nothing is deleted that wasn't moved. What can't mov
 
 from __future__ import annotations
 
+import contextlib
 import os
 import shutil
+import time
 from pathlib import Path
 
 from .config import PROJECT_ROOT, Settings
@@ -31,6 +33,8 @@ def _move_file(src: Path, dst: Path) -> None:
     copy never leaves a half video under the real name (the next run then retries)."""
     try:
         os.rename(src, dst)
+    except FileExistsError:
+        raise  # another start got there first: never overwrite
     except OSError:
         part = dst.with_name(dst.name + ".part")
         shutil.copy2(src, part)
@@ -65,6 +69,25 @@ def _move(src: Path, dst: Path, log: list[str]) -> None:
         log.append(f"Оставлено на месте (в новой папке уже есть): {src}")
     except OSError as err:
         log.append(f"Не удалось перенести {src}: {err}")
+
+
+LOCK_NAME = "migrate.lock"
+STALE_LOCK = 6 * 3600  # seconds; a lock this old is from a start that crashed
+
+
+def lock(data_dir: Path) -> Path | None:
+    """Only one Dubber migrates at a time: a second start during a long copy must not move the same files.
+    The lock file, or None if another start holds it."""
+    data_dir.mkdir(parents=True, exist_ok=True)
+    path = data_dir / LOCK_NAME
+    with contextlib.suppress(OSError):
+        if time.time() - path.stat().st_mtime > STALE_LOCK:
+            path.unlink()
+    try:
+        os.close(os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY))
+    except FileExistsError:
+        return None
+    return path
 
 
 def migrate(old_root: Path, settings: Settings) -> list[str]:
