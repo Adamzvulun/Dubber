@@ -64,6 +64,7 @@ def main() -> int:
                 time.sleep(0.2)
             result.update(window.evaluate_js(PROBE))
             result["engine"] = getattr(webview, "renderer", None) or getattr(webview.guilib, "renderer", "?")
+            time.sleep(5)  # WebView2 writes localStorage to disk lazily
         except Exception as exc:  # report, don't hang
             result["error"] = repr(exc)
         finally:

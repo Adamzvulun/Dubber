@@ -60,6 +60,7 @@ jobs:
           $store = Join-Path $env:RUNNER_TEMP 'webview-store'
           & $env:PY tools\spike\window_check.py "$env:RUNNER_TEMP\run1.json" $store
           & $env:PY tools\spike\window_check.py "$env:RUNNER_TEMP\run2.json" $store
+          Get-ChildItem $store -Recurse -Directory | Select-Object -First 15 | ForEach-Object { $_.FullName.Substring($store.Length) }
           $r = Get-Content "$env:RUNNER_TEMP\run2.json" | ConvertFrom-Json
           "### Python ${{ matrix.python }}`n``````json`n$(Get-Content "$env:RUNNER_TEMP\run2.json" -Raw)`n``````" | Out-File -Append -Encoding utf8 $env:GITHUB_STEP_SUMMARY
           if ($r.previous -ne 'kept') { throw "localStorage was not kept" }
