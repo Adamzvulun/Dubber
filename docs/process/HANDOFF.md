@@ -30,7 +30,8 @@ Session start: graphify 0.9.108, graph fresh, ponytail on, 8 tasks since retro (
 - QA: axe 0 on home, library, watch, settings (6 stub states), empty library, RU + EN, 360 + 1280; phone app at 390
   px (RU + EN) axe 0, no sideways scroll. Fixed in QA: the hero art covered the bottom of the phone bar / "What's new"
   card (it started 70 px above its view).
-- Waiting for Adam: the release PR `dev` → `main` (0.14.0, changelog RU + EN) — only Adam merges into `main`.
+- Waiting for Adam: release PR [#58](https://github.com/Adamzvulun/Dubber/pull/58) `dev` → `main` (0.14.0) — only Adam merges into `main`.
+- Retro 1 ran (`.claude/improve/PROPOSALS.md`): #1–#4 are small and not applied yet (next session, `/improve <n>`; reviewer notes on #4: keep the architect's saved-data compatibility rule); #5 (builder on sonnet by default) needs Adam.
 
 ## State right now
 1. 2026-11-30: the factory kit ([Adamzvulun/setup](https://github.com/Adamzvulun/setup)) added on
