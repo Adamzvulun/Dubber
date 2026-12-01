@@ -164,7 +164,7 @@ b { font-weight:600; }
 .tip .ico { margin:2px 0 0; color:var(--coral); }
 .tip p { color:var(--mute); font-size:15px; margin-top:8px; }
 
-/* requirements and questions */
+/* requirements and FAQ */
 .cols { display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1.4fr); gap:64px; }
 .cols h2 { font-size:28px; margin-bottom:24px; }
 dl { margin:0; display:grid; grid-template-columns:auto 1fr; gap:0 24px; }
