@@ -202,9 +202,12 @@ researched approach (2026-12-01): MIT licence, no code signing.
   Dubber opens in its window; STATUS, DESIGN.
 ### ☑ 5.10 (#94) · Licence (orchestrator inline)
 - Adam: **MIT**, **no signing** (2026-12-01). `LICENSE` added; signing can be revisited (ADR-051).
-### ☐ 5.11 (#89) · QA and release 0.15.0 (tester, sonnet/medium → reviewer, sonnet/high; Adam tests on his PC)
+### ◐ 5.11 (#89) · QA and release 0.15.0 (tester, sonnet/medium → reviewer, sonnet/high; Adam tests on his PC)
 - Windows CI end to end; Adam: install from the site, the window, pin to taskbar, a real dub, play, download, the
   phone connects, an update, uninstall. Changelog RU + EN, version bump, release.
+- Done (Claude): Windows CI green end to end on every Phase 5 PR (installer, install, clean-pc); `tools/spike/` and
+  `desktop-spike.yml` deleted; 0.15.0 bump + RU/EN changelog; release PR `dev` → `main` open. Left for Adam: merge
+  the release PR, check the release's assets, the on-PC checklist (STATUS "Not verified yet").
 
 **Order:** 5.1 → (5.2 ∥ 5.4) → (5.3 ∥ 5.5 ∥ 5.7) → 5.6 → 5.8 → 5.9 → 5.11.
 **Costs, data, lock-in:** free (pywebview BSD, Inno Setup free, python-build-standalone, WebView2 from Microsoft).

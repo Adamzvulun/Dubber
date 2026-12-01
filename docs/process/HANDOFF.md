@@ -44,6 +44,11 @@ Adam: MIT licence, no code signing, go on Phase 5 (ADR-050 window, ADR-051 insta
     after the full Windows install/update/uninstall test passes; `Dubber.zip` stays one more release. The site buttons
     point at `DubberSetup.exe` (on dev.ledubber.com they 404 until 0.15.0 is released). Undo: `release.yml`, `site/`.
 
+16. **Guides (5.9) quote each language's own setup labels** ("Launch Dubber", «הפעל את Dubber») and say a browser tab
+    is fine when the window can't open. Undo: `README.md`, `site/`.
+17. **QA and release (5.11):** spike deleted; 0.15.0 bumped with RU/EN notes; the release PR into `main` is left open
+    for Adam (/away never merges into `main`). No second retro this run (one per /away). Undo: close the release PR.
+
 **Known intermittent (CI):** `windows-install.yml` "phone" step — Cloudflare's free quick tunnel sometimes doesn't
 start on the runner ("the tunnel did not start"; twice on 2026-12-01, passed on the next run). An outside service, not
 our code; if it keeps happening, retry the tunnel start in that step.

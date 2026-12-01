@@ -1,4 +1,20 @@
 {
+  "0.15.0": {
+    "ru": [
+      "«Дубляж видео» теперь открывается в своём окне, как обычная программа, а не во вкладке браузера. Если окно не может открыться, программа откроется в браузере, как раньше.",
+      "Новая установка — файл DubberSetup.exe на сайте: обычный установщик Windows, без чёрного окна командной строки. Программу, установленную так, можно удалить в «Параметры» → «Приложения».",
+      "Видео теперь лежат в папке «Видео» → «Dubber», а настройки и кэш — в %LocalAppData%\\Dubber. Программа сама переносит их туда при первом запуске, ничего не удаляется.",
+      "Если закрыть окно во время озвучки, программа сначала спросит. Повторный запуск просто показывает уже открытое окно.",
+      "Обновления теперь приходят как готовые версии и проверяются перед установкой."
+    ],
+    "en": [
+      "Dubber now opens in its own window, like any other program, not in a browser tab. If the window can't open, it opens in the browser as before.",
+      "A new way to install: DubberSetup.exe on the website, a regular Windows setup with no black command window. A copy installed this way is uninstalled in Settings → Apps.",
+      "Videos now live in Videos → Dubber, settings and cache in %LocalAppData%\\Dubber. Dubber moves them there by itself on the first start; nothing is deleted.",
+      "Closing the window during a dub asks first. Starting Dubber again just brings the open window to the front.",
+      "Updates now arrive as published versions and are checked before they are installed."
+    ]
+  },
   "0.14.1": {
     "ru": [
       "На телефоне верхняя панель больше не вылезает за край экрана: вместо RU / EN там одна кнопка — язык, на который можно переключиться.",
