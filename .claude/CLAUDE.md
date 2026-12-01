@@ -174,7 +174,7 @@ node tools/phone_dev.mjs 7871                                  # local Cloudflar
 - `tests/` — unit tests per stage; network stages are mocked.
 - `docs/` — `process/` (STATUS — start here, PLAN, ROADMAP, PROGRESS, HANDOFF, WORKFLOW, retros), `decisions/` (one
   file per ADR), `research/`, `discovery/`, DESIGN, SKILLS, README.ru (ADR-046).
-- `work/<id>/` — per-video cache (git-ignored). `output/<id>/` — finished video + subtitles + transcripts + `meta.json`
+- `work/<id>/` — per-video cache (git-ignored; Windows: `%LocalAppData%\Dubber\work`, videos in `Videos\Dubber`). `output/<id>/` — finished video + subtitles + transcripts + `meta.json`
   + `thumbnail.jpg` + `segments.json`; the website library reads this folder (git-ignored).
 
 ### Gotchas (details in `docs/process/STATUS.md`)

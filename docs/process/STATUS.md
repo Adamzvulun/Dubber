@@ -51,6 +51,9 @@ measured in RESEARCH "The English accent…"). Adam didn't like the accent chang
 (ADR-044); the accent stays an open problem. One-word lines: fine with a clean reference (one seed).
 
 ## Where things are
+- **Data locations (Windows, ADR-051, PLAN 5.5):** videos in `<Videos>\Dubber`; `.env`, `glossary.txt`, `cookies.txt`,
+  `work\`, `window.json`, `webview\`, `dubber.log` in `%LocalAppData%\Dubber`. `dubber/migrate.py` moves them from
+  the old program folder (and the folder in `legacy-root.txt`) at start. Linux/macOS: the project folder.
 - **Git:** `main` = stable and **shipped** (PCs self-update from it; every release bumps the version and adds a
   `dubber/changelog.json` entry). Code changes: a branch + PR into `main`; CI (`CI` lint + tests, and `Windows install`
   when scripts/assets/app change) must be green; **Adam reviews and merges**. Use the branch your session's system
