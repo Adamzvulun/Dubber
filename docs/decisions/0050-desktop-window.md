@@ -30,5 +30,7 @@ today — a start never fails because of the window (like ADR-034).
   settings in `.env` are unchanged).
 - Closing the window stops Dubber (and the phone link), as closing the black window does today; a running dub asks
   first.
+- A second start brings the open window to the front and exits, even when the open copy is an older version
+  (a new version waits until that window is closed; updates restart the program themselves).
 - `DUBBER_BROWSER` (any value) skips the window and opens the browser as before: the escape hatch if the window ever breaks.
 - Reversible: the browser path stays as the fallback; removing the window is removing one module and a dependency.

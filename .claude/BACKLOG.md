@@ -6,8 +6,8 @@ to them. "status" summarizes this file; "next" takes the top item of Next.
 ## In progress
 
 ## Next
-- PLAN Phase 5 (epic #82) Dubber as a real desktop app (ADR-050, ADR-051). Done: 5.1, 5.2, 5.4 (#101), 5.7, 5.10.
-  Next: 5.3 (#85, built and reviewed, its PR after #101), then 5.5, 5.6, 5.8, 5.9, 5.11.
+- PLAN Phase 5 (epic #82) Dubber as a real desktop app (ADR-050, ADR-051). Done: 5.1, 5.2, 5.3, 5.4 (#101), 5.7, 5.10.
+  Next: 5.5, 5.6, 5.8, 5.9, 5.11.
 - PLAN 1.2 (#25) «Оригинал»: one-word lines, the American accent (after Adam's re-dub report).
 
 ## Waiting for Adam

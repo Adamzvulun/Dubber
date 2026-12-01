@@ -161,10 +161,12 @@ researched approach (2026-12-01): MIT licence, no code signing.
 - Server thread + window on the main thread; a "Starting…/Updating…" screen; persistent storage; downloads; outside
   links in the browser; size/position remembered; AppUserModelID + icon; any window error → the browser.
 - **Done when:** unit tests with a fake `webview`; full local checks; the Windows CI job opens the window.
-### ☐ 5.3 (#85) · Lifecycle: close, update, second start (builder, sonnet/high; after 5.2)
+### ☑ 5.3 (#85) · Lifecycle: close, update, second start (builder, sonnet/high; after 5.2)
 - Closing during a dub asks first (RU/EN); closing stops the server and the phone tunnel; an update restarts into the
   window; a second start brings the open window to the front.
 - **Done when:** tests for each path; no python process left after closing (Windows CI).
+- Done (tests for each path, fakes for pywebview). "No python left after closing" on real Windows moves to 5.11's QA
+  (closing the real window from CI needs a UI driver); the installer CI already proves the uninstall stops it.
 ### ☑ 5.4 (#86) · Installer: `DubberSetup.exe` with Inno Setup (builder, opus/high — from-scratch design; after 5.1)
 - Wizard RU/EN/HE; `%LocalAppData%\Programs\Dubber`; bundled Python; a progress page that downloads ffmpeg and the
   components hidden (retry); VC++ runtime; WebView2 if missing; shortcuts with `Dubber.App`; Apps entry; uninstall

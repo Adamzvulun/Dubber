@@ -3,6 +3,7 @@ import sys
 import threading
 import time
 import types
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
@@ -40,7 +41,16 @@ class FakeWindow:
 
     def __init__(self):
         self.loaded = []
+        self.answer, self.asked, self.lang, self.js = True, [], "ru", []
         self.events = types.SimpleNamespace(shown=_Event(), closing=_Event())
+
+    def create_confirmation_dialog(self, title, message):
+        self.asked.append((title, message))
+        return self.answer
+
+    def evaluate_js(self, code):
+        self.js.append(code)
+        return self.lang
 
     def load_url(self, url):
         self.loaded.append(url)
@@ -77,7 +87,9 @@ def fake_webview(monkeypatch, *, shown=True, create_error=None, versions=()):
         func()
         if shown:
             mod.win.events.shown.fire()
-        mod.win.events.closing.fire()
+        before = len(mod.win.js)
+        mod.closed = [h() for h in mod.win.events.closing.handlers]
+        mod.js_in_closing = mod.win.js[before:]
 
     mod.create_window, mod.start = create_window, start
     monkeypatch.setitem(sys.modules, "webview", mod)
@@ -197,7 +209,7 @@ def _main_with_window(monkeypatch, tmp_path, run_result, restart=False):
     monkeypatch.setattr(app, "_open_browser_when_ready", open_browser)
     monkeypatch.setattr(app, "_start_new_version", lambda open_browser: seen["started"].append(open_browser) or 0)
 
-    def fake_run(url, host, port, serve, stop, data_dir):
+    def fake_run(url, host, port, serve, stop, data_dir, busy=None):
         seen["run_args"] = data_dir
         serve()
         return run_result
@@ -225,3 +237,72 @@ def test_main_does_not_open_the_browser_when_the_window_ran(monkeypatch, tmp_pat
 def test_a_restart_in_window_mode_opens_a_new_window(monkeypatch, tmp_path):
     seen, _ = _main_with_window(monkeypatch, tmp_path, run_result=True, restart=True)
     assert seen["started"] == [True]
+
+
+def _closing(monkeypatch, tmp_path, busy, answer=True, lang="ru"):
+    mod = fake_webview(monkeypatch)
+    mod.win.answer, mod.win.lang = answer, lang
+    calls = []
+    window.run("u", "h", 1, lambda: None, lambda: calls.append("stop"), tmp_path, busy=busy)
+    assert mod.js_in_closing == []  # evaluate_js on the UI thread while closing would hang the window
+    return mod, calls
+
+
+def test_closing_during_a_dub_and_saying_no_cancels_the_close(monkeypatch, tmp_path):
+    mod, calls = _closing(monkeypatch, tmp_path, lambda: True, answer=False)
+    assert mod.closed == [False] and mod.win.asked == [("Дубляж видео", window.CLOSE_ASK["ru"])]
+    assert not (tmp_path / "window.json").exists()  # the size is saved only when the close proceeds
+
+
+def test_closing_during_a_dub_and_saying_yes_closes_and_stops(monkeypatch, tmp_path):
+    mod, calls = _closing(monkeypatch, tmp_path, lambda: True, lang="en")
+    assert mod.closed == [None] and mod.win.asked[0][1] == window.CLOSE_ASK["en"]
+    assert calls == ["stop"] and (tmp_path / "window.json").exists()
+
+
+def test_a_busy_check_that_fails_closes_without_asking(monkeypatch, tmp_path):
+    mod, calls = _closing(monkeypatch, tmp_path, lambda: 1 / 0)
+    assert mod.win.asked == [] and mod.closed == [None] and calls == ["stop"]
+
+
+def test_a_broken_dialog_never_traps_the_user(monkeypatch, tmp_path):
+    mod = fake_webview(monkeypatch)
+
+    def broken(*_):
+        raise RuntimeError("dialog failed")
+
+    mod.win.create_confirmation_dialog = broken
+    calls = []
+    window.run("u", "h", 1, lambda: None, lambda: calls.append("stop"), tmp_path, busy=lambda: True)
+    assert mod.closed == [None] and calls == ["stop"]
+
+
+def test_closing_when_idle_asks_nothing(monkeypatch, tmp_path):
+    mod, _ = _closing(monkeypatch, tmp_path, lambda: False)
+    assert mod.win.asked == [] and mod.closed == [None]
+
+
+def test_focus_existing_is_false_without_windows_api():
+    assert window.focus_existing() is False  # no ctypes.windll on Linux
+
+
+def _second_start(monkeypatch, focused, wanted=True):
+    from dubber import app
+
+    opened = []
+    monkeypatch.setattr(app, "load_settings", lambda: SimpleNamespace(env_file=Path("/x/.env")))
+    monkeypatch.setattr(app, "running_version", lambda *a, **k: __version__)
+    monkeypatch.setattr(app.window, "wanted", lambda *a, **k: wanted)
+    monkeypatch.setattr(app.window, "focus_existing", lambda: focused)
+    monkeypatch.setattr(app.webbrowser, "open", opened.append)
+    return app, opened
+
+
+def test_second_start_focuses_the_open_window(monkeypatch):
+    app, opened = _second_start(monkeypatch, True)
+    assert app.main() == 0 and opened == []
+
+
+def test_second_start_without_a_window_opens_the_browser(monkeypatch):
+    app, opened = _second_start(monkeypatch, False)
+    assert app.main() == 0 and opened == ["http://127.0.0.1:7860"]
