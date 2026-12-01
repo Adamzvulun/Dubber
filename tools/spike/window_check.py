@@ -51,7 +51,7 @@ def main() -> int:
     shell32.GetCurrentProcessExplicitAppUserModelID(ctypes.byref(got))
     result["aumid"] = got.value
 
-    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Page)
+    server = http.server.ThreadingHTTPServer(("127.0.0.1", 8765), Page)  # fixed, like Dubber: storage is per origin
     threading.Thread(target=server.serve_forever, daemon=True).start()
     webview.settings["ALLOW_DOWNLOADS"] = True
     window = webview.create_window("Dubber spike", f"http://127.0.0.1:{server.server_address[1]}/")
