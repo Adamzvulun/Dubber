@@ -1,0 +1,95 @@
+name: Desktop spike
+
+# Throwaway spike for PLAN 5.1 (#83): a pywebview window, a bundled python-build-standalone runtime and an Inno Setup
+# per-user install on a real Windows. Delete with the spike once ADR-050/051 are confirmed.
+on:
+  pull_request:
+    paths:
+      - "tools/spike/**"
+      - ".github/workflows/desktop-spike.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  window:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.10", "3.13", "3.14"]
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Bundled Python (python-build-standalone via uv), moved to a path with spaces and Cyrillic
+        run: |
+          python -m pip install -q uv
+          uv python install ${{ matrix.python }} --install-dir "$env:RUNNER_TEMP\pbs"
+          $src = Get-ChildItem "$env:RUNNER_TEMP\pbs" -Directory | Where-Object Name -like 'cpython-*' | Select-Object -First 1
+          $dest = Join-Path $env:LOCALAPPDATA 'Programs\Дубляж тест\python'
+          New-Item -ItemType Directory -Force (Split-Path $dest) | Out-Null
+          Move-Item $src.FullName $dest
+          "PY=$dest\python.exe" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
+          & "$dest\python.exe" -c "import sys; print(sys.version, sys.executable)"
+          if (Test-Path "$dest\Lib\EXTERNALLY-MANAGED") { "EXTERNALLY-MANAGED marker present" }
+      - name: pip install Dubber + pywebview into the bundled Python
+        run: |
+          & $env:PY -m pip install -q --break-system-packages --upgrade pip
+          & $env:PY -m pip install -q --break-system-packages . pywebview
+          if ($LASTEXITCODE -ne 0) { throw "pip failed" }
+          & $env:PY -m pip show pywebview pythonnet | Select-String '^(Name|Version)'
+      - name: Native packages import
+        run: |
+          & $env:PY -c "import faster_whisper, ctranslate2, onnxruntime, sherpa_onnx, webview, dubber.app; print('imports ok', ctranslate2.__version__, onnxruntime.__version__)"
+          if ($LASTEXITCODE -ne 0) { throw "imports failed" }
+          & $env:PY -m dubber.deps; if ($LASTEXITCODE -ne 0) { throw "dubber.deps failed" }
+      - name: VC++ runtime DLLs shipped by the runtime and the wheels
+        run: |
+          $root = Split-Path $env:PY
+          Get-ChildItem $root -Recurse -Include 'vcruntime140*.dll','msvcp140*.dll','concrt140.dll' | ForEach-Object { $_.FullName.Substring($root.Length) }
+      - name: The window, twice (localStorage must survive)
+        run: |
+          $store = Join-Path $env:RUNNER_TEMP 'webview-store'
+          & $env:PY tools\spike\window_check.py "$env:RUNNER_TEMP\run1.json" $store
+          & $env:PY tools\spike\window_check.py "$env:RUNNER_TEMP\run2.json" $store
+          $r = Get-Content "$env:RUNNER_TEMP\run2.json" | ConvertFrom-Json
+          "### Python ${{ matrix.python }}`n``````json`n$(Get-Content "$env:RUNNER_TEMP\run2.json" -Raw)`n``````" | Out-File -Append -Encoding utf8 $env:GITHUB_STEP_SUMMARY
+          if ($r.previous -ne 'kept') { throw "localStorage was not kept" }
+          if (-not $r.h264) { throw "no H.264" }
+          if ($r.aumid -ne 'Dubber.App') { throw "AppUserModelID not set" }
+
+  installer:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+      - name: Inno Setup
+        run: |
+          choco install innosetup -y --no-progress
+          $iscc = Get-ChildItem 'C:\Program Files*\Inno Setup*\ISCC.exe' | Select-Object -First 1
+          & $iscc.FullName /Q tools\spike\setup.iss
+          if ($LASTEXITCODE -ne 0) { throw "iscc failed" }
+          & $iscc.FullName 2>&1 | Select-Object -First 2
+      - name: Silent per-user install, hidden step, uninstall entry, uninstall
+        run: |
+          $p = Start-Process tools\spike\Output\DubberSpikeSetup.exe -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/CURRENTUSER',"/LOG=$env:RUNNER_TEMP\setup.log" -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "setup exit $($p.ExitCode)" }
+          $app = Join-Path $env:LOCALAPPDATA 'Programs\DubberSpike'
+          if (-not (Test-Path "$app\window_check.py")) { Get-Content "$env:RUNNER_TEMP\setup.log" -Tail 30; throw "not installed per-user" }
+          if (-not (Test-Path "$app\hidden.txt")) { throw "hidden step did not run" }
+          $key = Get-ChildItem 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall' | Where-Object { $_.GetValue('DisplayName') -eq 'Dubber Spike' }
+          if (-not $key) { throw "no uninstall entry in HKCU" }
+          "uninstall: $($key.GetValue('UninstallString'))"
+          $u = Start-Process "$app\unins000.exe" -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES' -Wait -PassThru
+          Start-Sleep -Seconds 3
+          if (Test-Path "$app\window_check.py") { throw "uninstall left files" }
+          "installer spike ok"
