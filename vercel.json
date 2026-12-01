@@ -1,0 +1,7 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "",
+  "buildCommand": "V=$(sed -n 's/^__version__ = \"\\(.*\\)\"$/\\1/p' dubber/__init__.py) && test -n \"$V\" && grep -rl __VERSION__ site | xargs sed -i \"s/__VERSION__/$V/g\" && ! grep -rq __VERSION__ site",
+  "outputDirectory": "site"
+}
