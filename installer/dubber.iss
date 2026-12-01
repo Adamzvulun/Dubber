@@ -370,6 +370,7 @@ var
   Prefix, Path: String;
 begin
   Prefix := Lowercase(ExpandConstant('{app}\python\'));
+  Log('Stopping the pythons under ' + Prefix);
   try
     Locator := CreateOleObject('WbemScripting.SWbemLocator');
     Service := Locator.ConnectServer('.', 'root\CIMV2');
@@ -380,6 +381,7 @@ begin
       if not VarIsNull(P.ExecutablePath) then
       begin
         Path := P.ExecutablePath;
+        Log('Found ' + Path);
         if Pos(Prefix, Lowercase(Path)) = 1 then
         begin
           Log('Stopping ' + Path);

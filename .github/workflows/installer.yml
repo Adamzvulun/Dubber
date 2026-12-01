@@ -125,14 +125,19 @@ jobs:
             try { $up = [bool](Invoke-RestMethod http://127.0.0.1:7860/api/version -TimeoutSec 5) } catch {}
           }
           if (-not $up) { throw "Dubber did not start before the uninstall" }
-          $u = Start-Process "$env:APP\unins000.exe" -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES' -Wait -PassThru
+          $u = Start-Process "$env:APP\unins000.exe" -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', "/LOG=`"$env:RUNNER_TEMP\uninstall.log`"" -Wait -PassThru
           if ($u.ExitCode -ne 0) { throw "uninstall exit $($u.ExitCode)" }
           # the uninstaller finishes in a copy of itself: wait for the folder to go
           for ($i = 0; $i -lt 30 -and (Test-Path -LiteralPath "$env:APP\python"); $i++) { Start-Sleep -Seconds 2 }
-          if (Test-Path -LiteralPath "$env:APP\python") { throw "uninstall left $env:APP\python" }
+          if (Test-Path -LiteralPath "$env:APP\python") {
+            Get-CimInstance Win32_Process -Filter "Name like 'python%'" | Format-Table ProcessId, ExecutablePath -AutoSize | Out-String -Width 300
+            Get-ChildItem -LiteralPath "$env:APP\python" -Recurse -File | Select-Object -First 20 -ExpandProperty FullName
+            throw "uninstall left $env:APP\python"
+          }
           if (Test-Path -LiteralPath (Join-Path ([Environment]::GetFolderPath('Programs')) 'Дубляж видео.lnk')) { throw "uninstall left the shortcut" }
       - name: Logs
         if: failure()
         run: |
           if (Test-Path "$env:RUNNER_TEMP\setup.log") { Get-Content "$env:RUNNER_TEMP\setup.log" -Tail 80 }
+          if (Test-Path "$env:RUNNER_TEMP\uninstall.log") { Get-Content "$env:RUNNER_TEMP\uninstall.log" -Tail 80 }
           if ($env:APP -and (Test-Path -LiteralPath "$env:APP\install.log")) { Get-Content -LiteralPath "$env:APP\install.log" -Tail 60 }
