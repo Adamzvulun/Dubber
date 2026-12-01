@@ -17,24 +17,28 @@ and clicking a line jumps the video there. Everything else stays quiet and disci
 The one deliberate motion moment: a red "live" light (like a studio's on-air lamp) pulses while a dub is in progress.
 
 ## Tokens
-| Token | Light | Dark | Use |
-|---|---|---|---|
-| `--bg` | `#F4F5F8` | `#0B111C` | page |
-| `--surface` | `#FFFFFF` | `#121A28` | cards, panels |
-| `--ink` | `#0D1B2E` | `#E8ECF3` | text |
-| `--ink-2` | `#4A5568` | `#9AA6B8` | secondary text |
-| `--line` | `#E3E6EC` | `#233047` | borders |
-| `--accent` | `#2F5BFF` | `#6E8BFF` | primary actions, focus, progress |
-| `--live` | `#E5484D` | `#FF6369` | "dubbing now" lamp only |
-| `--ok` | `#1F9D6B` | `#3CCB8F` | finished steps |
-| `--surface-2` | `#EEF0F5` | `#19233A` | segmented tracks, select, hover |
-| `--accent-soft` | `#E6ECFF` | `#1B2A55` | current transcript line |
-| `--danger` | `#C5303B` | `#FF6B75` | errors, delete |
+Dark only, the website's palette (ADR-048, `dubber/web/styles.css`). Contrast measured on `#07080A` / `#0E1014` /
+`#121419` (WCAG AA 4.5:1 for text).
 
-Type: **Onest** (UI and body; a modern grotesque with first-class Cyrillic) and **Unbounded** (wordmark and the
-main headline only). Scale 13 (step labels, badges) / 14 / 15 (meta, options) / 16 / 17 (body) / 20 / 24 (watch
-title) / 28 / 30–46 (fluid hero) px; tabular numbers for times. Radius by hierarchy: controls 12 px, cards and media
-14–16 px, the composer 20 px (the one hero surface), pills 999 px. Shadow: the composer only (the page's main tool).
+| Token | Value | Use |
+|---|---|---|
+| `--bg` | `#07080A` | page, input fill |
+| `--surface` | `#0E1014` | cards, panels (hairline border, no shadow) |
+| `--surface-2` | `#121419` | tiles, hover |
+| `--ink` | `#F4F5F7` | text |
+| `--ink-2` | `#9A9FA8` | secondary text (≥ 6.9:1) |
+| `--line` / `--line-2` | `#ffffff14` / `#ffffff22` | hairlines: panels / controls |
+| `--accent` | `#6C8CFF` | links, focus, switches and segmented "on", progress (≥ 6.0:1) |
+| `--accent-ink` | `#07080A` | text on `--accent` |
+| `--accent-soft` | `#2F5BFF26` | current transcript line |
+| `--live` | `#FF5A4E` | "dubbing now" lamp only |
+| `--ok` / `--danger` / `--warn` | `#3DD68C` / `#FF6B6B` / `#F5B84A` | finished, errors and delete, warnings (≥ 6.6:1) |
+
+Type: **Inter Tight** (UI, body, headings at 600 with tight tracking) and **JetBrains Mono** (`--mono`: durations,
+timecodes, upload percent, the version), self-hosted in `dubber/web/fonts/` (SIL OFL), nothing from Google. Scale 12
+(mono) / 13 / 14 / 15 / 16 / 17 (body) / 20 / 24 (watch title) / 28 / 30–46 (fluid hero) px. Buttons: primary a white
+pill with near-black text, secondary a hairline pill, danger red text and hairline. Radius: controls 12 px, cards 16
+px, pills 999 px.
 
 ## Layout
 ```
@@ -64,4 +68,4 @@ Left-aligned text throughout; content max width 1120 px.
 - Job cards are patched in place while polling (focus never jumps); stage changes are announced via a polite live
   region; the transcript is one tab stop (arrow keys move between lines).
 - Errors say what went wrong and what to do, in the interface's voice.
-- Visible keyboard focus, `prefers-reduced-motion` respected, automatic dark mode, works at 360 px width.
+- Visible keyboard focus, `prefers-reduced-motion` respected, always dark (ADR-048), works at 360 px width.

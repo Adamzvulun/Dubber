@@ -222,7 +222,7 @@ The work order is [PLAN.md](PLAN.md) (open tasks, in order, with what to ask Ada
   the image: `ls /opt/pw-browsers`).
 - **Network:** the environment needs these hosts allowed (or "Full" access): `youtube.com`, `*.youtube.com`,
   `*.googlevideo.com`, `*.ytimg.com`, `youtubei.googleapis.com`, `huggingface.co`, `*.huggingface.co`, `*.hf.co`,
-  `translate.googleapis.com`, `speech.platform.bing.com`. Fonts load from Google Fonts (optional).
+  `translate.googleapis.com`, `speech.platform.bing.com`. Fonts are self-hosted (ADR-048).
 - **Phone version without Cloudflare:** `python3 cloud/build.py`, `node tools/phone_dev.mjs 7871` (mailbox :8787 +
   "tunnel" :7872 adding Cf-Ray), then `STUB_MAILBOX=http://127.0.0.1:8787 STUB_TUNNEL=http://127.0.0.1:7872
   STUB_PULL=3 .venv/bin/python tools/stub_server.py DIR 7871`; the phone app is `/api/phone` → `pair_url`. Phone

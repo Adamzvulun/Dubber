@@ -110,6 +110,26 @@ Adam picked (2026-11-30): **A + C**, `adamzvulun.github.io/Dubber/` for now (a d
 signed installer. No visitor data collected; fonts self-hosted so no visitor IPs go to Google. Lock-in low: plain
 static files, movable to Cloudflare Pages.
 
+## Phase 3 — The app in the website's look (Adam, 2026-12-01; epic #44, [discovery 02](../discovery/02-app-redesign.md), ADR-048)
+
+Restyle `dubber/web/` to the website's tokens and components; dark only; self-hosted fonts; labels unchanged. One PR
+into `dev` per task, built while Adam is away (`/away`); the release PR waits for Adam.
+
+### ☑ 3.1 (#45) · Foundations: tokens, dark only, fonts, buttons and controls (builder, opus/high)
+- **Done when:** every view uses the new tokens; the page loads nothing from another site (test); the phone build
+  carries the fonts; full local checks pass.
+### ☐ 3.2 (#46) · Shell: floating header, footer, What's new, phone bar (builder, sonnet/high; after 3.1)
+- **Done when:** 360–1440 px without horizontal scroll; axe 0; labels unchanged.
+### ☐ 3.3 (#47) · Home: hero, dub form, job cards, recent videos (builder, sonnet/high; after 3.2)
+- **Done when:** every job state from the stub server checked at 360 and 1280; axe 0.
+### ☐ 3.4 (#48) · Library and watch pages (builder, sonnet/high; after 3.3)
+- **Done when:** screenshots at 360 and 1280; axe 0; transcript click and delete still work.
+### ☐ 3.5 (#49) · Settings, dialogs, empty states (builder, sonnet/high; after 3.4)
+- **Done when:** every settings state the stub can show checked; axe 0.
+### ☐ 3.6 (#50) · QA, DESIGN.md, release notes (tester, sonnet/medium → reviewer)
+- **Done when:** axe on every view RU + EN at 360 and 1280; phone mode at 390 px; DESIGN.md rewritten; changelog
+  drafted; release PR open for Adam.
+
 ## Phase 2 — Ideas not yet chosen (offer, don't build unasked)
 
 ### ☐ 2.1 · Voice speed control in the UI (ROADMAP M3)

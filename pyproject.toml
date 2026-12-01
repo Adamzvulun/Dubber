@@ -38,7 +38,7 @@ dubber-app = "dubber.app:main"
 include = ["dubber*"]
 
 [tool.setuptools.package-data]
-dubber = ["web/*", "assets/*", "changelog.json"]
+dubber = ["web/*", "web/*/*", "assets/*", "changelog.json"]
 
 [tool.ruff]
 line-length = 120
