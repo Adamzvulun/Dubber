@@ -621,6 +621,7 @@ only its last 4 characters are ever shown), the model, Claude on/off, and a glos
 | `ANTHROPIC_API_KEY` | – | enables Claude translation (paid, ~$0.09 per 10 min of speech on Opus 5.5) — normally entered on the website's **Settings** page, which saves it here |
 | `DUBBER_CLAUDE_MODEL` | `claude-opus-5-5` | `claude-opus-5-5`, `claude-sonnet-5-5` or `claude-haiku-5-5` (also on the Settings page) |
 | `DUBBER_COOKIES` | – | path to a `cookies.txt` exported from your browser, if YouTube says "confirm you're not a bot" |
+| `DUBBER_BROWSER` | – | set (to any value) to open Dubber in the browser instead of its own window (Windows) |
 | `DUBBER_LANG` | `ru` | default dub language (`ru en he uk es fr de it pt ar zh ja`) |
 | `DUBBER_KEEP_BACKGROUND` | `1` | `0` = only the dubbed voice, without the original sound underneath (also a switch on the website) |
 | `DUBBER_REMOVE_VOICE` | `0` | `1` = keep music and sounds under the dub but remove the speaker's voice (Demucs, ≈ +5 min per 10 min of video on 4 cores; also a switch on the website, CLI `--remove-voice`) |

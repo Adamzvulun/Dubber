@@ -1,0 +1,227 @@
+import json
+import sys
+import threading
+import time
+import types
+from types import SimpleNamespace
+
+import pytest
+
+from dubber import __version__, window
+
+
+def test_wanted_only_on_windows_without_browser_overrides():
+    assert window.wanted({}, "win32")
+    assert not window.wanted({}, "linux")
+    assert not window.wanted({"DUBBER_BROWSER": "1"}, "win32")
+    assert not window.wanted({"DUBBER_NO_BROWSER": "1"}, "win32")
+
+
+def test_geometry_defaults_valid_and_invalid(tmp_path):
+    f = tmp_path / "window.json"
+    default = {"width": 1280, "height": 860}
+    assert window.load_geometry(f) == default  # missing
+    f.write_text("{not json", encoding="utf-8")
+    assert window.load_geometry(f) == default  # corrupt
+    f.write_text("[1, 2]", encoding="utf-8")
+    assert window.load_geometry(f) == default  # wrong shape
+    f.write_text(json.dumps({"width": 1000, "height": 700, "x": 99999, "y": -5000}), encoding="utf-8")
+    assert window.load_geometry(f) == {"width": 1000, "height": 700}  # the position is never restored
+    f.write_text(json.dumps({"width": 300, "height": 200, "x": 1, "y": 1}), encoding="utf-8")
+    assert window.load_geometry(f) == default  # too small
+    f.write_text(json.dumps({"width": 20000, "height": "700"}), encoding="utf-8")
+    assert window.load_geometry(f) == default  # too big / not a number
+    f.write_text(json.dumps({"width": True, "height": 700}), encoding="utf-8")
+    assert window.load_geometry(f) == default
+
+
+class FakeWindow:
+    width, height, x, y = 1111, 777, 5, 6
+
+    def __init__(self):
+        self.loaded = []
+        self.events = types.SimpleNamespace(shown=_Event(), closing=_Event())
+
+    def load_url(self, url):
+        self.loaded.append(url)
+
+
+class _Event:
+    def __init__(self):
+        self.handlers = []
+
+    def __iadd__(self, handler):
+        self.handlers.append(handler)
+        return self
+
+    def fire(self):
+        for h in self.handlers:
+            h()
+
+
+def fake_webview(monkeypatch, *, shown=True, create_error=None, versions=()):
+    """A fake webview whose start() runs the loader func, then 'shows' and 'closes' the window."""
+    mod = types.ModuleType("webview")
+    mod.settings = {}
+    mod.win = FakeWindow()
+    mod.started = {}
+
+    def create_window(title, **kw):
+        if create_error:
+            raise create_error
+        mod.created = (title, kw)
+        return mod.win
+
+    def start(func, **kw):
+        mod.started = kw
+        func()
+        if shown:
+            mod.win.events.shown.fire()
+        mod.win.events.closing.fire()
+
+    mod.create_window, mod.start = create_window, start
+    monkeypatch.setitem(sys.modules, "webview", mod)
+    seq = iter(versions)
+    monkeypatch.setattr("dubber.app.running_version", lambda h, p, timeout=1: next(seq, __version__))
+    monkeypatch.setattr(window.time, "sleep", lambda s: None)
+    monkeypatch.setattr(window, "_set_app_id", lambda: None)
+    monkeypatch.setattr(window, "_set_icon", lambda w: None)
+    return mod
+
+
+def test_window_runs_loads_site_when_version_matches_saves_geometry_and_stops(monkeypatch, tmp_path):
+    mod = fake_webview(monkeypatch, versions=[None, "0.0.1"])  # old server first, then ours
+    calls = []
+    assert window.run("http://x", "h", 1, lambda: calls.append("serve"), lambda: calls.append("stop"), tmp_path)
+    assert calls == ["serve", "stop"]
+    assert mod.win.loaded == ["http://x"]
+    title, kw = mod.created
+    assert title == "Дубляж видео" and "#07080A" in kw["html"] and kw["width"] == 1280
+    assert mod.settings == {"ALLOW_DOWNLOADS": True, "OPEN_EXTERNAL_LINKS_IN_BROWSER": True}
+    assert mod.started["gui"] == "edgechromium" and mod.started["private_mode"] is False
+    assert mod.started["storage_path"] == str(tmp_path / "webview")
+    assert json.loads((tmp_path / "window.json").read_text()) == {"width": 1111, "height": 777}
+
+
+def test_icon_failure_is_ignored(monkeypatch, tmp_path):
+    fake_webview(monkeypatch)
+    monkeypatch.setattr(window, "_set_icon", lambda w: 1 / 0)
+    assert window.run("u", "h", 1, lambda: None, lambda: None, tmp_path) is True
+
+
+def test_no_webview_falls_back_to_the_browser_and_keeps_the_server(monkeypatch, tmp_path, capsys):
+    monkeypatch.setitem(sys.modules, "webview", None)  # ImportError
+    monkeypatch.setattr(window, "_set_app_id", lambda: None)
+    calls = []
+    assert window.run("u", "h", 1, lambda: calls.append("serve"), lambda: calls.append("stop"), tmp_path) is False
+    assert calls == ["serve"]  # server started, not stopped
+    assert "Открываю браузер" in capsys.readouterr().out
+
+
+def test_create_window_error_falls_back(monkeypatch, tmp_path):
+    fake_webview(monkeypatch, create_error=RuntimeError("no WebView2"))
+    calls = []
+    assert window.run("u", "h", 1, lambda: None, lambda: calls.append("stop"), tmp_path) is False
+    assert calls == []
+
+
+def test_start_that_never_shows_is_a_fallback(monkeypatch, tmp_path):
+    fake_webview(monkeypatch, shown=False)
+    assert window.run("u", "h", 1, lambda: None, lambda: pytest.fail("stopped"), tmp_path) is False
+
+
+def test_close_without_webview_is_harmless(monkeypatch):
+    monkeypatch.setitem(sys.modules, "webview", None)
+    window.close()
+
+
+def test_start_raising_after_shown_still_stops_the_server(monkeypatch, tmp_path):
+    mod = fake_webview(monkeypatch)
+    mod.start = lambda func, **kw: (mod.win.events.shown.fire(), 1 / 0)
+    calls = []
+    assert window.run("u", "h", 1, lambda: None, lambda: calls.append("stop"), tmp_path) is True
+    assert calls == ["stop"]
+
+
+def test_close_destroys_every_window(monkeypatch):
+    destroyed = []
+    mod = types.ModuleType("webview")
+    mod.windows = [types.SimpleNamespace(destroy=lambda i=i: destroyed.append(i)) for i in range(2)]
+    monkeypatch.setitem(sys.modules, "webview", mod)
+    window.close()
+    assert destroyed == [0, 1]
+
+
+def test_a_version_that_never_matches_still_loads_the_page(monkeypatch, tmp_path, capsys):
+    mod = fake_webview(monkeypatch, versions=[None] * 500)
+    assert window.run("http://x", "h", 1, lambda: None, lambda: None, tmp_path)
+    assert mod.win.loaded == ["http://x"]
+    assert "долго не отвечает" in capsys.readouterr().out
+
+
+def _main_with_window(monkeypatch, tmp_path, run_result, restart=False):
+    """Run app.main() with a fake server and window; returns what happened."""
+    from dubber import app
+    from dubber.config import Settings
+
+    seen = {"opened": 0, "started": [], "run_args": None}
+    settings = Settings(work_dir=tmp_path / "work", env_file=tmp_path / ".env", glossary_file=tmp_path / "g.txt")
+
+    class FakeServer:  # serves until told to stop, like uvicorn (a server that returns at once hides lifecycle bugs)
+        def __init__(self, config):
+            self.config, self.should_exit = config, False
+            seen["server"] = self
+
+        def run(self):
+            if restart:
+                self.config.app.state.restart()
+            for _ in range(500):  # at most ~5 s
+                if self.should_exit:
+                    seen["stopped_by"] = self.should_exit
+                    return
+                time.sleep(0.01)
+
+    monkeypatch.setattr("uvicorn.Server", FakeServer)
+    monkeypatch.setattr(app, "load_settings", lambda: settings)
+    monkeypatch.setattr(app, "running_version", lambda *a, **k: None)
+    monkeypatch.setattr(app, "update_at_start", lambda u: False)
+    monkeypatch.setattr(app, "shortcut_command", lambda: None)
+    monkeypatch.setattr(app.gpu, "wanted", lambda: False)
+    monkeypatch.setattr(app.phone, "enabled", lambda: False)
+    monkeypatch.setattr(app.window, "wanted", lambda *a, **k: True)
+    monkeypatch.setattr(app.window, "close", lambda: None)
+    def open_browser(*_):
+        seen["opened"] += 1
+        threading.Timer(0.05, lambda: setattr(seen["server"], "should_exit", "user")).start()  # the user quits later
+
+    monkeypatch.setattr(app, "_open_browser_when_ready", open_browser)
+    monkeypatch.setattr(app, "_start_new_version", lambda open_browser: seen["started"].append(open_browser) or 0)
+
+    def fake_run(url, host, port, serve, stop, data_dir):
+        seen["run_args"] = data_dir
+        serve()
+        return run_result
+
+    monkeypatch.setattr(app.window, "run", fake_run)
+    monkeypatch.setattr(app, "create_app", lambda s, **kw: SimpleNamespace(
+        state=SimpleNamespace(phone=None, restart=kw["restart"])))
+    assert app.main() == 0
+    return seen, settings
+
+
+def test_main_opens_the_browser_when_the_window_cannot_open(monkeypatch, tmp_path):
+    seen, settings = _main_with_window(monkeypatch, tmp_path, run_result=False)
+    assert seen["opened"] == 1
+    assert seen["stopped_by"] == "user"  # the browser keeps a running server until the user quits
+    assert seen["run_args"] == tmp_path  # next to .env
+    assert settings.work_dir not in seen["run_args"].parents and seen["run_args"] != settings.work_dir
+
+
+def test_main_does_not_open_the_browser_when_the_window_ran(monkeypatch, tmp_path):
+    seen, _ = _main_with_window(monkeypatch, tmp_path, run_result=True)
+    assert seen["opened"] == 0
+
+
+def test_a_restart_in_window_mode_opens_a_new_window(monkeypatch, tmp_path):
+    seen, _ = _main_with_window(monkeypatch, tmp_path, run_result=True, restart=True)
+    assert seen["started"] == [True]

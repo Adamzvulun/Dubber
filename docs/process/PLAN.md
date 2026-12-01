@@ -157,7 +157,7 @@ researched approach (2026-12-01): MIT licence, no code signing.
   a minimal Inno Setup script installs silently without admin and shows no console.
 - **Done when:** a pass/fail table in the research docs; ADR-050/051 confirmed or changed. Gates everything below.
 - Delete `tools/spike/` and `desktop-spike.yml` in 5.11 (QA) once the real installer job covers them.
-### ☐ 5.2 (#84) · `dubber/window.py`: the window around the server (builder, sonnet/high; after 5.1)
+### ☑ 5.2 (#84) · `dubber/window.py`: the window around the server (builder, sonnet/high; after 5.1)
 - Server thread + window on the main thread; a "Starting…/Updating…" screen; persistent storage; downloads; outside
   links in the browser; size/position remembered; AppUserModelID + icon; any window error → the browser.
 - **Done when:** unit tests with a fake `webview`; full local checks; the Windows CI job opens the window.

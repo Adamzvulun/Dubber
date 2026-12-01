@@ -1,6 +1,6 @@
 # ADR-050 — Dubber opens in its own desktop window (pywebview + WebView2)
 
-- **Status:** Accepted (Adam, 2026-12-01: "if after the research you think it's the best approach then I approve"); the Windows spike (PLAN 5.1) can still change it
+- **Status:** Accepted (Adam, 2026-12-01: "if after the research you think it's the best approach then I approve"); confirmed by the Windows spike (PLAN 5.1, PR #98)
 - **Date:** 2026-12-01
 
 ## Context
@@ -30,4 +30,5 @@ today — a start never fails because of the window (like ADR-034).
   settings in `.env` are unchanged).
 - Closing the window stops Dubber (and the phone link), as closing the black window does today; a running dub asks
   first.
+- `DUBBER_BROWSER` (any value) skips the window and opens the browser as before: the escape hatch if the window ever breaks.
 - Reversible: the browser path stays as the fallback; removing the window is removing one module and a dependency.
