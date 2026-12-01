@@ -103,6 +103,10 @@ jobs:
           Push-Location -LiteralPath "$env:APP\app"
           & "$env:APP\python\python.exe" -m dubber.deps
           if ($LASTEXITCODE -ne 0) { throw "dubber.deps failed" }
+          # latest.json's "runtime" is PYTHON_VERSION; it must be exactly what the bundled Python reports, or every
+          # installed PC would run the setup again on each start (dubber/update.py)
+          $reported = & "$env:APP\python\python.exe" -c "import platform; print(platform.python_version())"
+          if ($reported -ne $env:PYTHON_VERSION) { throw "the bundled Python says $reported, PYTHON_VERSION is $env:PYTHON_VERSION" }
           # a self-update with new components runs this (dubber/update.py): setuptools must be there
           & "$env:APP\python\python.exe" -m pip install -q --no-build-isolation --no-deps -e "$env:APP\app"
           if ($LASTEXITCODE -ne 0) { throw "pip --no-build-isolation failed" }
