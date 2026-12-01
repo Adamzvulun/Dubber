@@ -29,10 +29,10 @@ jobs:
           <!doctype html>
           <meta charset="utf-8">
           <title>Dubber has moved to ledubber.com</title>
-          <link rel="canonical" href="https://ledubber.com/">
-          <meta http-equiv="refresh" content="0; url=https://ledubber.com/">
-          <script>location.replace("https://ledubber.com" + location.pathname.replace(/^\/Dubber/, "") + location.hash)</script>
-          <p>Dubber has moved to <a href="https://ledubber.com/">ledubber.com</a>.</p>
+          <link rel="canonical" href="https://www.ledubber.com/">
+          <meta http-equiv="refresh" content="0; url=https://www.ledubber.com/">
+          <script>location.replace("https://www.ledubber.com" + location.pathname.replace(/^\/Dubber/, "") + location.hash)</script>
+          <p>Dubber has moved to <a href="https://www.ledubber.com/">ledubber.com</a>.</p>
           HTML
           cp out/index.html out/404.html
       - uses: actions/configure-pages@v5

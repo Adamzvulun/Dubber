@@ -21,7 +21,7 @@ Production → Branch Tracking); every other branch gets a preview deployment.
 
 ## Consequences
 - Adam does the Vercel steps only he can: sign in with GitHub, import the repo, add the domain and set its DNS records.
-- The domain is **ledubber.com** (live 2026-12-01). The canonical, hreflang and `og:` URLs, `sitemap.xml`,
+- The domain is **ledubber.com** (live 2026-12-01); Vercel serves it at **www.ledubber.com** and redirects the bare domain there, so the pages name the www address. The canonical, hreflang and `og:` URLs, `sitemap.xml`,
   `robots.txt` and `tests/test_site.py` use it. `dev` is served at **dev.ledubber.com** (a branch domain in Vercel,
   behind Vercel's login as a preview).
 - `.github/workflows/pages.yml` now only publishes a redirect page to the old `adamzvulun.github.io/Dubber/` address
