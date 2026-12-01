@@ -6,6 +6,7 @@ to them. "status" summarizes this file; "next" takes the top item of Next.
 ## In progress
 
 ## Next
+- PLAN Phase 5 (epic #82) Dubber as a desktop app: 5.1 Windows spike (#83) first — **waits on Adam's go** (ADR-050 proposed).
 - PLAN 1.2 (#25) «Оригинал»: one-word lines, the American accent (after Adam's re-dub report).
 
 ## Waiting for Adam
