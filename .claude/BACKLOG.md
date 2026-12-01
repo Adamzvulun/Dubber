@@ -4,13 +4,12 @@ The orchestrator's short work list. **`docs/process/PLAN.md` stays the source of
 to them. "status" summarizes this file; "next" takes the top item of Next.
 
 ## In progress
-- Website on Vercel with a custom domain (ADR-049): `vercel.json` done; then the domain's URLs in `site/`, retire `pages.yml`.
 
 ## Next
 - PLAN 1.2 (#25) «Оригинал»: one-word lines, the American accent (after Adam's re-dub report).
 
 ## Waiting for Adam
-- Vercel: import the repo, check the production branch is `main`, add the domain + DNS; tell Claude the domain.
+- Vercel: add dev.ledubber.com as a branch domain for `dev` (ADR-049).
 - PLAN 1.1 (#24): try 0.13.0's voice removal on the RTX 5060 Ti and report the step time.
 - PLAN 1.2 (#25): the re-dub report (`timing.json`, `check.json`, the window lines).
 - PLAN 1.3 (#26): Cloudflare account + 2 GitHub secrets + the workers.dev address (phone version).
@@ -22,6 +21,7 @@ to them. "status" summarizes this file; "next" takes the top item of Next.
 (Each item with the reason it is blocked.)
 
 ## Done
+- Website on Vercel at https://ledubber.com (ADR-049): vercel.json, domain URLs, old Pages address redirects (2026-12-01).
 - PLAN Phase 4 (epic #61): phone header, What's new fold, Settings index — PRs #65–#67 (2026-12-01).
 - Not a bug: the "Google echoed English" report (2026-11-30) was a misread check — it printed the cached lines' `text` (original) instead of `ru` (translation); the quality gate would have stopped a real echo.
 - PLAN Phase 3 (epic #44): the app in the website's look — PRs #51–#57 into dev (2026-12-01, /away); released as 0.14.0 (#58).

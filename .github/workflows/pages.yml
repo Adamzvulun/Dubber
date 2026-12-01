@@ -1,13 +1,9 @@
-# Deploys the website (site/) from main to GitHub Pages, with the current version written in (ADR-047).
-# Pages only lets the default branch (dev) deploy, so this runs after CI or a release finishes on main: a workflow_run
-# job runs as the default branch, then checks out main's commit and deploys that.
+# The website moved to Vercel at https://ledubber.com (ADR-049). This keeps the old GitHub Pages address
+# (adamzvulun.github.io/Dubber/) as a redirect, so old links land on the same page of the new site.
+# Run it by hand (Actions → Website → Run workflow); the redirect page doesn't change with releases.
 name: Website
 
 on:
-  workflow_run:
-    workflows: [CI, Release]
-    branches: [main]
-    types: [completed]
   workflow_dispatch:
 
 permissions:
@@ -21,25 +17,27 @@ concurrency:
 
 jobs:
   deploy:
-    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.event.workflow_run.head_sha || 'main' }}
-          persist-credentials: false
-      - name: Write the version into the pages
+      - name: Write the redirect page
         run: |
-          V=$(grep -oP '__version__ = "\K[^"]+' dubber/__init__.py)
-          test -n "$V"
-          grep -rl __VERSION__ site | xargs sed -i "s/__VERSION__/$V/g"
-          ! grep -r __VERSION__ site
+          mkdir out
+          cat > out/index.html <<'HTML'
+          <!doctype html>
+          <meta charset="utf-8">
+          <title>Dubber has moved to ledubber.com</title>
+          <link rel="canonical" href="https://ledubber.com/">
+          <meta http-equiv="refresh" content="0; url=https://ledubber.com/">
+          <script>location.replace("https://ledubber.com" + location.pathname.replace(/^\/Dubber/, "") + location.hash)</script>
+          <p>Dubber has moved to <a href="https://ledubber.com/">ledubber.com</a>.</p>
+          HTML
+          cp out/index.html out/404.html
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: site
+          path: out
       - id: deploy
         uses: actions/deploy-pages@v4
