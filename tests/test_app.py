@@ -416,6 +416,7 @@ def test_second_start_detects_the_program_already_running(monkeypatch, capsys):
     monkeypatch.setattr(app, "_version_body", answer(b'{"version": "0.3.0"}'))
     assert app.running_version("127.0.0.1", 7860) == "0.3.0"
 
+    monkeypatch.setattr(app.window, "wanted", lambda *a, **k: False)  # the browser start (Windows has pywebview)
     monkeypatch.setattr(app.webbrowser, "open", lambda url: pytest.fail("must not open the old page"))
     assert app.main() == 1
     assert "уже запущен (версия 0.3.0)" in capsys.readouterr().out
