@@ -129,8 +129,9 @@ The upstream Jira and Confluence workflow commands are **not** used. Our workflo
   before claiming done. Pipeline and media work: `dubber-pipeline`, `ffmpeg-dubbing`.
 - **Releases (overrides WORKFLOW where they differ):** `main` is what every PC installs on its next start
   (`dubber/update.py`, ADR-024), so **only Adam merges into `main`** — the release PR `dev` → `main` too. A release
-  bumps `__version__` (`dubber/__init__.py`) + `pyproject.toml` and adds its RU + EN notes to `dubber/changelog.json`.
-  When Adam explicitly says so, doc-only changes may go straight to `main`.
+  bumps `__version__` (`dubber/__init__.py`) + `pyproject.toml` (PCs update only to a **higher** version; the page
+  links its files by version) and adds its RU + EN notes to `dubber/changelog.json` (shown once after the update; a
+  test checks the current version is there). When Adam explicitly says so, doc-only changes may go straight to `main`.
 - **Branches in practice:** a new branch only for a new feature (`feat/…`); fixes and follow-ups to the current work
   stay on that branch (or the session's `claude/…` branch), never one branch per fix (Adam, 2026-10-18). Full rules:
   `CONTRIBUTING.md`. Files Adam shares arrive on `uploads/…` branches in `dev-uploads/` (see its README); delete them in
@@ -187,10 +188,6 @@ node tools/phone_dev.mjs 7871                                  # local Cloudflar
   for the Hebrew guide). When a label or a user-visible behaviour changes, update both guides and `docs/README.ru.md`.
 - Browser tests: Playwright from **Node** (`npm i playwright@1.56.1`, chromium at
   `/opt/pw-browsers/chromium-1243/chrome-linux64/chrome`). No Windows here: the `Windows install` CI job is the test.
-- Every release: bump `__version__` (`dubber/__init__.py`) and `pyproject.toml`; the page links its files by version,
-  and the PCs update themselves only when `main` has a **higher** version (`dubber/update.py`, ADR-024).
-  Merging into `main` ships to the PCs on their next start. Add the release's user-facing changes (RU + EN) to
-  `dubber/changelog.json` — the page shows them once after the update (a test checks the current version is there).
 - Python **3.10–3.14** only (`$PythonMax` in `dubber.ps1`, `scripts/install.sh`): 3.15 has no onnxruntime build yet
   (ADR-029). Every start runs `python -m dubber.deps` (missing components → reinstall).
 - yt-dlp is always `yt-dlp[default,curl-cffi]` (pyproject, launcher refresh, updater, install.sh): curl-cffi lets
