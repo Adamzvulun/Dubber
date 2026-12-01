@@ -1097,6 +1097,7 @@ function renderSettings() {
   const s = state.settings;
   renderTranslatorNote();
   if (!s) return;
+  $("#log-open").hidden = !s.log || !!PHONE; // the log is on the PC: never offered on the phone
   const claude = s.claude, active = s.active;
   const badge = $("#claude-badge");
   badge.textContent = t(!claude.key_set ? "settings.badge.noKey" : active ? "settings.badge.on" : "settings.badge.off");
@@ -1262,6 +1263,7 @@ function initSettings() {
   $("#logins-add").addEventListener("click", () => $("#logins-file").click());
   $("#logins-file").addEventListener("change", (e) => addLoginFile(e.target.files[0]));
   $("#logins-remove").addEventListener("click", removeLogins);
+  $("#log-open").addEventListener("click", () => api("/api/log/open", { method: "POST" }).catch((e) => announce(e.message)));
   $("#storage-clear-all").addEventListener("click", () =>
     clearCache("/api/storage/cache", t("storage.confirmAll", sizeLabel(state.storage?.cache))));
   $("#key-form").addEventListener("submit", async (e) => {

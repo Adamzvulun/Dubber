@@ -15,6 +15,7 @@ API
 - DELETE /api/videos/{id}                                           → remove from the library
 - GET  /files/{id}/{name}[?download=1]                               → video, subtitles, transcripts, thumbnail
 - GET  /api/settings, PUT /api/settings {use_claude, model, glossary} → translation settings (saved in .env)
+- POST /api/log/open → opens dubber.log with the OS (404 without a log; never for the phone)
 - POST /api/settings/claude-key {key}, DELETE /api/settings/claude-key → check + save / remove the Claude API key
 - GET  /api/storage, DELETE /api/storage/cache[/{video_id}]        → disk space; clear a video's (or all) cache
 - GET  /api/changelog                                               → [{version, ru, en}] newest first ("What's new")
@@ -711,7 +712,19 @@ def create_app(
             "use_claude": settings.translator in ("auto", "claude"),
             "active": translate.uses_claude(settings.translator, settings.claude_key),
             "glossary": settings.glossary(),
+            "log": (settings.env_file.parent / LOG_NAME).is_file(),
         }
+
+    @app.post("/api/log/open")  # not in PHONE_ROUTES: the phone must never reach it
+    def open_log() -> dict:
+        log = settings.env_file.parent / LOG_NAME
+        if not log.is_file():
+            raise HTTPException(404, _detail("Журнала нет", "There is no log"))
+        if sys.platform == "win32":
+            os.startfile(log)  # noqa: S606
+        else:
+            subprocess.Popen(["open" if sys.platform == "darwin" else "xdg-open", str(log)])
+        return {"ok": True}
 
     def busy_jobs() -> bool:
         return any(j.status in ("queued", "running") for j in jobs.jobs.values())
@@ -984,10 +997,26 @@ def update_at_start(updater: update.Updater) -> bool:
     return True
 
 
+LOG_NAME = "dubber.log"
+
+
+def log_to_file(folder: Path) -> None:
+    """No console (pythonw): send print() and errors to a UTF-8 log next to .env; over 5 MB → dubber.log.1."""
+    folder.mkdir(parents=True, exist_ok=True)
+    log = folder / LOG_NAME
+    if log.exists() and log.stat().st_size > 5_000_000:
+        log.replace(folder / f"{LOG_NAME}.1")
+    sys.stdout = sys.stderr = open(log, "a", encoding="utf-8", buffering=1)  # noqa: SIM115 - lives as long as the program
+    print(f"--- {time.strftime('%Y-%m-%d %H:%M:%S')}  Dubber {__version__} ---")
+
+
 def main() -> int:
     import uvicorn
 
     settings = load_settings()  # also reads .env (e.g. DUBBER_AUTO_UPDATE=0)
+    has_console = sys.stdout is not None and sys.stderr is not None
+    if not has_console:
+        log_to_file(settings.env_file.parent)
     host = os.environ.get("DUBBER_HOST", "127.0.0.1")
     port = int(os.environ.get("DUBBER_PORT", "7860"))
     url = f"http://{host}:{port}"
@@ -996,7 +1025,7 @@ def main() -> int:
         # Starting a new version while the old window is still open used to show the OLD page.
         which = f"версия {other}" if other else "старая версия"
         print(f"«Дубляж» уже запущен ({which}) на {url}.\n"
-              "Закройте другое чёрное окно «Дубляж» и запустите программу снова.")
+              "Закройте другое окно «Дубляж» и запустите программу снова.")
         return 1
     open_browser = os.environ.get("DUBBER_NO_BROWSER") is None
     updater = update.Updater()
@@ -1006,7 +1035,7 @@ def main() -> int:
         threading.Thread(target=_make_shortcut, args=(command,), daemon=True).start()
     if open_browser and not window.wanted():  # in the window, `window.run` opens the page itself
         threading.Thread(target=_open_browser_when_ready, args=(url, host, port), daemon=True).start()
-    print(f"«Дубляж» {__version__} работает: {url}  (не закрывайте это окно)")
+    print(f"«Дубляж» {__version__} работает: {url}" + ("  (не закрывайте это окно)" if has_console else ""))
     restarting = threading.Event()
     # A restart must not wait for a paused video another tab is still streaming.
     server = uvicorn.Server(uvicorn.Config(None, host=host, port=port, log_level="warning",

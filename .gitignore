@@ -19,3 +19,5 @@ cloudflared/
 cloud/worker/public/
 cloud/worker/node_modules/
 graphify-out/
+dubber.log
+dubber.log.1
