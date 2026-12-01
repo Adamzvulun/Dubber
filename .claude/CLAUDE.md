@@ -168,8 +168,8 @@ node tools/phone_dev.mjs 7871                                  # local Cloudflar
   call it too. `.github/workflows/` — `ci.yml` (lint + tests), `windows-install.yml` (real Windows).
 - `tools/` — developer tools (not shipped): `stub_server.py`, `phone_dev.mjs` (local Cloudflare stand-in),
   `qa_languages.py`, `qa_hebrew_voice.py`, `make_icon.py`, `make_phone_icons.js` (see docs/process/STATUS.md "How to test").
-- `site/` — the website (ADR-047): `index.html` (English), `ru/`, `he/` (RTL), `styles.css`, self-hosted fonts; deployed
-  by `.github/workflows/pages.yml`; the download is the Release asset from `.github/workflows/release.yml`.
+- `site/` — the website (ADR-047): `index.html` (English), `ru/`, `he/` (RTL), `styles.css`, self-hosted fonts; on Vercel at https://ledubber.com
+  (`vercel.json`, ADR-049; `dev` = preview at dev.ledubber.com); the download is the Release asset from `.github/workflows/release.yml`.
 - `tests/` — unit tests per stage; network stages are mocked.
 - `docs/` — `process/` (STATUS — start here, PLAN, ROADMAP, PROGRESS, HANDOFF, WORKFLOW, retros), `decisions/` (one
   file per ADR), `research/`, `discovery/`, DESIGN, SKILLS, README.ru (ADR-046).

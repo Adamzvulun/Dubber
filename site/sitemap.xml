@@ -1,22 +1,22 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- The three language pages for search engines (ADR-047). With a custom domain, change the addresses here and in robots.txt. -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
-  <url><loc>https://adamzvulun.github.io/Dubber/</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://adamzvulun.github.io/Dubber/"/>
-    <xhtml:link rel="alternate" hreflang="ru" href="https://adamzvulun.github.io/Dubber/ru/"/>
-    <xhtml:link rel="alternate" hreflang="he" href="https://adamzvulun.github.io/Dubber/he/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://adamzvulun.github.io/Dubber/"/>
+  <url><loc>https://ledubber.com/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ledubber.com/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ledubber.com/ru/"/>
+    <xhtml:link rel="alternate" hreflang="he" href="https://ledubber.com/he/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ledubber.com/"/>
   </url>
-  <url><loc>https://adamzvulun.github.io/Dubber/ru/</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://adamzvulun.github.io/Dubber/"/>
-    <xhtml:link rel="alternate" hreflang="ru" href="https://adamzvulun.github.io/Dubber/ru/"/>
-    <xhtml:link rel="alternate" hreflang="he" href="https://adamzvulun.github.io/Dubber/he/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://adamzvulun.github.io/Dubber/"/>
+  <url><loc>https://ledubber.com/ru/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ledubber.com/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ledubber.com/ru/"/>
+    <xhtml:link rel="alternate" hreflang="he" href="https://ledubber.com/he/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ledubber.com/"/>
   </url>
-  <url><loc>https://adamzvulun.github.io/Dubber/he/</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://adamzvulun.github.io/Dubber/"/>
-    <xhtml:link rel="alternate" hreflang="ru" href="https://adamzvulun.github.io/Dubber/ru/"/>
-    <xhtml:link rel="alternate" hreflang="he" href="https://adamzvulun.github.io/Dubber/he/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://adamzvulun.github.io/Dubber/"/>
+  <url><loc>https://ledubber.com/he/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ledubber.com/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ledubber.com/ru/"/>
+    <xhtml:link rel="alternate" hreflang="he" href="https://ledubber.com/he/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ledubber.com/"/>
   </url>
 </urlset>
