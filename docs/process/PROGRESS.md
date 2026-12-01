@@ -2,6 +2,14 @@
 
 Newest entries at the top. One entry per working session / milestone.
 
+## 2026-12-01 — The app in the website's look (0.14.0, 0.14.1) and site fixes
+- PLAN Phase 3 (ADR-048): the app restyled to the website (dark, Inter Tight + JetBrains Mono self-hosted, floating
+  header, pill buttons, hairlines); released as 0.14.0 with Adam's OK. Phase 4: phone header fits in Russian, What's
+  new folds earlier versions, Settings index on wide screens — 0.14.1.
+- Website, Adam's notes: the closing download block removed (it repeated the hero), one 120/88 px section rhythm, the
+  doubled "once" fixed, a "Works with" strip of the supported sites under the hero (names as text; logos need each
+  company's approval, `docs/research/landing-design.md`).
+
 ## 2026-11-30 — The website (ADR-047)
 - Adam asked for a website to download Dubber from. Research (two researcher passes), three designs and a pre-mortem
   (discovery 01); Adam picked A + C, the name Dubber, English first, a domain later.

@@ -87,7 +87,7 @@ tools (price, privacy, local). **Never:** fake testimonials, invented user count
 2. Replace every mockup with real screenshots of the app.
 3. Pick one art direction with a product motif; vary section layouts; drop the card grid and gradients.
 4. Move the install guide below the pitch (or to `/install`); keep its content.
-5. Add a Hebrew webfont, "What's new", a GitHub link and a closing download block.
+5. Add a Hebrew webfont, "What's new", a GitHub link and a closing download block. (The closing block was removed 2026-12-01, see the end of this file.)
 
 ## Adam's decisions (2026-11-30)
 
@@ -99,3 +99,21 @@ tools (price, privacy, local). **Never:** fake testimonials, invented user count
   a grey line; the product shown as real dark app windows with the hero color reflecting on them; bento panels with
   hairline borders. Dubber follows the recipe in its own identity (logo blue + coral, its own hero art), with the
   app's dark-theme screenshots.
+
+## Adam's changes (2026-12-01)
+
+- The closing download block ("Watch it in your language tonight") is removed: it repeated the hero. The header keeps
+  a Download button on every scroll position.
+- One section rhythm: 120 px between every section (88 px on phones), the hero included.
+- Supported sites are shown under the hero as a "Works with" strip: **the names as text, no logos**. Checked
+  2026-12-01: YouTube asks that every use of its logo be approved through its brand form, and allows "works with
+  YouTube" in plain text ([branding guidelines](https://developers.google.com/youtube/branding),
+  [brand resources](https://www.youtube.com/howyoutubeworks/resources/brand-resources/)); Instagram's logo needs a
+  request with a mockup ([Instagram brand](https://www.meta.com/en-gb/brand/resources/instagram/instagram-brand/));
+  TikTok's policy bars third-party brand use without authorization
+  ([TikTok for Developers](https://developers.tiktok.com/doc/getting-started-design-guidelines)); Meta approves only
+  logos from its own brand site and asks partners to get permission
+  ([Facebook logo](https://www.meta.com/he-il/brand/resources/facebook/logo/)). Download tools keep their site lists as
+  text: cobalt as a table in its README ([cobalt](https://github.com/imputnet/cobalt)), Downie in the app
+  ([Downie blog](https://blog.charliemonroe.net/downie-and-supported-sites/)). Real logos would need those approvals
+  (Adam's call).
