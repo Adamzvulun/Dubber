@@ -110,10 +110,21 @@ jobs:
             Start-Sleep -Seconds 2
             try { $answer = Invoke-RestMethod http://127.0.0.1:7860/api/version -TimeoutSec 5 } catch {}
           }
-          # Dubber stays running: the uninstall must stop it (StopDubber in dubber.iss)
+          Stop-Process -Id $proc.Id -Force -ErrorAction SilentlyContinue  # the uninstall step starts its own
           if ($answer.version -ne $env:VERSION) { throw "no answer with version $env:VERSION (got '$($answer.version)')" }
       - name: Silent uninstall
         run: |
+          # Dubber runs during the uninstall, so the uninstaller's own stop (StopDubber in dubber.iss) is tested;
+          # started here because the runner may end a previous step's processes
+          $env:DUBBER_NO_BROWSER = '1'
+          $env:DUBBER_AUTO_UPDATE = '0'
+          Start-Process "$env:APP\python\pythonw.exe" -ArgumentList '-m', 'dubber.app' -WorkingDirectory "$env:APP\app" -WindowStyle Hidden
+          $up = $false
+          for ($i = 0; $i -lt 90 -and -not $up; $i++) {
+            Start-Sleep -Seconds 2
+            try { $up = [bool](Invoke-RestMethod http://127.0.0.1:7860/api/version -TimeoutSec 5) } catch {}
+          }
+          if (-not $up) { throw "Dubber did not start before the uninstall" }
           $u = Start-Process "$env:APP\unins000.exe" -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES' -Wait -PassThru
           if ($u.ExitCode -ne 0) { throw "uninstall exit $($u.ExitCode)" }
           # the uninstaller finishes in a copy of itself: wait for the folder to go
