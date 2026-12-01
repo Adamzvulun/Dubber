@@ -120,7 +120,7 @@ into `dev` per task, built while Adam is away (`/away`); the release PR waits fo
   carries the fonts; full local checks pass.
 ### ☑ 3.2 (#46) · Shell: floating header, footer, What's new, phone bar (builder, sonnet/high; after 3.1)
 - **Done when:** 360–1440 px without horizontal scroll; axe 0; labels unchanged.
-### ☐ 3.3 (#47) · Home: hero, dub form, job cards, recent videos (builder, sonnet/high; after 3.2)
+### ☑ 3.3 (#47) · Home: hero, dub form, job cards, recent videos (builder, sonnet/high; after 3.2)
 - **Done when:** every job state from the stub server checked at 360 and 1280; axe 0.
 ### ☐ 3.4 (#48) · Library and watch pages (builder, sonnet/high; after 3.3)
 - **Done when:** screenshots at 360 and 1280; axe 0; transcript click and delete still work.
