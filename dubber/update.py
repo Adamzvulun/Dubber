@@ -27,7 +27,7 @@ REPO = "Adamzvulun/Dubber"
 MANIFEST = ".dubber-files"  # program files the last update installed: files a new version dropped get removed
 DEPS_STAMP = ".dubber-deps"  # hash of the pyproject.toml whose components were installed last
 KEEP = {".env", "glossary.txt", "cookies.txt", "work", "output", "models", "ffmpeg", "cloudflared", ".venv",
-        "install.log", ".git", MANIFEST, DEPS_STAMP}
+        "install.log", "dubber.log", "dubber.log.1", ".git", MANIFEST, DEPS_STAMP}
 VERSION_FILE = "dubber/__init__.py"
 _VERSION = re.compile(r'^__version__\s*=\s*"([^"]+)"', re.M)
 

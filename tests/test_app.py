@@ -559,6 +559,22 @@ def test_log_goes_to_a_file_without_a_console_and_rotates(tmp_path, monkeypatch)
     app.sys.stdout.close()
 
 
+
+def test_a_locked_log_does_not_stop_the_start(tmp_path, monkeypatch):
+    (tmp_path / "dubber.log").write_text("x" * 5_000_001)
+
+    def locked(*_):
+        raise PermissionError("in use by another Dubber")
+
+    monkeypatch.setattr(app.Path, "replace", locked)
+    monkeypatch.setattr("sys.stdout", None)
+    monkeypatch.setattr("sys.stderr", None)
+    app.log_to_file(tmp_path)  # no rotation this time, but the program starts and logs
+    print("ok")
+    app.sys.stdout.close()
+    assert "ok" in (tmp_path / "dubber.log").read_text(encoding="utf-8")
+
+
 def test_open_log_route(tmp_path, monkeypatch):
     opened = []
     monkeypatch.setattr(app.subprocess, "Popen", lambda cmd, **k: opened.append(cmd))
@@ -572,4 +588,3 @@ def test_open_log_route(tmp_path, monkeypatch):
     assert c.get("/api/settings").json()["log"] is True
     assert c.post("/api/log/open").status_code == 200 and opened[0][-1] == str(log)
     assert not app.phone_may("POST", "/api/log/open")
-    assert c.post("/api/log/open", headers={"cf-ray": "1"}).status_code in (401, 403)

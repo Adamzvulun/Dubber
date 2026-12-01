@@ -1005,8 +1005,9 @@ def log_to_file(folder: Path) -> None:
     folder.mkdir(parents=True, exist_ok=True)
     log = folder / LOG_NAME
     if log.exists() and log.stat().st_size > 5_000_000:
-        log.replace(folder / f"{LOG_NAME}.1")
-    sys.stdout = sys.stderr = open(log, "a", encoding="utf-8", buffering=1)  # noqa: SIM115 - lives as long as the program
+        with contextlib.suppress(OSError):  # another Dubber (the old version during an update restart) holds it open
+            log.replace(folder / f"{LOG_NAME}.1")
+    sys.stdout = sys.stderr = open(log, "a", encoding="utf-8", errors="backslashreplace", buffering=1)  # noqa: SIM115 - lives as long as the program
     print(f"--- {time.strftime('%Y-%m-%d %H:%M:%S')}  Dubber {__version__} ---")
 
 
