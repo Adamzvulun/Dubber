@@ -142,6 +142,47 @@ Adam, 2026-12-01: "You CAN rebuild if needed (I think some is necessary)". Audit
 - **Done when:** wide screens show a sticky index of the panel headings that marks the panel in view; phones keep one
   column; no new labels; axe 0 at 360 and 1280.
 
+## Phase 5 — Dubber as a desktop app (Adam, 2026-12-01; epic #82, [research](../research/desktop-app.md), ADR-050)
+
+Dubber opens in its own window with its own taskbar icon, like any Windows program; no browser tab, no black window on
+daily starts. pywebview shows the existing UI in an Edge WebView2 window; the browser stays as the fallback. The phone
+version is unchanged. **Waits on Adam's go.**
+
+### ☐ 5.1 (#83) · Windows spike: does the window work? (builder, sonnet/medium)
+- A throwaway script + a job on `windows-latest` that runs on its own PR (Claude cannot start `workflow_dispatch` runs) with Python 3.10, 3.13 and 3.14: install
+  pywebview, open a window on a tiny local server, and report from inside it: H.264 `canPlayType`, localStorage kept
+  across two starts with `storage_path`, file input present, `ALLOW_DOWNLOADS`, clipboard API, AppUserModelID set.
+- **Done when:** a pass/fail table per Python version in `docs/research/desktop-app.md`; ADR-050 accepted or changed.
+### ☐ 5.2 (#84) · `dubber/window.py`: the window around the server (builder, sonnet/high; after 5.1)
+- pywebview dependency (Windows only) in pyproject + `dubber.deps`; server thread + window on the main thread; a
+  "Starting…/Updating…" screen until the server answers; persistent storage in the data folder; downloads; external
+  links to the default browser; size/position remembered; AppUserModelID + title-bar icon; any window error → the
+  browser as today.
+- **Done when:** unit tests with a fake `webview` (start, fallback, size memory); full local checks pass; the Windows CI
+  job opens the window.
+### ☐ 5.3 (#85) · Lifecycle: close, update, second start (builder, sonnet/high; after 5.2)
+- Closing during a dub asks first (RU/EN); closing stops the server and the phone tunnel; a self-update restarts into
+  the same kind of window; starting Dubber again brings the open window to the front.
+- **Done when:** tests for each path; no orphan python process after closing (Windows CI check).
+### ☐ 5.4 (#86) · Launcher: no black window, taskbar identity, WebView2 (builder, sonnet/high; after 5.2, parallel with 5.3)
+- `dubber.ps1`: first install still shows its progress window; daily starts run hidden (`pythonw`) with errors in a
+  message box and a log file; the shortcut gets `System.AppUserModel.ID = Dubber.App`; installs the WebView2 Runtime
+  silently if missing.
+- **Done when:** `windows-install.yml` checks the shortcut's AppUserModelID, a hidden start, and the fallback.
+### ☐ 5.5 (#87) · The UI inside the window (builder, sonnet/medium; after 5.2, parallel with 5.3/5.4)
+- «Скачать» saves files; outside links (Anthropic console, the cookies extension) open in the browser; «Вставить»
+  (clipboard) works; texts that say "keep the black window open" go; nothing changes for the phone.
+- **Done when:** stub-server checks in the browser still pass; i18n RU+EN; axe 0.
+### ☐ 5.6 (#88) · Guides and website (scribe, sonnet/low; after 5.3–5.5)
+- README RU + HE guides, `docs/README.ru.md`, troubleshooting tables, the site's install steps (EN/RU/HE): "opens in its
+  own window"; STATUS, DESIGN, ADR-050 accepted.
+### ☐ 5.7 (#89) · QA and release 0.15.0 (tester, sonnet/medium → reviewer, sonnet/high; Adam tests on his PC)
+- Windows CI end to end; Adam on his PC: the window, pin to taskbar, a real dub, play the video, download, the phone
+  still connects. Changelog RU + EN, version bump, release.
+
+**Costs, data, lock-in:** free (pywebview BSD, WebView2 free from Microsoft). Data: only the WebView2 installer is
+downloaded from Microsoft on a PC that lacks it. Lock-in low: the browser path stays; the UI is unchanged web files.
+
 ## Phase 2 — Ideas not yet chosen (offer, don't build unasked)
 
 ### ☐ 2.1 · Voice speed control in the UI (ROADMAP M3)
@@ -150,6 +191,7 @@ Adam, 2026-12-01: "You CAN rebuild if needed (I think some is necessary)". Audit
 ### ☐ 2.4 · Offline TTS fallback (Silero), Telegram bot, ElevenLabs (paid) (ROADMAP M4)
 ### ☐ 2.5 · Slight video slow-down (from the old `voicestudio-omnivoice` card, in git history)
 ### ☐ 2.6 · Hosting on Hugging Face Spaces (ADR-023: researched, not adopted)
+### ☐ 2.7 · Desktop app: keep running in the tray after the window closes (the phone keeps working; after Phase 5)
 A Docker Space would run the app as-is, but YouTube blocks HF servers, PRO ($9/month) + a private Storage Bucket are
 needed, 2 vCPU is slow, and the Claude key needs a login in front. Revisit only if Adam asks.
 
