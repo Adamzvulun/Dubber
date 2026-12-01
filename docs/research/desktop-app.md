@@ -81,3 +81,23 @@ stays a separate, paid question.
 ## Open items for the Windows spike
 pywebview 6.2.1 on 3.10 / 3.13 / 3.14 · H.264 `canPlayType` · file input · downloads · clipboard · localStorage
 persisting · AppUserModelID + pinning · title-bar icon via WM_SETICON.
+
+## Windows spike results (PLAN 5.1, #83 — PR #98, 2026-12-01)
+`windows-latest` (Windows Server 2025), bundled python-build-standalone moved to
+`%LocalAppData%\Programs\Дубляж тест\python`:
+
+| Check | 3.10.22 | 3.13.18 | 3.14.10 |
+|---|---|---|---|
+| pip install Dubber + pywebview 6.2.1 (pythonnet 3.1.0 on 3.10, 3.2.1 on 3.13+) | ✅ | ✅ | ✅ |
+| faster-whisper, ctranslate2 4.9.1, onnxruntime, sherpa-onnx import; `dubber.deps` | ✅ | ✅ | ✅ |
+| Window on `edgechromium` (Edge 157) | ✅ | ✅ | ✅ |
+| H.264 `canPlayType` → "probably" | ✅ | ✅ | ✅ |
+| localStorage kept across two starts (`private_mode=False`, `storage_path`, **same port**) | ✅ | ✅ | ✅ |
+| `navigator.clipboard.readText`, `<input type=file>` | ✅ | ✅ | ✅ |
+| AppUserModelID `Dubber.App` set | ✅ | ✅ | ✅ |
+
+Notes: localStorage is per origin, so the port must stay fixed (Dubber's 7860). The runtime ships `vcruntime140.dll`
+and `vcruntime140_1.dll`; `msvcp140.dll` comes only inside `numpy.libs`. The runner has the VC++ redistributable
+installed, so whether the native packages load **without** it can't be shown here → the installer keeps the VC++
+check (PLAN 5.4). Python output must be UTF-8 (`PYTHONUTF8=1`) or printing a Cyrillic path fails on a cp1252 console.
+Not tested on CI: the title-bar icon (WM_SETICON), taskbar pinning, DPI scaling — Adam's PC test (5.11).

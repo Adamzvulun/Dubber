@@ -150,7 +150,7 @@ Dubber installs from a **`DubberSetup.exe` wizard** (Inno Setup, per-user, no ad
 updates from GitHub Releases. The browser stays as the window's fallback; the phone is unchanged. Adam approved the
 researched approach (2026-12-01): MIT licence, no code signing.
 
-### ☐ 5.1 (#83) · Windows spike: window, bundled Python, Inno build (builder, sonnet/medium)
+### ☑ 5.1 (#83) · Windows spike: window, bundled Python, Inno build (builder, sonnet/medium)
 - A throwaway job on `windows-latest` that runs on its own PR (Claude cannot start `workflow_dispatch` runs), Python
   3.10 / 3.13 / 3.14: pywebview window (H.264, storage, file input, downloads, clipboard, AppUserModelID);
   python-build-standalone in a path with spaces and Cyrillic (pip, the native packages import, VC++ DLLs app-local);
