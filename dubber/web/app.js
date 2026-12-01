@@ -1312,6 +1312,8 @@ async function init() {
   $("#remove-voice").addEventListener("change", () => { updateBackgroundHint(); saveChoices(); });
   document.querySelectorAll("[data-ui-lang]").forEach((b) => b.addEventListener("click", () => {
     setUiLang(b.dataset.uiLang); applyUiLang();
+    // On phones only the other language's button shows: keep focus on the switch, not on the page.
+    if (!b.offsetParent) document.querySelector("[data-ui-lang]:not([aria-pressed='true'])")?.focus();
   }));
 
   const showEn = $("#show-en");
