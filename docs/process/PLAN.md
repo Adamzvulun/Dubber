@@ -115,7 +115,7 @@ static files, movable to Cloudflare Pages.
 Restyle `dubber/web/` to the website's tokens and components; dark only; self-hosted fonts; labels unchanged. One PR
 into `dev` per task, built while Adam is away (`/away`); the release PR waits for Adam.
 
-### ☐ 3.1 (#45) · Foundations: tokens, dark only, fonts, buttons and controls (builder, opus/high)
+### ☑ 3.1 (#45) · Foundations: tokens, dark only, fonts, buttons and controls (builder, opus/high)
 - **Done when:** every view uses the new tokens; the page loads nothing from another site (test); the phone build
   carries the fonts; full local checks pass.
 ### ☐ 3.2 (#46) · Shell: floating header, footer, What's new, phone bar (builder, sonnet/high; after 3.1)

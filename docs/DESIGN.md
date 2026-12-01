@@ -68,4 +68,4 @@ Left-aligned text throughout; content max width 1120 px.
 - Job cards are patched in place while polling (focus never jumps); stage changes are announced via a polite live
   region; the transcript is one tab stop (arrow keys move between lines).
 - Errors say what went wrong and what to do, in the interface's voice.
-- Visible keyboard focus, `prefers-reduced-motion` respected, automatic dark mode, works at 360 px width.
+- Visible keyboard focus, `prefers-reduced-motion` respected, always dark (ADR-048), works at 360 px width.
