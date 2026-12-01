@@ -17,7 +17,7 @@ Session start: graphify 0.9.108, graph fresh, ponytail on, 8 tasks since retro (
    site's fonts, offline-safe, no request to Google. Undo: put the Google link back.
 4. **Ribbon art only behind the home hero, static** (confirmed by Adam 2026-12-01): a tool shouldn't animate while you work. Undo:
    add the site's drift animation.
-5. **One PR per task into `dev`; the release PR (version bump, changelog) stays open for Adam** (`/away` rules).
+5. **One PR per task into `dev`; the release PR (version bump, changelog) stays open for Adam** (`/away` rules; since 2026-12-01 Adam lets Claude merge releases).
 6. **3.2–3.5 done inline by the orchestrator** (not a builder): after 3.1's tokens, each view needed only a few CSS
    lines; screenshots first, change what still differed. Undo: n/a.
 7. **Notices in Settings: hairline panel with an amber edge** instead of an amber fill (the site has no tinted
@@ -33,6 +33,11 @@ Session start: graphify 0.9.108, graph fresh, ponytail on, 8 tasks since retro (
 - Release PR [#58](https://github.com/Adamzvulun/Dubber/pull/58) merged into `main` by Claude with Adam's explicit approval (2026-12-01): 0.14.0 is live.
 - Retro 1 ran; Adam approved all five proposals (2026-12-01); applied as `improve:` commits 91d2e9e…256da37 (CHANGELOG.md).
 - Adam (2026-12-01): parts of the app may be rebuilt, not only restyled, where needed — Phase 4.
+- Phase 4 done (epic #61): 4.1 phone header fits in Russian ([#65](https://github.com/Adamzvulun/Dubber/pull/65)),
+  4.2 What's new folds earlier versions ([#66](https://github.com/Adamzvulun/Dubber/pull/66)), 4.3 Settings index on
+  wide screens ([#67](https://github.com/Adamzvulun/Dubber/pull/67)); released as 0.14.1 (Adam approved merging
+  releases, 2026-12-01).
+- The "Google echoed English" backlog bug was not a bug (a misread check of the cache's `text` field); removed.
 
 ## State right now
 1. 2026-11-30: the factory kit ([Adamzvulun/setup](https://github.com/Adamzvulun/setup)) added on
