@@ -1,5 +1,7 @@
+import importlib.util
 import json
 import os
+import re
 import time
 from pathlib import Path
 from types import SimpleNamespace
@@ -165,6 +167,34 @@ def test_home_page_is_served(tmp_path):
     page = c.get("/")
     assert page.status_code == 200 and "Дубляж" in page.text
     assert c.get("/app.js").status_code == 200 and c.get("/styles.css").status_code == 200
+
+
+def test_page_loads_nothing_from_another_site(tmp_path):
+    # ADR-048: the fonts are our own files, so the page works offline and tells no other site (Google Fonts) it opened.
+    # Links in the text (<a href>) and data: URIs are fine; files the page loads (<link>, <script>, CSS url/@import)
+    # aren't.
+    c, _ = client(tmp_path)
+    page, css = c.get("/").text, c.get("/styles.css").text
+    loaded = re.findall(r'<(?:link|script)\b[^>]*\b(?:href|src)="([^"]*)"', page)
+    loaded += re.findall(r'url\(\s*["\']?([^"\')\s]+)', css)
+    loaded += re.findall(r'@import\s+(?:url\()?\s*["\']?([^"\')\s;]+)', css)
+    assert loaded and "styles.css?v=" in " ".join(loaded)
+    remote = [u for u in loaded if re.match(r"(?i)(https?:)?//", u)]
+    assert remote == []
+    fonts = re.findall(r"url\((fonts/[^)]+)\)", css)
+    assert len(fonts) == 4
+    for font in fonts:  # relative: the phone app serves the same files under /p/<token>/ (cloud/build.py)
+        assert c.get(f"/{font}").status_code == 200
+
+
+def test_phone_app_build_includes_the_fonts(tmp_path):
+    spec = importlib.util.spec_from_file_location("cloud_build", Path(__file__).parent.parent / "cloud" / "build.py")
+    build = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(build)
+    public = build.build(public=tmp_path / "public")
+    assert sorted(p.name for p in (public / "fonts").glob("*.woff2")) == [
+        "intertight-cyrillic-wght.woff2", "intertight-latin-wght.woff2",
+        "jetbrainsmono-cyrillic-wght.woff2", "jetbrainsmono-latin-wght.woff2"]
 
 
 def wait_for(c, job_id, status, tries=200):

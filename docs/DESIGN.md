@@ -1,11 +1,11 @@
 # Design — Dubber website
 
-_Last updated: 2026-10-16_
+_Last updated: 2026-12-01 (the app in the website's look, ADR-048)_
 
 ## Brief
 A modern, professional personal tool. The user is a Russian speaker who learns from foreign videos
 (any spoken language; the dub defaults to Russian, 12 dub languages). The interface is Russian or English (RU/EN switch).
-He is not a beginner with computers; the site should feel like a current, well-made product, not a simplified kiosk.
+They are not a beginner with computers; the site should feel like a current, well-made product, not a simplified kiosk.
 Primary jobs: (1) paste a link and get a dub, (2) watch and study dubbed videos, (3) download the files.
 
 ## Concept: a dubbing studio for learning
@@ -17,24 +17,40 @@ and clicking a line jumps the video there. Everything else stays quiet and disci
 The one deliberate motion moment: a red "live" light (like a studio's on-air lamp) pulses while a dub is in progress.
 
 ## Tokens
-| Token | Light | Dark | Use |
-|---|---|---|---|
-| `--bg` | `#F4F5F8` | `#0B111C` | page |
-| `--surface` | `#FFFFFF` | `#121A28` | cards, panels |
-| `--ink` | `#0D1B2E` | `#E8ECF3` | text |
-| `--ink-2` | `#4A5568` | `#9AA6B8` | secondary text |
-| `--line` | `#E3E6EC` | `#233047` | borders |
-| `--accent` | `#2F5BFF` | `#6E8BFF` | primary actions, focus, progress |
-| `--live` | `#E5484D` | `#FF6369` | "dubbing now" lamp only |
-| `--ok` | `#1F9D6B` | `#3CCB8F` | finished steps |
-| `--surface-2` | `#EEF0F5` | `#19233A` | segmented tracks, select, hover |
-| `--accent-soft` | `#E6ECFF` | `#1B2A55` | current transcript line |
-| `--danger` | `#C5303B` | `#FF6B75` | errors, delete |
+Dark only, the website's palette (ADR-048, `dubber/web/styles.css`). Contrast measured on `#07080A` / `#0E1014` /
+`#121419` (WCAG AA 4.5:1 for text).
 
-Type: **Onest** (UI and body; a modern grotesque with first-class Cyrillic) and **Unbounded** (wordmark and the
-main headline only). Scale 13 (step labels, badges) / 14 / 15 (meta, options) / 16 / 17 (body) / 20 / 24 (watch
-title) / 28 / 30–46 (fluid hero) px; tabular numbers for times. Radius by hierarchy: controls 12 px, cards and media
-14–16 px, the composer 20 px (the one hero surface), pills 999 px. Shadow: the composer only (the page's main tool).
+| Token | Value | Use |
+|---|---|---|
+| `--bg` | `#07080A` | page, input fill |
+| `--surface` | `#0E1014` | cards, panels (hairline border, no shadow) |
+| `--surface-2` | `#121419` | tiles, hover |
+| `--ink` | `#F4F5F7` | text |
+| `--ink-2` | `#9A9FA8` | secondary text (≥ 6.9:1) |
+| `--line` / `--line-2` | `#ffffff14` / `#ffffff22` | hairlines: panels / controls |
+| `--accent` | `#6C8CFF` | links, focus, switches and segmented "on", progress (≥ 6.0:1) |
+| `--accent-ink` | `#07080A` | text on `--accent` |
+| `--accent-soft` | `#2F5BFF26` | current transcript line |
+| `--live` | `#FF5A4E` | "dubbing now" lamp only |
+| `--ok` / `--danger` / `--warn` | `#3DD68C` / `#FF6B6B` / `#F5B84A` | finished, errors and delete, warnings (≥ 6.6:1) |
+
+Type: **Inter Tight** (UI, body, headings at 600 with tight tracking) and **JetBrains Mono** (`--mono`: durations,
+timecodes, upload percent, the version), self-hosted in `dubber/web/fonts/` (SIL OFL), nothing from Google. Scale 12
+(mono) / 13 / 14 / 15 / 16 / 17 (body) / 20 / 24 (watch title) / 28 / 30–46 (fluid hero) px. Buttons: primary a white
+pill with near-black text, secondary a hairline pill, danger red text and hairline. Radius: controls 12 px, cards 16
+px, pills 999 px.
+
+## Components (as the website, `site/`)
+- **Header:** a floating rounded bar (16 px radius, hairline, blurred near-black), sticky 12 px from the top, as wide
+  as the content.
+- **Home hero:** a quiet, static copy of the website's blue + coral ribbons behind the headline (one data-URI SVG in
+  `--ribbons`, under a scrim, dimmed on phones). Decoration only: no animation, no other page has art.
+- **Panels and cards:** `--surface` with a 1 px `--line` hairline, no shadows. Pictures (library thumbnails, the
+  player) get an inset hairline edge; thumbnails brighten it on hover.
+- **Badges** (Settings status): mono 12 px pills with a hairline; green tint and ring when on.
+- **Notices** (warnings in Settings): a `--surface-2` panel with a hairline and a 2 px amber left edge.
+- **Empty states:** a solid hairline panel with one line (and a link when there is a next step).
+- **Mono** (`--mono`): timecodes, durations, stepper numbers, badges, the version in the footer.
 
 ## Layout
 ```
@@ -64,4 +80,4 @@ Left-aligned text throughout; content max width 1120 px.
 - Job cards are patched in place while polling (focus never jumps); stage changes are announced via a polite live
   region; the transcript is one tab stop (arrow keys move between lines).
 - Errors say what went wrong and what to do, in the interface's voice.
-- Visible keyboard focus, `prefers-reduced-motion` respected, automatic dark mode, works at 360 px width.
+- Visible keyboard focus, `prefers-reduced-motion` respected, always dark (ADR-048), works at 360 px width.

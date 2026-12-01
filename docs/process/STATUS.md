@@ -1,13 +1,12 @@
 # Status — read this first
 
-_Last updated: 2026-11-30 (the factory kit added, ADR-046). Update this page at the end of every session._
+_Last updated: 2026-12-01 (the app in the website's look, ADR-048; release 0.14.0 waits for Adam). Update this page at the end of every session._
 
 ## In one paragraph
 Dubber is a local website (FastAPI + hand-built front-end) that turns a **YouTube, TikTok, Instagram or Facebook**
 video **or a video file** in **any spoken language** (also mixed, e.g. English + French) into a **dubbed MP4 in one of 12 languages** (Russian by
 default) with subtitles and transcripts. For a Russian speaker on a Windows PC who learns from videos on every topic.
-Current version: **0.12.0** on `main` (PR #22); **0.13.0** = PR #23 from `claude/happy-brahmagupta-3zznvd` takes the
-accent fix out again (Adam didn't like it, ADR-044). The repo is **public** and the PCs **update themselves from `main`** at start (ADR-024) — merging is
+Current version: **0.13.0** on `main`; **0.14.0** (the app in the website's look, ADR-048) is in `dev`, its release PR waits for Adam. The repo is **public** and the PCs **update themselves from `main`** at start (ADR-024) — merging is
 shipping. The phone version (0.10.0) is merged but **switched off** until Adam's Cloudflare mailbox address is put in
 `phone.MAILBOX_URL` (see Next steps 1).
 Session 7 (2026-10-28): **0.8.0 (merged, PR #13)** — the Windows install broke for anyone with Python 3.15 (released
@@ -222,7 +221,7 @@ The work order is [PLAN.md](PLAN.md) (open tasks, in order, with what to ask Ada
   the image: `ls /opt/pw-browsers`).
 - **Network:** the environment needs these hosts allowed (or "Full" access): `youtube.com`, `*.youtube.com`,
   `*.googlevideo.com`, `*.ytimg.com`, `youtubei.googleapis.com`, `huggingface.co`, `*.huggingface.co`, `*.hf.co`,
-  `translate.googleapis.com`, `speech.platform.bing.com`. Fonts load from Google Fonts (optional).
+  `translate.googleapis.com`, `speech.platform.bing.com`. Fonts are self-hosted (ADR-048).
 - **Phone version without Cloudflare:** `python3 cloud/build.py`, `node tools/phone_dev.mjs 7871` (mailbox :8787 +
   "tunnel" :7872 adding Cf-Ray), then `STUB_MAILBOX=http://127.0.0.1:8787 STUB_TUNNEL=http://127.0.0.1:7872
   STUB_PULL=3 .venv/bin/python tools/stub_server.py DIR 7871`; the phone app is `/api/phone` → `pair_url`. Phone
