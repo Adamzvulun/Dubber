@@ -726,8 +726,8 @@ def create_app(
             subprocess.Popen(["open" if sys.platform == "darwin" else "xdg-open", str(log)])
         return {"ok": True}
 
-    def busy_jobs() -> bool:
-        return any(j.status in ("queued", "running") for j in jobs.jobs.values())
+    def busy_jobs() -> bool:  # a copy of the jobs: the window asks from another thread while jobs start
+        return any(j.status in ("queued", "running") for j in list(jobs.jobs.values()))
 
     app.state.busy = busy_jobs  # the window asks before closing during a dub
 

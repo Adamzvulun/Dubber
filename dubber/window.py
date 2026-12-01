@@ -79,10 +79,12 @@ def focus_existing() -> bool:
         import ctypes
 
         user32 = ctypes.windll.user32
+        # shortcut: finds the window by its title only; another window titled "Dubber" would be picked too
         hwnd = user32.FindWindowW(None, TITLE)
         if not hwnd:
             return False
-        user32.ShowWindow(hwnd, 9)  # SW_RESTORE
+        if user32.IsIconic(hwnd):  # restore only a minimized window; SW_RESTORE would un-maximize a maximized one
+            user32.ShowWindow(hwnd, 9)  # SW_RESTORE
         user32.SetForegroundWindow(hwnd)
         return True
     except Exception:
@@ -100,6 +102,7 @@ def run(url: str, host: str, port: int, serve, stop, data_dir: Path, busy=lambda
 
     serve()
     shown = False
+    lang = "ru"  # shortcut: read once when the page loads; a later language switch is not seen by the close question
     try:
         with contextlib.suppress(Exception):  # only the taskbar grouping is lost
             _set_app_id()
@@ -116,11 +119,11 @@ def run(url: str, host: str, port: int, serve, stop, data_dir: Path, busy=lambda
             with contextlib.suppress(Exception):  # no icon is not worth a failure
                 _set_icon(window)
 
-        def on_closing():
-            if busy():
-                lang = "ru"
-                with contextlib.suppress(Exception):  # the UI language lives in the page's localStorage
-                    lang = "en" if window.evaluate_js("localStorage.getItem('dubber.uiLang')") == "en" else "ru"
+        def on_closing():  # runs on the window's UI thread: no evaluate_js here, it would wait on that thread
+            is_busy = False
+            with contextlib.suppress(Exception):  # an error asking the server must not trap the user
+                is_busy = busy()
+            if is_busy:
                 try:
                     if not window.create_confirmation_dialog(TITLE, CLOSE_ASK[lang]):
                         return False  # cancels the close
@@ -131,6 +134,7 @@ def run(url: str, host: str, port: int, serve, stop, data_dir: Path, busy=lambda
                 geometry_file.write_text(json.dumps(data), encoding="utf-8")
 
         def open_site():
+            nonlocal lang
             for _ in range(120):  # ~60 s; then show whatever the server says
                 if running_version(host, port, timeout=0.5) == __version__:
                     break
@@ -138,6 +142,8 @@ def run(url: str, host: str, port: int, serve, stop, data_dir: Path, busy=lambda
             else:
                 print("Сервер долго не отвечает, открываю страницу как есть.", flush=True)
             window.load_url(url)
+            with contextlib.suppress(Exception):  # waits for the page; the close question then speaks its language
+                lang = "en" if window.evaluate_js("document.documentElement.lang") == "en" else "ru"
 
         window.events.shown += on_shown
         window.events.closing += on_closing

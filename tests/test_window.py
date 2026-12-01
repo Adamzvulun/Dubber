@@ -3,6 +3,7 @@ import sys
 import threading
 import time
 import types
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
@@ -40,7 +41,7 @@ class FakeWindow:
 
     def __init__(self):
         self.loaded = []
-        self.answer, self.asked, self.lang = True, [], "ru"
+        self.answer, self.asked, self.lang, self.js = True, [], "ru", []
         self.events = types.SimpleNamespace(shown=_Event(), closing=_Event())
 
     def create_confirmation_dialog(self, title, message):
@@ -48,6 +49,7 @@ class FakeWindow:
         return self.answer
 
     def evaluate_js(self, code):
+        self.js.append(code)
         return self.lang
 
     def load_url(self, url):
@@ -85,7 +87,9 @@ def fake_webview(monkeypatch, *, shown=True, create_error=None, versions=()):
         func()
         if shown:
             mod.win.events.shown.fire()
+        before = len(mod.win.js)
         mod.closed = [h() for h in mod.win.events.closing.handlers]
+        mod.js_in_closing = mod.win.js[before:]
 
     mod.create_window, mod.start = create_window, start
     monkeypatch.setitem(sys.modules, "webview", mod)
@@ -240,6 +244,7 @@ def _closing(monkeypatch, tmp_path, busy, answer=True, lang="ru"):
     mod.win.answer, mod.win.lang = answer, lang
     calls = []
     window.run("u", "h", 1, lambda: None, lambda: calls.append("stop"), tmp_path, busy=busy)
+    assert mod.js_in_closing == []  # evaluate_js on the UI thread while closing would hang the window
     return mod, calls
 
 
@@ -254,6 +259,10 @@ def test_closing_during_a_dub_and_saying_yes_closes_and_stops(monkeypatch, tmp_p
     assert mod.closed == [None] and mod.win.asked[0][1] == window.CLOSE_ASK["en"]
     assert calls == ["stop"] and (tmp_path / "window.json").exists()
 
+
+def test_a_busy_check_that_fails_closes_without_asking(monkeypatch, tmp_path):
+    mod, calls = _closing(monkeypatch, tmp_path, lambda: 1 / 0)
+    assert mod.win.asked == [] and mod.closed == [None] and calls == ["stop"]
 
 
 def test_a_broken_dialog_never_traps_the_user(monkeypatch, tmp_path):
@@ -281,7 +290,7 @@ def _second_start(monkeypatch, focused, wanted=True):
     from dubber import app
 
     opened = []
-    monkeypatch.setattr(app, "load_settings", lambda: pytest.fail("started a server"))
+    monkeypatch.setattr(app, "load_settings", lambda: SimpleNamespace(env_file=Path("/x/.env")))
     monkeypatch.setattr(app, "running_version", lambda *a, **k: __version__)
     monkeypatch.setattr(app.window, "wanted", lambda *a, **k: wanted)
     monkeypatch.setattr(app.window, "focus_existing", lambda: focused)
@@ -291,11 +300,9 @@ def _second_start(monkeypatch, focused, wanted=True):
 
 def test_second_start_focuses_the_open_window(monkeypatch):
     app, opened = _second_start(monkeypatch, True)
-    monkeypatch.setattr(app, "load_settings", lambda: SimpleNamespace(env_file=__import__("pathlib").Path("/x/.env")))
     assert app.main() == 0 and opened == []
 
 
 def test_second_start_without_a_window_opens_the_browser(monkeypatch):
     app, opened = _second_start(monkeypatch, False)
-    monkeypatch.setattr(app, "load_settings", lambda: SimpleNamespace(env_file=__import__("pathlib").Path("/x/.env")))
     assert app.main() == 0 and opened == ["http://127.0.0.1:7860"]
