@@ -105,8 +105,8 @@ Filename: "{app}\python\pythonw.exe"; Parameters: "-m dubber.app"; WorkingDir: "
 ; What pip, Python and the program created beside the installed files.
 ; User data lives in Videos\Dubber and %LocalAppData%\Dubber (ADR-051 addendum); see CurUninstallStepChanged.
 Type: filesandordirs; Name: "{app}\python"
-; {app}\app holds only program files since PLAN 5.5, and updates add files Inno didn't install: remove it whole
-Type: filesandordirs; Name: "{app}\app"
+; {app}\app: everything but user data goes in CurUninstallStepChanged (RemoveProgramFiles); updates add files Inno
+; didn't install, and data the migration couldn't move (or a folder the user chose there) must stay.
 Type: files; Name: "{app}\install.log"
 
 [Code]
@@ -443,10 +443,45 @@ begin
   end;
 end;
 
+// The same names as dubber/update.py KEEP that hold user data: never deleted by uninstall.
+function IsUserData(const Name: String): Boolean;
+begin
+  Result := (CompareText(Name, 'output') = 0) or (CompareText(Name, 'work') = 0) or
+            (CompareText(Name, 'models') = 0) or (CompareText(Name, '.env') = 0) or
+            (CompareText(Name, 'glossary.txt') = 0) or (CompareText(Name, 'cookies.txt') = 0);
+end;
+
+procedure RemoveProgramFiles;
+var
+  Dir: String;
+  F: TFindRec;
+begin
+  Dir := ExpandConstant('{app}\app');
+  if FindFirst(Dir + '\*', F) then
+  try
+    repeat
+      if (F.Name <> '.') and (F.Name <> '..') and not IsUserData(F.Name) then
+      begin
+        if (F.Attributes and FILE_ATTRIBUTE_DIRECTORY) <> 0 then
+          DelTree(Dir + '\' + F.Name, True, True, True)
+        else
+          DeleteFile(Dir + '\' + F.Name);
+      end
+      else if IsUserData(F.Name) then
+        Log('Kept user data: ' + Dir + '\' + F.Name);
+    until not FindNext(F);
+  finally
+    FindClose(F);
+  end;
+  RemoveDir(Dir);  // only if nothing was kept
+end;
+
 procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
 begin
   if CurUninstallStep = usUninstall then
     StopDubber;
+  if CurUninstallStep = usPostUninstall then
+    RemoveProgramFiles;
   // The videos (Videos\Dubber) are never deleted; settings and cache only when the user says so (default: keep).
   if (CurUninstallStep = usPostUninstall) and not UninstallSilent and
      DirExists(ExpandConstant('{localappdata}\Dubber')) and

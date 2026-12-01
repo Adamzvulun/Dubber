@@ -171,7 +171,7 @@ def test_a_version_that_never_matches_still_loads_the_page(monkeypatch, tmp_path
     assert "долго не отвечает" in capsys.readouterr().out
 
 
-def _main_with_window(monkeypatch, tmp_path, run_result, restart=False):
+def _main_with_window(monkeypatch, tmp_path, run_result, restart=False, setup_started=False):
     """Run app.main() with a fake server and window; returns what happened."""
     from dubber import app
     from dubber.config import Settings
@@ -197,6 +197,8 @@ def _main_with_window(monkeypatch, tmp_path, run_result, restart=False):
     monkeypatch.setattr(app, "load_settings", lambda: settings)
     monkeypatch.setattr(app, "running_version", lambda *a, **k: None)
     monkeypatch.setattr(app, "update_at_start", lambda u: False)
+    # a release that needed a new Python: its setup was started and will start Dubber itself (update.py)
+    monkeypatch.setattr(app.update, "Updater", lambda: SimpleNamespace(setup_started=setup_started))
     monkeypatch.setattr(app, "shortcut_command", lambda: None)
     monkeypatch.setattr(app.gpu, "wanted", lambda: False)
     monkeypatch.setattr(app.phone, "enabled", lambda: False)
@@ -237,6 +239,11 @@ def test_main_does_not_open_the_browser_when_the_window_ran(monkeypatch, tmp_pat
 def test_a_restart_in_window_mode_opens_a_new_window(monkeypatch, tmp_path):
     seen, _ = _main_with_window(monkeypatch, tmp_path, run_result=True, restart=True)
     assert seen["started"] == [True]
+
+
+def test_after_starting_the_setup_the_program_just_exits(monkeypatch, tmp_path):
+    seen, _ = _main_with_window(monkeypatch, tmp_path, run_result=True, restart=True, setup_started=True)
+    assert seen["started"] == []  # the setup starts Dubber again (/LAUNCH=1), not this program
 
 
 def _closing(monkeypatch, tmp_path, busy, answer=True, lang="ru"):

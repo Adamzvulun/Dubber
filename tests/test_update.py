@@ -326,3 +326,28 @@ def test_update_source_rehearsal(tmp_path, monkeypatch):
                  "http://localhost:9/rel/app-9.0.0.zip": zipped}
     updater = make_updater(tmp_path, responses)
     assert updater.latest() == "9.0.0" and updater.install() == "9.0.0"
+
+
+def test_a_mislabelled_release_never_installs(tmp_path):
+    zipped = github_zip({**NEW, "dubber/__init__.py": '__version__ = "1.0.0"\n'})
+    with pytest.raises(update.UpdateError, match="release says"):
+        make_updater(tmp_path, {LATEST: latest_json(zipped), ZIP: zipped}).install()
+    assert not (tmp_path / "dubber/app.py").exists()
+
+
+def test_a_setup_that_cannot_start_is_an_update_error_and_leaves_no_file(tmp_path, monkeypatch):
+    monkeypatch.setattr(update.tempfile, "gettempdir", lambda: str(tmp_path))
+    root = tmp_path / "Dubber" / "app"
+    root.mkdir(parents=True)
+    (tmp_path / "Dubber" / "unins000.exe").write_bytes(b"")
+    zipped = github_zip(NEW)
+    good = update.hashlib.sha256(b"MZ").hexdigest()
+    updater = make_updater(root, {LATEST: latest_json(zipped, runtime="0.0.1", setup_sha256=good), SETUP: b"MZ"})
+
+    def broken(*a, **k):
+        raise OSError("blocked by antivirus")
+
+    updater.popen = broken
+    with pytest.raises(update.UpdateError, match="could not start"):
+        updater.install()
+    assert not updater.setup_started and not (tmp_path / "DubberSetup-update.exe").exists()

@@ -78,7 +78,7 @@ class Updater:
     def latest(self, timeout: float = 5.0) -> str | None:
         """The newest release's version, or None when GitHub can't be reached (no internet: just start as usual)."""
         try:
-            release = json.loads(self.fetch(self.latest_url, timeout).decode("utf-8"))
+            release = json.loads(self.fetch(self.latest_url, timeout).decode("utf-8-sig"))
             version = release["version"]
             if not (isinstance(version, str) and re.fullmatch(r"\d+\.\d+\.\d+", version)):
                 return None
@@ -114,6 +114,8 @@ class Updater:
         match = _VERSION.search(files[VERSION_FILE].decode("utf-8"))
         if not match:
             raise UpdateError("the download has no version")
+        if match.group(1) != release["version"]:  # a mislabelled release could move a PC back: only ever higher
+            raise UpdateError(f"the download is {match.group(1)}, the release says {release['version']}")
         stamp = _read(self.root / DEPS_STAMP).decode("ascii", "replace").strip()
         new_deps = hashlib.sha1(files["pyproject.toml"]).hexdigest()
         # A PC installed from a ZIP has no stamp yet: its components match the pyproject.toml it came with.
@@ -134,15 +136,18 @@ class Updater:
         data = self._asset(release["setup"], timeout)
         if hashlib.sha256(data).hexdigest() != str(release.get("setup_sha256", "")).lower():
             raise UpdateError("checksum of the setup does not match")
-        with tempfile.NamedTemporaryFile(suffix=".exe", delete=False) as setup:
-            setup.write(data)
+        # One fixed file, replaced by each update: no setup copies pile up in %TEMP%.
+        setup = Path(tempfile.gettempdir()) / "DubberSetup-update.exe"
         flags = getattr(subprocess, "CREATE_NO_WINDOW", 0) | getattr(subprocess, "DETACHED_PROCESS", 0)
         try:
-            self.popen([setup.name, "/VERYSILENT", "/SUPPRESSMSGBOXES", "/CURRENTUSER", f"/DIR={self.root.parent}",
-                        "/LAUNCH=1"],
-                       creationflags=flags)
+            setup.write_bytes(data)
+            self.popen([str(setup), "/VERYSILENT", "/SUPPRESSMSGBOXES", "/CURRENTUSER", f"/DIR={self.root.parent}",
+                        "/LAUNCH=1"], creationflags=flags)
         except OSError as exc:
+            setup.unlink(missing_ok=True)
             raise UpdateError(f"could not start the setup: {exc}") from exc
+        # shortcut: the detached setup's result isn't seen; if its pip step fails, setup exits with code 10 and
+        # doesn't relaunch (setup.log in %TEMP%), and the user runs DubberSetup.exe again. Add a report if it happens.
         self.setup_started = True
 
     def _apply(self, files: dict[str, bytes], deps_changed: bool) -> None:

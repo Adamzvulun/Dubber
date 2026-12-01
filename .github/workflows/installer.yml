@@ -170,11 +170,16 @@ jobs:
             try { $up = [bool](Invoke-RestMethod http://127.0.0.1:7860/api/version -TimeoutSec 5) } catch {}
           }
           if (-not $up) { throw "Dubber did not start before the uninstall" }
+          New-Item -ItemType Directory -Force "$env:APP\app\output" | Out-Null
+          Set-Content -LiteralPath "$env:APP\app\output\mine.mp4" 'a video the user keeps here'
           $u = Start-Process "$env:APP\unins000.exe" -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', "/LOG=`"$env:RUNNER_TEMP\uninstall.log`"" -Wait -PassThru
           if ($u.ExitCode -ne 0) { throw "uninstall exit $($u.ExitCode)" }
           # the uninstaller finishes in a copy of itself: wait for the folder to go
           for ($i = 0; $i -lt 30 -and (Test-Path -LiteralPath "$env:APP\python"); $i++) { Start-Sleep -Seconds 2 }
-          if (Test-Path -LiteralPath "$env:APP\app") { throw "uninstall left $env:APP\app" }
+          # program files go, user data in the program folder stays (a folder the user chose, what couldn't move)
+          if (-not (Test-Path -LiteralPath "$env:APP\app\output\mine.mp4")) { throw "uninstall deleted user data in $env:APP\app\output" }
+          $left = Get-ChildItem -LiteralPath "$env:APP\app" -Force | Where-Object Name -ne 'output'
+          if ($left) { throw "uninstall left program files: $($left.Name -join ', ')" }
           if (Test-Path -LiteralPath "$env:APP\python") {
             Get-CimInstance Win32_Process -Filter "Name like 'python%'" | Format-Table ProcessId, ExecutablePath -AutoSize | Out-String -Width 300
             Get-ChildItem -LiteralPath "$env:APP\python" -Recurse -File | Select-Object -First 20 -ExpandProperty FullName
