@@ -245,7 +245,7 @@ main.wrap { padding-bottom: 80px; }
 .search input { width: 100%; height: 46px; padding: 0 14px 0 42px; border: 1px solid var(--line-2); border-radius: var(--r-control);
   background: var(--bg); color: var(--ink); font: inherit; font-size: 16px; }
 .search input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 40%, transparent); }
-.empty-note { grid-column: 1 / -1; padding: 40px 24px; border: 1px dashed var(--line); border-radius: var(--r-card); color: var(--ink-2); text-align: center; }
+.empty-note { grid-column: 1 / -1; padding: 40px 24px; border: 1px solid var(--line); border-radius: var(--r-card); background: var(--surface); color: var(--ink-2); text-align: center; }
 
 /* ---------- watch ---------- */
 .back { display: inline-block; margin: 28px 0 16px; }
@@ -288,6 +288,7 @@ main.wrap { padding-bottom: 80px; }
 .line__ru { display: block; font-size: 16px; line-height: 1.45; }
 .line__en { display: block; font-size: 14px; line-height: 1.4; color: var(--ink-2); margin-top: 4px; }
 .transcript.hide-en .line__en { display: none; }
+.transcript__list .empty-note { border: 0; background: none; }
 .line [dir="rtl"] { text-align: right; }
 .line--rtl .line__en { text-align: right; }  /* original under a right-to-left translation: same edge, no ragged gap */
 .line[aria-current="true"] .line__time { color: var(--accent); font-weight: 600; }
@@ -312,8 +313,8 @@ main.wrap { padding-bottom: 80px; }
 .storage-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 10px 0; border-top: 1px solid var(--line); }
 .storage-list__name { flex: 1 1 200px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .storage-list__size { color: var(--ink-2); font-size: 14px; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.badge { padding: 3px 10px; border-radius: 999px; font-size: 13px; font-weight: 600; background: var(--surface-2); color: var(--ink-2); }
-.badge--on { background: color-mix(in srgb, var(--ok) 16%, transparent); color: var(--ok); }
+.badge { padding: 3px 10px; border-radius: 999px; font: 500 12px/1.5 var(--mono); border: 1px solid var(--line); background: var(--surface-2); color: var(--ink-2); }
+.badge--on { background: color-mix(in srgb, var(--ok) 16%, transparent); border-color: color-mix(in srgb, var(--ok) 30%, transparent); color: var(--ok); }
 .key-form { display: grid; gap: 8px; padding-top: 16px; border-top: 1px solid var(--line); }
 .key-form__current { font-size: 15px; }
 .key-form__row { display: flex; gap: 10px; }
@@ -345,7 +346,7 @@ main.wrap { padding-bottom: 80px; }
 .howto ol { margin: 10px 0 0; padding-left: 22px; display: grid; gap: 6px; }
 .howto li { overflow-wrap: anywhere; }
 .notice { margin: 0 0 14px; padding: 10px 14px; border-radius: 10px; font-size: 15px; line-height: 1.5;
-  background: color-mix(in srgb, var(--warn) 12%, transparent); color: var(--ink); }
+  border: 1px solid var(--line); border-left: 2px solid var(--warn); background: var(--surface-2); color: var(--ink); }
 .clone-gpu { margin: 0 0 14px; font-weight: 500; }
 .clone-gpu.is-error { color: var(--danger); }
 .clone-bar { margin: 0 0 12px; }

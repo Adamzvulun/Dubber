@@ -124,7 +124,7 @@ into `dev` per task, built while Adam is away (`/away`); the release PR waits fo
 - **Done when:** every job state from the stub server checked at 360 and 1280; axe 0.
 ### ☑ 3.4 (#48) · Library and watch pages (orchestrator inline; after 3.3)
 - **Done when:** screenshots at 360 and 1280; axe 0; transcript click and delete still work.
-### ☐ 3.5 (#49) · Settings, dialogs, empty states (builder, sonnet/high; after 3.4)
+### ☑ 3.5 (#49) · Settings, dialogs, empty states (orchestrator inline; after 3.4)
 - **Done when:** every settings state the stub can show checked; axe 0.
 ### ☐ 3.6 (#50) · QA, DESIGN.md, release notes (tester, sonnet/medium → reviewer)
 - **Done when:** axe on every view RU + EN at 360 and 1280; phone mode at 390 px; DESIGN.md rewritten; changelog
