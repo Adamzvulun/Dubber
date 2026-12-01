@@ -35,6 +35,20 @@ and ≈1 GB of packages (ADR-025, ADR-029), and the app updates itself from `mai
   Revisit if the "Unknown publisher" warning turns people away (SignPath is free for MIT projects; Azure Artifact
   Signing is closed to individuals outside the US and Canada; Certum ≈€69+/year).
 
+### Addendum (PLAN 5.5, 2026-12-01): where the data lives and how it moves
+- **Every Windows copy** (installed, or the old `Start Dubber.cmd` one after it updates) uses one layout: videos in
+  `<Videos>\Dubber` (the Videos known folder), and `.env`, `glossary.txt`, `cookies.txt`, `work\`, the window's
+  `window.json` + `webview\` and `dubber.log` in `%LocalAppData%\Dubber`. Models stay in the Hugging Face cache in
+  the user profile; tools (`ffmpeg\`, `cloudflared\`) stay with the program. Linux and macOS keep the project folder.
+  `DUBBER_*` variables still win.
+- **Migration at start**, from the program folder and from an old folder the installer noted: each file moves only if
+  the new place has none; folders merge child by child; nothing is overwritten or deleted that wasn't moved, so it is
+  safe to repeat and to interrupt. What can't move stays where it was and is logged.
+- **The installer notes the old folder:** before it replaces the old launcher's «Дубляж видео» shortcut, it saves that
+  shortcut's working folder in `%LocalAppData%\Dubber\legacy-root.txt`.
+- **Uninstall never deletes the videos.** Provisional (Adam away): instead of asking about the videos, an interactive
+  uninstall asks whether to also delete the settings and cache (default: keep).
+
 ## Consequences
 - Supersedes the install part of ADR-025 and ADR-029 (the PowerShell launcher) and the update source of ADR-024 once
   shipped. `Start Dubber.cmd` stays for one release as the migration path, then goes.

@@ -54,6 +54,7 @@ ru.VCFailed=Не удалось установить библиотеки Micros
 ru.PackagesFailed=Не удалось установить компоненты программы. Проверьте подключение к интернету и нажмите «Повтор».%n%nПодробный журнал: %1
 ru.LaunchDubber=Запустить «Дубляж видео»
 ru.ShortcutComment=Дубляж видео: озвучка видео на русском и других языках
+ru.DeleteData=Удалить также настройки и кэш «Дубляжа»?%n%n%1%n%nГотовые видео в папке «Видео\Dubber» останутся.
 
 en.StepsTitle=Installing components
 en.StepsDesc=Downloading and installing the program's components (about 1 GB). This takes 10–15 minutes.
@@ -67,6 +68,7 @@ en.VCFailed=Couldn't install the Microsoft Visual C++ libraries. Restart the com
 en.PackagesFailed=Couldn't install the program's components. Check your internet connection and click Retry.%n%nDetailed log: %1
 en.LaunchDubber=Launch Dubber
 en.ShortcutComment=Dubber: dub videos into Russian and other languages
+en.DeleteData=Also delete Dubber's settings and cache?%n%n%1%n%nYour finished videos in Videos\Dubber are kept.
 
 he.StepsTitle=התקנת רכיבים
 he.StepsDesc=מוריד ומתקין את רכיבי התוכנה (כ-1 GB). זה ייקח 10–15 דקות.
@@ -80,6 +82,7 @@ he.VCFailed=לא ניתן היה להתקין את ספריות Microsoft Visual
 he.PackagesFailed=לא ניתן היה להתקין את רכיבי התוכנה. בדקו את החיבור לאינטרנט ולחצו "נסה שוב".%n%nיומן מפורט: %1
 he.LaunchDubber=הפעל את Dubber
 he.ShortcutComment=Dubber: דיבוב סרטונים לרוסית ולשפות נוספות
+he.DeleteData=למחוק גם את ההגדרות והמטמון של Dubber?%n%n%1%n%nהסרטונים המוכנים בתיקייה Videos\Dubber יישמרו.
 
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"
@@ -98,8 +101,7 @@ Filename: "{app}\python\pythonw.exe"; Parameters: "-m dubber.app"; WorkingDir: "
 
 [UninstallDelete]
 ; What pip, Python and the program created beside the installed files.
-; shortcut: user data (output\, work\, models\, .env, glossary.txt, cookies.txt) still lives in {app}\app and is kept;
-; PLAN 5.5 moves it to Videos\Dubber and %LocalAppData%\Dubber and adds the "keep my videos?" question.
+; User data lives in Videos\Dubber and %LocalAppData%\Dubber (ADR-051 addendum); see CurUninstallStepChanged.
 Type: filesandordirs; Name: "{app}\python"
 Type: filesandordirs; Name: "{app}\app\*.egg-info"
 Type: filesandordirs; Name: "{app}\app\build"
@@ -334,8 +336,46 @@ begin
     InstallFailed := True;
 end;
 
+// Before the old launcher's «Дубляж видео» shortcut is replaced: note its folder, so Dubber moves the videos and
+// settings from there on its first start (dubber/migrate.py, ADR-051 addendum).
+procedure NoteLegacyRoot;
+var
+  Dir, Note: String;
+  Shell, Item: Variant;
+  Places, Lines: TArrayOfString;
+  I: Integer;
+begin
+  Note := ExpandConstant('{localappdata}\Dubber\legacy-root.txt');
+  if FileExists(Note) then
+    Exit;
+  SetArrayLength(Places, 2);
+  Places[0] := ExpandConstant('{autodesktop}');
+  Places[1] := ExpandConstant('{autoprograms}');
+  for I := 0 to 1 do
+    if FileExists(Places[I] + '\{#ShortcutName}.lnk') then
+    try
+      // Shell.Application reads a Cyrillic .lnk safely (ADR-025: not WScript.Shell)
+      Shell := CreateOleObject('Shell.Application');
+      Item := Shell.Namespace(Places[I]).ParseName('{#ShortcutName}.lnk');
+      Dir := RemoveBackslashUnlessRoot(Item.GetLink.WorkingDirectory);
+      if FileExists(Dir + '\dubber\__init__.py') and (CompareText(Dir, ExpandConstant('{app}\app')) <> 0) then
+      begin
+        ForceDirectories(ExtractFileDir(Note));
+        SetArrayLength(Lines, 1);
+        Lines[0] := Dir;
+        if SaveStringsToUTF8File(Note, Lines, False) then
+          Log('Old Dubber folder noted: ' + Dir);
+        Exit;
+      end;
+    except
+      Log('Could not read the old shortcut in ' + Places[I] + ': ' + GetExceptionMessage);
+    end;
+end;
+
 procedure CurStepChanged(CurStep: TSetupStep);
 begin
+  if CurStep = ssInstall then
+    NoteLegacyRoot;
   if CurStep <> ssPostInstall then
     Exit;
   StepPage.Show;
@@ -402,4 +442,10 @@ procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
 begin
   if CurUninstallStep = usUninstall then
     StopDubber;
+  // The videos (Videos\Dubber) are never deleted; settings and cache only when the user says so (default: keep).
+  if (CurUninstallStep = usPostUninstall) and not UninstallSilent and
+     DirExists(ExpandConstant('{localappdata}\Dubber')) and
+     (MsgBox(FmtMessage(CustomMessage('DeleteData'), [ExpandConstant('{localappdata}\Dubber')]),
+             mbConfirmation, MB_YESNO or MB_DEFBUTTON2) = IDYES) then
+    DelTree(ExpandConstant('{localappdata}\Dubber'), True, True, True);
 end;
