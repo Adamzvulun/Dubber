@@ -53,6 +53,8 @@ jobs:
           New-Item -ItemType Directory -Force installer\build | Out-Null
           Copy-Item $src.FullName installer\build\python -Recurse
           if (-not (Test-Path installer\build\python\pythonw.exe)) { throw "no pythonw.exe in the runtime" }
+          # Dubber's own private Python (PEP 668 lets a distributor drop the marker): pip, the updater and dubber.deps work as is
+          Remove-Item installer\build\python\Lib\EXTERNALLY-MANAGED -ErrorAction SilentlyContinue
       - name: Program files (git archive, export-ignore respected)
         run: |
           git archive --format=zip -o "$env:RUNNER_TEMP\app.zip" HEAD
@@ -82,6 +84,9 @@ jobs:
           Push-Location -LiteralPath "$env:APP\app"
           & "$env:APP\python\python.exe" -m dubber.deps
           if ($LASTEXITCODE -ne 0) { throw "dubber.deps failed" }
+          # a self-update with new components runs this (dubber/update.py): setuptools must be there
+          & "$env:APP\python\python.exe" -m pip install -q --no-build-isolation --no-deps -e "$env:APP\app"
+          if ($LASTEXITCODE -ne 0) { throw "pip --no-build-isolation failed" }
           Pop-Location
           foreach ($f in 'ffmpeg.exe', 'ffprobe.exe') {
             if (-not (Test-Path -LiteralPath "$env:APP\app\ffmpeg\bin\$f")) { throw "$f missing" }
@@ -105,7 +110,7 @@ jobs:
             Start-Sleep -Seconds 2
             try { $answer = Invoke-RestMethod http://127.0.0.1:7860/api/version -TimeoutSec 5 } catch {}
           }
-          Stop-Process -Id $proc.Id -Force -ErrorAction SilentlyContinue
+          # Dubber stays running: the uninstall must stop it (StopDubber in dubber.iss)
           if ($answer.version -ne $env:VERSION) { throw "no answer with version $env:VERSION (got '$($answer.version)')" }
       - name: Silent uninstall
         run: |

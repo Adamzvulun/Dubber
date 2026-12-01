@@ -305,8 +305,8 @@ begin
   StepPage.SetText(FmtMessage(CustomMessage('StepPackages'), [IntToStr(Attempt)]), '');
   try
     Result := ExecAndLogOutput(ExpandConstant('{app}\python\python.exe'),
-      '-m pip install --break-system-packages --disable-pip-version-check --no-input --progress-bar off' +
-      ' --log "' + ExpandConstant('{app}\install.log') + '" -e "' + ExpandConstant('{app}\app') + '"',
+      '-m pip install --disable-pip-version-check --no-input --progress-bar off' +
+      ' --log "' + ExpandConstant('{app}\install.log') + '" "setuptools>=68" -e "' + ExpandConstant('{app}\app') + '"',
       ExpandConstant('{app}\app'), SW_HIDE, ewWaitUntilTerminated, Code, @PipLine) and (Code = 0);
     if not Result then
       Log(Format('pip attempt %d failed, exit code %d', [Attempt, Code]));

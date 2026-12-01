@@ -11,9 +11,13 @@ Layout after install:
 
 During setup, on a progress page, the installer:
 1. downloads ffmpeg. It also downloads the VC++ runtime (14.40+) and WebView2, but only when they're missing;
-2. installs `pip install -e {app}\app`, trying 3 times, then asks to retry or cancel.
+2. installs `pip install setuptools -e {app}\app` (setuptools for the self-updater's `--no-build-isolation`), trying 3 times, then asks to retry or cancel.
 
-If that fails, setup exits with code **10**.
+If that fails, setup exits with code **10**. The files and the Apps entry stay (half installed); running setup again
+finishes the install.
+
+Downloads are not checksum-pinned: ffmpeg is a rolling build, and the VC++ runtime and WebView2 come from Microsoft's
+own links, over HTTPS, as with the old launcher.
 
 Uninstall removes `{app}\python` and the files pip created. User data in `{app}\app` stays (output, work, models,
 `.env`) until PLAN 5.5 moves it out.
@@ -25,6 +29,7 @@ Uninstall removes `{app}\python` and the files pip created. User data in `{app}\
    pip install uv
    uv python install 3.13.18 --install-dir $env:TEMP\pbs
    Copy-Item $env:TEMP\pbs\cpython-3.13.18-* installer\build\python -Recurse
+   Remove-Item installer\build\python\Lib\EXTERNALLY-MANAGED  # a private Python: pip and the updater must work
    git archive --format=zip -o $env:TEMP\app.zip HEAD
    Expand-Archive $env:TEMP\app.zip installer\build\app
    ```

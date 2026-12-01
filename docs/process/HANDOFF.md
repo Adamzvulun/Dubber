@@ -20,6 +20,15 @@ Adam: MIT licence, no code signing, go on Phase 5 (ADR-050 window, ADR-051 insta
    PLAN 5.1 names it; it changes no existing CI rule. It goes away with the spike. Undo: delete the file.
 5. **Retro 2:** small proposals #7–#9 applied; #6 (review wording in CLAUDE.md) waits for Adam — the rule itself is
    already followed from now on.
+6. **Installer (5.4): Inno Setup 7.1.1 from the official GitHub release, SHA-256 pinned** (Chocolatey has only 6.x).
+   Undo: change `INNO_*` in `installer.yml`.
+7. **App name in Settings → Apps "Dubber", shortcut «Дубляж видео»** (provisional: the guides quote the shortcut).
+   Undo: `AppName` / `[Icons]` in `installer/dubber.iss`.
+8. **ffmpeg, VC++ and WebView2 downloads are not checksum-pinned** (ffmpeg is a rolling build; the same trust as the
+   old launcher). Undo: n/a.
+9. **The bundled Python's `EXTERNALLY-MANAGED` marker is removed at build time**, so pip, the self-updater and
+   `dubber.deps` work unchanged (a private Python; PEP 668 allows it). Undo: put back `--break-system-packages`.
+10. **An installed copy no longer runs the old launcher's `-ShortcutOnly`** (it had replaced the installer's shortcut).
 
 ## /away 2026-12-01: PLAN Phase 3, the app in the website's look (epic #44)
 

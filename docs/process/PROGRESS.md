@@ -14,6 +14,9 @@ Newest entries at the top. One entry per working session / milestone.
 - Planned PLAN Phase 5 (epic #82): Dubber as a real desktop app — its own window (ADR-050, pywebview + WebView2) and a
   `DubberSetup.exe` installer (ADR-051, Inno Setup, bundled Python, updates from Releases). Adam: MIT licence
   (`LICENSE`), no code signing.
+- Phase 5 built so far: the Windows spike (5.1), the window (5.2), the UI in it and `dubber.log` (5.7), the MIT
+  licence (5.10), and `DubberSetup.exe` (5.4, Inno Setup 7, per user, bundled Python 3.13; the `installer` CI job
+  builds, installs into a Cyrillic path, starts and uninstalls it).
 
 ## 2026-11-30 — The website (ADR-047)
 - Adam asked for a website to download Dubber from. Research (two researcher passes), three designs and a pre-mortem
