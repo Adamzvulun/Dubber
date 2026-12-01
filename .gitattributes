@@ -9,4 +9,4 @@ graphify-out/graph.json merge=graphify
 docs/design/** export-ignore
 site/** export-ignore
 vercel.json export-ignore
-installer/** export-ignore
+installer export-ignore
