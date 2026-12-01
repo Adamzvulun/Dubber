@@ -71,9 +71,12 @@ main.wrap { padding-bottom: 80px; }
 [hidden] { display: none !important; }
 
 /* ---------- header ---------- */
-.topbar { position: sticky; top: 0; z-index: 5; background: color-mix(in srgb, var(--bg) 88%, transparent);
-  backdrop-filter: saturate(1.4) blur(10px); border-bottom: 1px solid var(--line); }
-.topbar__inner { display: flex; align-items: center; justify-content: space-between; height: 64px; gap: 16px; }
+/* The floating header bar, as on the website: a rounded hairline bar that stays on top while the page scrolls. */
+.topbar { position: sticky; top: 12px; z-index: 5; margin-top: 12px;
+  padding-inline: max(16px, env(safe-area-inset-left, 0px)) max(16px, env(safe-area-inset-right, 0px)); }
+.topbar__inner { display: flex; align-items: center; justify-content: space-between; height: 56px; gap: 16px; max-width: 1072px;
+  padding-inline: 14px 8px; border: 1px solid var(--line); border-radius: 16px;
+  background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: saturate(1.4) blur(12px); }
 .wordmark { display: inline-flex; align-items: center; gap: 10px; font: 600 19px/1 var(--display); text-decoration: none; letter-spacing: -0.01em; }
 .wordmark__mark { width: 26px; height: 26px; border-radius: 8px; background: var(--accent); position: relative; flex: none; }
 .wordmark__mark::before { content: ""; position: absolute; left: 6px; top: 7px; width: 7px; height: 12px; border-radius: 0 7px 7px 0; background: var(--accent-ink); }
@@ -338,11 +341,12 @@ main.wrap { padding-bottom: 80px; }
 
 /* ---------- new version banner ---------- */
 .update { display: flex; align-items: center; justify-content: space-between; gap: 12px 16px; flex-wrap: wrap;
-  margin-top: 20px; padding: 14px 18px; border-radius: var(--r-card); background: var(--accent-soft); }
+  margin-top: 20px; padding: 14px 18px; border-radius: var(--r-card); background: var(--accent-soft);
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent); }
 .update[hidden] { display: none; }
 .update__text { font-size: 15px; }
 .news { margin-top: 20px; padding: 18px 20px; border-radius: var(--r-card); background: var(--surface);
-  border: 1px solid var(--line); box-shadow: var(--shadow); display: grid; gap: 10px; }
+  border: 1px solid var(--line); display: grid; gap: 10px; }
 .news[hidden] { display: none; }
 .news__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .news__head h2 { font-size: 18px; }
