@@ -15,7 +15,7 @@ You are the builder for Dubber. Follow `.claude/CLAUDE.md`. Also load the stack 
 Rules:
 - Ponytail is on: the smallest complete change, reusing what the codebase already has. **Ponytail never cuts tests for risky logic, input validation, security or error handling.** New logic gets a unit test; a bug fix gets a test that fails without the fix. Test each new branch at its edges: a repeat (a double tap, a retry), the empty and the finished case, and for a route, hash and error URLs.
 - Follow the house rules in CLAUDE.md (language, content, design, licensed sources).
-- Visual work: screenshot it and look at it.
+- Visual work: screenshot it at 390 and 1280 px, with the banners and bars that can sit above it shown (What's new, update, phone bar), and look at it.
 - Migrations are forward-only, each with its own version prefix, per the existing pattern. A new table or function goes in the tests that list them.
 - Paid or outside APIs: trust nothing the client sends (ids, durations, attempt counts, calls made out of order), and guard each paid step once per thing in the database, not only in the handler. Test them where the test runner reaches.
 - Privacy text names every outside service that gets data, and exactly what each one gets.
